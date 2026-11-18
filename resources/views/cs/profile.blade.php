@@ -2,6 +2,12 @@
 
 @section('title', 'My Profile | Presma Konveksi')
 
+@php
+    $pengguna = auth()->user();
+    $labelPeran = collect(explode(',', (string) $pengguna->peran))
+        ->map(fn ($r) => ['CS' => 'Customer Service', 'OWNER' => 'Owner', 'PRODUKSI' => 'Produksi'][trim($r)] ?? trim($r))
+        ->implode(' & ');
+@endphp
 @section('content')
 <br><br>
         <!-- Informasi Profil -->
@@ -11,12 +17,12 @@
 
             <div class="profile-identity">
                 <div class="profile-large-avatar">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'RH', 0, 2)) }}
+                    <span data-profil-inisial>{{ strtoupper(mb_substr($pengguna->nama ?? 'CS', 0, 2)) }}</span>
                 </div>
 
                 <div class="profile-identity-info">
-                    <h2>{{ auth()->user()->name ?? 'Rina Handayani' }}</h2>
-                    <p>Senior Customer Service</p>
+                    <h2 data-profil-nama>{{ $pengguna->nama }}</h2>
+                    <p>{{ $labelPeran }}</p>
                     <span class="profile-status">
                         <span></span> Akun Aktif
                     </span>
@@ -44,26 +50,27 @@
 
                         <div class="profile-field">
                             <label>Nama Lengkap</label>
-                            <input type="text" name="name" value="{{ auth()->user()->name ?? 'Rina Handayani' }}"
-                                readonly>
+                            <input type="text" name="nama" value="{{ $pengguna->nama }}" maxlength="100" readonly>
                         </div>
 
                         <div class="profile-field">
-                            <label>Email</label>
-                            <input type="email" name="email" value="{{ auth()->user()->email ?? '' }}" readonly>
+                            <label>Username</label>
+                            <input type="text" value="{{ $pengguna->username }}" readonly>
                         </div>
 
                         <div class="profile-field">
-                            <label>Nomor Telepon</label>
-                            <input type="text" name="phone" value="{{ auth()->user()->phone ?? '-' }}" readonly>
+                            <label>Peran</label>
+                            <input type="text" value="{{ $labelPeran }}" readonly>
                         </div>
 
                         <div class="profile-field">
-                            <label>Jabatan</label>
-                            <input type="text" value="Senior Customer Service" readonly>
+                            <label>Bergabung Sejak</label>
+                            <input type="text" value="{{ optional($pengguna->dibuat_pada)->translatedFormat('d F Y') }}" readonly>
                         </div>
 
                     </div>
+
+                    <p class="profile-message" id="profile-message" role="status" hidden></p>
 
                     <div class="profile-form-actions" id="profile-actions">
                         <button type="button" id="cancel-profile-btn" class="btn-cancel-profile">Batal</button>
@@ -104,17 +111,23 @@
             <div id="password-form" class="password-form hidden">
                 <div class="profile-field">
                     <label>Password Saat Ini</label>
-                    <input type="password" placeholder="Masukkan password saat ini">
+                    <input type="password" name="kata_sandi_lama" autocomplete="current-password" placeholder="Masukkan password saat ini">
                 </div>
 
                 <div class="profile-field">
                     <label>Password Baru</label>
-                    <input type="password" placeholder="Masukkan password baru">
+                    <input type="password" name="kata_sandi_baru" autocomplete="new-password" placeholder="Minimal 8 karakter">
                 </div>
 
                 <div class="profile-field">
                     <label>Konfirmasi Password Baru</label>
-                    <input type="password" placeholder="Ulangi password baru">
+                    <input type="password" name="kata_sandi_baru_confirmation" autocomplete="new-password" placeholder="Ulangi password baru">
+                </div>
+
+                <p class="profile-message" id="password-message" role="status" hidden></p>
+
+                <div class="profile-form-actions show">
+                    <button type="button" id="save-password-btn" class="btn-save-profile">Simpan Password</button>
                 </div>
             </div>
 

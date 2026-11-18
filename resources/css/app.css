@@ -510,3 +510,25 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed !important; }
     .presma-page-actions,
     .cs-wo-page-controls { align-self: flex-end; }
 }
+
+.notification-empty {
+    padding: 32px 16px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.btn-mark-all:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.profile-message {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: #166534;
+}
+
+.profile-message.error {
+    color: #b91c1c;
+}

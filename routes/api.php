@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\PelangganController;
 use App\Http\Controllers\Api\PembayaranController;
 use App\Http\Controllers\Api\PesananController;
+use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\ProduksiController;
 use App\Http\Controllers\Api\TrackingController;
 use App\Http\Controllers\Api\WorkOrderController;
@@ -35,6 +36,12 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
 
     Route::get('/user', fn (Request $request) => $request->user());
     Route::get('/notifikasi', [LaporanController::class, 'notifikasi']);
+
+    // --- Profil milik sendiri (semua peran) ---
+    Route::get('/profil', [ProfilController::class, 'show']);
+    Route::put('/profil', [ProfilController::class, 'update']);
+    Route::put('/profil/kata-sandi', [ProfilController::class, 'ubahKataSandi'])
+        ->middleware('throttle:5,1');
 
     // --- Semua peran: referensi tahap produksi ---
     Route::get('/tahap-produksi', [ProduksiController::class, 'tahap']);

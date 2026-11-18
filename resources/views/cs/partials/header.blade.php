@@ -106,16 +106,16 @@
                 class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full hover:bg-surface-container-high transition-colors cursor-pointer select-none">
 
                 <div
-                    class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-bold text-label-sm flex items-center justify-center shrink-0 tracking-wider shadow-sm">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'RH', 0, 2)) }}
+                    class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-bold text-label-sm flex items-center justify-center shrink-0 tracking-wider shadow-sm" data-user-initials>
+                    {{ strtoupper(mb_substr(auth()->user()->nama ?? 'CS', 0, 2)) }}
                 </div>
 
                 <div class="flex flex-col text-left leading-tight">
-                    <span class="font-title-sm text-title-sm text-on-surface font-semibold">
-                        {{ auth()->user()->name ?? 'Rina Handayani' }}
+                    <span class="font-title-sm text-title-sm text-on-surface font-semibold" data-user-name>
+                        {{ auth()->user()->nama ?? 'Pengguna' }}
                     </span>
                     <span class="font-label-sm text-label-sm text-secondary">
-                        Senior CS Presma
+                        Customer Service
                     </span>
                 </div>
 
