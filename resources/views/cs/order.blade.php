@@ -7,8 +7,7 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-xs">
                 <div class="flex flex-col gap-2">
                     <div class="flex items-center gap-2 flex-wrap"></div>
-                    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Order Management
-                        &amp; Verifikasi</h1>
+                    <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Order Management</h1>
                     <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl leading-relaxed">Verifikasi pesanan
                         masuk dari formulir web pelanggan, lengkapi rincian spesifikasi, input kalkulasi harga satuan, dan
                         delegasikan data pola ke divisi desainer.</p>
@@ -164,7 +163,7 @@
                                 <th class="py-3.5 px-4 font-semibold w-56">Status Order &amp; Produksi</th>
                                 <th class="py-3.5 px-4 font-semibold w-40">Status Pembayaran</th>
                                 <th class="py-3.5 px-4 font-semibold text-right w-44">Total Nilai Order</th>
-                                <th class="py-3.5 px-4 font-semibold text-center w-56">Tindakan / Aksi</th>
+                                <th class="py-3.5 px-4 font-semibold text-center w-56"> Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#D9DADB] bg-surface-container-lowest"></tbody>
