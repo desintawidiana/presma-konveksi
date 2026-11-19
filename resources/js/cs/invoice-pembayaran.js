@@ -1,3 +1,5 @@
+import { api } from './api.js';
+
 (() => {
     const root = document.querySelector('.cs-invoice-page');
     if (!root || root.dataset.initialized === 'true') return;
@@ -44,6 +46,17 @@
         query: '',
         status: ''
     };
+
+    // Setelah data disimpan ke database halaman dimuat ulang agar tampil dari database.
+    const METODE_API = { 'Transfer Bank': 'TRANSFER', 'Tunai': 'TUNAI', 'QRIS': 'QRIS', 'Lainnya': 'LAINNYA' };
+    const simpanLaluMuatUlang = pesan => {
+        try { sessionStorage.setItem('presma:invoice-toast', pesan); } catch (e) { /* abaikan */ }
+        window.location.reload();
+    };
+    try {
+        const pesanTertunda = sessionStorage.getItem('presma:invoice-toast');
+        if (pesanTertunda) { sessionStorage.removeItem('presma:invoice-toast'); window.setTimeout(() => toast(pesanTertunda), 300); }
+    } catch (e) { /* abaikan */ }
 
     const STATUS = {
         BELUM_HARGA: { label: 'Belum input harga', css: 'status-unpaid' },
@@ -95,8 +108,8 @@
             return `<button type="button" class="invoice-action invoice-action-primary" data-action="cost" data-order="${esc(row.order.id)}">Input Harga</button>`;
         }
         const number = esc(row.invoice.number);
-        const base = `<button type="button" class="invoice-action invoice-icon-action" data-action="detail" data-invoice="${number}" title="Lihat detail" aria-label="Lihat detail invoice ${number}"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>`
-            + `<button type="button" class="invoice-action invoice-icon-action" data-action="edit" data-invoice="${number}" title="Edit harga" aria-label="Edit harga invoice ${number}"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>`;
+        const base = `<button type="button" class="invoice-action invoice-icon-action" data-action="detail" data-invoice="${number}" title="Lihat detail" aria-label="Lihat detail invoice ${number}"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></button>`;
+        // Tombol edit dihapus: database mengunci harga & ukuran setelah invoice dibuat.
         if (row.status === 'LUNAS') return base;
         const label = row.status === 'BELUM_BAYAR' ? 'Catat DP' : 'Catat Pelunasan';
         return `${base}<button type="button" class="invoice-action invoice-action-primary" data-action="pay" data-invoice="${number}">${label}</button>`;
@@ -213,7 +226,7 @@
         lastFocus = null;
     };
 
-    $$('[data-close-modal]').forEach(button => button.addEventListener('click', () => { createOrder.disabled = false; editingInvoiceNumber = null; closeModals(); }));
+    $$('[data-close-modal]').forEach(button => button.addEventListener('click', () => { createOrder.disabled = false; closeModals(); }));
     $$('.invoice-modal-backdrop').forEach(backdrop => {
         let pressedOnBackdrop = false;
         backdrop.addEventListener('mousedown', event => { pressedOnBackdrop = event.target === backdrop; });
@@ -347,15 +360,14 @@
     const createError = $('#create-error');
     const itemBody = $('#invoice-item-rows');
     const createOrder = $('#create-order');
-    let editingInvoiceNumber = null;
 
     const itemRowHtml = (item = {}) => `<tr>
-        <td data-label="Nama item"><input class="item-name" type="text" placeholder="Nama item" value="${esc(item.name || '')}" maxlength="80" aria-label="Nama item"></td>
-        <td data-label="Ukuran / varian"><input class="item-variant" type="text" placeholder="S – L, XL, All Size" value="${esc(item.variant || '')}" maxlength="40" aria-label="Ukuran atau varian"></td>
-        <td data-label="Qty" class="col-qty"><input class="item-qty" type="number" min="1" step="1" inputmode="numeric" placeholder="0" value="${item.qty > 0 ? item.qty : ''}" aria-label="Kuantitas"></td>
+        <td data-label="Nama item"><input class="item-name" type="text" readonly placeholder="Nama item" value="${esc(item.name || '')}" maxlength="80" aria-label="Nama item"></td>
+        <td data-label="Ukuran / varian"><input class="item-variant" type="text" readonly placeholder="S – L, XL, All Size" value="${esc(item.variant || '')}" maxlength="40" aria-label="Ukuran atau varian"></td>
+        <td data-label="Qty" class="col-qty"><input class="item-qty" type="number" min="1" step="1" inputmode="numeric" placeholder="0" readonly value="${item.qty > 0 ? item.qty : ''}" aria-label="Kuantitas"></td>
         <td data-label="Harga satuan (Rp)" class="col-price"><input class="item-price" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="${item.price > 0 ? item.price : ''}" aria-label="Harga satuan"></td>
         <td data-label="Subtotal" class="item-subtotal col-sub">Rp 0</td>
-        <td class="col-del"><button type="button" class="invoice-remove-item" aria-label="Hapus item"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button></td>
+        <td class="col-del" hidden><button type="button" class="invoice-remove-item" aria-label="Hapus item"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button></td>
     </tr>`;
 
     const collectItems = () => $$('tr', itemBody).map(tr => ({
@@ -400,12 +412,14 @@
         $('#create-product').value = order ? `${order.product} · ${order.qty} pcs` : '';
         $('#create-description').placeholder = order ? `Contoh: Pesanan ${order.product.toLowerCase()} ${order.customer}` : 'Contoh: Pesanan seragam kerja';
         const untouched = collectItems().every(item => !(item.price > 0));
-        if (untouched) setItems(order ? [{ name: order.product, variant: '', qty: order.qty }] : []);
+        // Item berasal dari rincian ukuran order di database; harga satuan satu untuk semua ukuran.
+        const hargaAwal = order?.unit_price > 0 ? order.unit_price : '';
+        if (untouched) setItems(order ? (order.sizes?.length ? order.sizes : [{ size: '', qty: order.qty }])
+            .map(u => ({ name: order.product, variant: u.size === 'TANPA_UKURAN' ? 'Tanpa ukuran' : u.size, qty: u.qty, price: hargaAwal })) : []);
         else recalcCreate();
     };
 
     const openCreate = (orderId = '') => {
-        editingInvoiceNumber = null;
         const available = state.orders.filter(order => !invoiceOfOrder(order.id));
         if (!available.length) { toast('Semua pesanan sudah memiliki invoice.'); return; }
         createForm.reset(); createOrder.disabled = false; clearError(createError, createForm);
@@ -419,39 +433,21 @@
         openModal('create-invoice-modal');
     };
 
-    const openEditInvoice = number => {
-        const inv = invoiceByNumber(number); if (!inv) return;
-        editingInvoiceNumber = number;
-        createForm.reset(); clearError(createError, createForm);
-        createOrder.innerHTML = `<option value="${esc(inv.order_id)}">${esc(inv.order_id)} · ${esc(orderById(inv.order_id)?.customer || '')}</option>`;
-        createOrder.value = inv.order_id; createOrder.disabled = true;
-        fillOrderFields();
-        $('#create-date').value = inv.date;
-        $('#create-description').value = inv.description || '';
-        $('#create-discount').value = Number(inv.discount) || '';
-        $('#create-dp').value = '';
-        $('#create-dp').disabled = true;
-        setItems(inv.items);
-        $('#create-invoice-title').textContent = `Edit Harga ${inv.number}`;
-        createForm.querySelector('[type="submit"]').textContent = 'Simpan Perubahan';
-        openModal('create-invoice-modal');
-    };
-
-    const nextInvoiceNumber = iso => {
-        const year = iso.slice(0, 4);
-        const max = state.invoices
-            .filter(inv => inv.number.startsWith(`INV-${year}-`))
-            .reduce((highest, inv) => Math.max(highest, Number(inv.number.split('-')[2]) || 0), 0);
-        return `INV-${year}-${String(max + 1).padStart(3, '0')}`;
-    };
 
     createOrder.addEventListener('change', () => { clearError(createError, createForm); fillOrderFields(); });
+    $('#invoice-add-item').hidden = true;
     $('#invoice-add-item').addEventListener('click', () => {
         itemBody.insertAdjacentHTML('beforeend', itemRowHtml());
         recalcCreate();
         $$('tr', itemBody).pop().querySelector('.item-name').focus();
     });
-    itemBody.addEventListener('input', () => { clearError(createError, createForm); recalcCreate(); });
+    itemBody.addEventListener('input', event => {
+        clearError(createError, createForm);
+        if (event.target.classList?.contains('item-price')) {
+            $$('.item-price', itemBody).forEach(input => { input.value = event.target.value; });
+        }
+        recalcCreate();
+    });
     itemBody.addEventListener('click', event => {
         const button = event.target.closest('.invoice-remove-item');
         if (!button) return;
@@ -484,36 +480,34 @@
         const total = subtotal - discount;
         const dp = Number($('#create-dp').value) || 0;
         if (dp < 0) return showError(createError, 'DP tidak boleh bernilai negatif.', $('#create-dp'));
-        if (!editingInvoiceNumber && dp > total) return showError(createError, `DP tidak boleh melebihi total tagihan (${rupiah(total)}).`, $('#create-dp'));
+        if (dp > total) return showError(createError, `DP tidak boleh melebihi total tagihan (${rupiah(total)}).`, $('#create-dp'));
 
-        if (editingInvoiceNumber) {
-            const invoice = invoiceByNumber(editingInvoiceNumber);
-            if (paidOf(invoice) > total) return showError(createError, 'Total baru lebih kecil dari pembayaran yang sudah tercatat. Sesuaikan pembayaran terlebih dahulu.', $('#create-discount'));
-            Object.assign(invoice, { date, description: $('#create-description').value.trim(), items, discount, created_by: invoice.created_by || state.currentCsName });
-            createOrder.disabled = false; createOrder.value = '';
-            renderAll(); closeModals(); openPreview(invoice.number);
-            toast(`Perubahan ${invoice.number} berhasil disimpan.`); editingInvoiceNumber = null; return;
-        }
+        // Harga satuan hanya satu per pesanan (disimpan di tabel pesanan), jadi semua baris harus sama.
+        if (new Set(items.map(item => item.price)).size > 1) return showError(createError, 'Harga satuan harus sama untuk semua ukuran.', $('.item-price', rows[0]));
 
-        // TODO backend: simpan invoice, detail item, diskon, dan created_by ke database.
-        const invoice = {
-            number: nextInvoiceNumber(date), order_id: order.id, date,
-            description: $('#create-description').value.trim(), items, discount,
-            created_by: state.currentCsName
-        };
-        state.invoices.push(invoice);
-        if (dp > 0) {
-            state.payments.push({
-                id: Math.max(0, ...state.payments.map(payment => payment.id)) + 1,
-                invoice: invoice.number, date, time: nowTime(),
-                type: dp >= total ? 'PELUNASAN' : 'DP',
-                amount: dp, method: $('#create-dp-method').value, by: 'CS', note: ''
-            });
-        }
-        renderAll();
-        openPreview(invoice.number);
-        toast(`Invoice ${invoice.number} berhasil dibuat.`);
-        createOrder.disabled = false; editingInvoiceNumber = null;
+        // Simpan ke database lewat API. Nomor invoice & total dihitung database, bukan dikirim dari sini.
+        const submitButton = createForm.querySelector('[type="submit"]');
+        submitButton.disabled = true;
+        let invoiceDibuat = false;
+        (async () => {
+            try {
+                if (order.unit_price !== items[0].price) {
+                    await api(`/pesanan/${order.pesanan_id}`, { method: 'PUT', body: { harga_satuan: items[0].price } });
+                }
+                await api(`/pesanan/${order.pesanan_id}/invoice`, { method: 'POST', body: { tanggal_invoice: date, diskon: discount } });
+                invoiceDibuat = true;
+                if (dp > 0) {
+                    await api(`/pesanan/${order.pesanan_id}/pembayaran`, { method: 'POST', body: {
+                        jenis: dp >= total ? 'PELUNASAN' : 'DP', jumlah: dp, tanggal_bayar: date,
+                        metode: METODE_API[$('#create-dp-method').value] || 'TRANSFER'
+                    } });
+                }
+                simpanLaluMuatUlang(`Invoice untuk ${order.id} berhasil dibuat.`);
+            } catch (error) {
+                if (invoiceDibuat) simpanLaluMuatUlang(`Invoice dibuat, tetapi DP gagal dicatat: ${error.message}`);
+                else { showError(createError, error.message); submitButton.disabled = false; }
+            }
+        })();
     });
 
     /* =========================================================
@@ -578,23 +572,25 @@
         if (!$('#payment-date').value) return showError(paymentError, 'Tanggal pembayaran wajib diisi.', $('#payment-date'));
         if (!$('#payment-method').value) return showError(paymentError, 'Pilih metode pembayaran.', $('#payment-method'));
 
-        if (shippingFee > 0) inv.shipping_fee = (Number(inv.shipping_fee) || 0) + shippingFee;
         const proofFile = $('#payment-proof').files?.[0] || null;
-        const proof = proofFile?.name || '';
-        const proofUrl = proofFile ? URL.createObjectURL(proofFile) : '';
-        const note = [$('#payment-note').value.trim(), proof ? `Bukti: ${proof}` : ''].filter(Boolean).join(' · ');
         const type = amount === balance ? 'PELUNASAN' : 'DP';
+        const pesananId = orderById(inv.order_id)?.pesanan_id;
 
-        // TODO backend: kirim { invoice_id, jenis, jumlah, tanggal_bayar, metode, keterangan, bukti } ke endpoint.
-        state.payments.push({
-            id: Math.max(0, ...state.payments.map(payment => payment.id)) + 1,
-            invoice: inv.number, date: $('#payment-date').value, time: nowTime(),
-            type, amount, shipping_fee: shippingFee, method: $('#payment-method').value, by: state.currentCsName, note,
-            proof_name: proof, proofName: proof, proofUrl
-        });
-        renderAll();
-        closeModals();
-        toast(`${type === 'PELUNASAN' ? 'Pelunasan' : 'DP'} ${rupiah(amount)} untuk ${inv.number} tercatat.${type === 'PELUNASAN' ? ' Invoice lunas.' : ''}`);
+        // Kirim ke database lewat API (multipart agar bukti bayar ikut terunggah).
+        const form = new FormData();
+        form.append('jenis', type);
+        form.append('jumlah', amount);
+        form.append('tanggal_bayar', $('#payment-date').value);
+        form.append('metode', METODE_API[$('#payment-method').value] || 'TRANSFER');
+        if ($('#payment-note').value.trim()) form.append('keterangan', $('#payment-note').value.trim());
+        if (shippingFee > 0) form.append('ongkir', shippingFee);
+        if (proofFile) form.append('bukti', proofFile);
+
+        const submitButton = paymentForm.querySelector('[type="submit"]');
+        submitButton.disabled = true;
+        api(`/pesanan/${pesananId}/pembayaran`, { method: 'POST', body: form })
+            .then(() => simpanLaluMuatUlang(`${type === 'PELUNASAN' ? 'Pelunasan' : 'DP'} ${rupiah(amount)} untuk ${inv.number} tercatat.${type === 'PELUNASAN' ? ' Invoice lunas.' : ''}`))
+            .catch(error => { showError(paymentError, error.message); submitButton.disabled = false; });
     });
 
     /* =========================================================
@@ -649,7 +645,6 @@
         const { action, invoice, order } = button.dataset;
         if (action === 'cost') openCreate(order);
         else if (action === 'detail') openDetail(invoice);
-        else if (action === 'edit') openEditInvoice(invoice);
         else if (action === 'pay') openPayment(invoice);
     });
 

@@ -15,11 +15,15 @@ class Invoice extends Model
     protected $fillable = [
         'pesanan_id',
         'tanggal_invoice',
+        'diskon',
+        'biaya_tambahan',
         'dibuat_oleh',
     ];
 
     protected $casts = [
         'tanggal_invoice' => 'date:Y-m-d',
+        'diskon' => 'decimal:2',
+        'biaya_tambahan' => 'decimal:2',
         'dibuat_pada' => 'datetime',
     ];
 

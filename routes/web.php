@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\InvoicePembayaranController;
+use App\Http\Controllers\TrackingBoardController;
+
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
@@ -118,7 +121,8 @@ require __DIR__.'/presma-public-order-preview.php';
 |--------------------------------------------------------------------------
 | HALAMAN CS (butuh login + peran CS)
 |--------------------------------------------------------------------------
-| Halaman dari branch frontend. Datanya diambil lewat /api/* oleh JS-nya.
+| Halaman dari branch frontend. Data tiap halaman berasal dari database:
+| lewat controller (Invoice, Tracking) atau lewat /api/* yang dipanggil JS-nya.
 */
 $halamanCs = function (string $view, string $nama) {
     return function () use ($view, $nama) {
@@ -132,19 +136,9 @@ $halamanCs = function (string $view, string $nama) {
 
 Route::middleware('auth')->group(function () use ($halamanCs) {
     Route::get('/cs/work-order', $halamanCs('cs.work-order', 'Work Order'))->name('cs.work-order');
-    Route::get('/cs/invoice-pembayaran', $halamanCs('cs.invoice-pembayaran', 'Invoice & Pembayaran'))->name('cs.invoice');
-    Route::get('/cs/invoice/buat', $halamanCs('cs.invoice-create', 'Buat Invoice'))->name('cs.invoice.create');
-    Route::get('/cs/pembayaran/buat', $halamanCs('cs.pembayaran-create', 'Catat Pembayaran'))->name('cs.pembayaran.create');
+    Route::get('/cs/invoice-pembayaran', [InvoicePembayaranController::class, 'index'])->name('cs.invoice');
     Route::get('/cs/notifikasi', $halamanCs('cs.notification', 'Notifikasi'))->name('cs.notification');
     Route::get('/cs/profil', $halamanCs('cs.profile', 'Profil'))->name('cs.profile');
-    Route::get('/tracking', $halamanCs('tracking.index', 'Tracking'))->name('tracking.index');
+    Route::get('/tracking', [TrackingBoardController::class, 'index'])->name('tracking.index');
 });
 
-// Preview frontend tanpa login (hanya lokal).
-if (app()->environment('local')) {
-    Route::view('/preview-work-order', 'cs.work-order')->name('cs.work-order.preview');
-    Route::view('/preview-invoice-pembayaran', 'cs.invoice-pembayaran')->name('cs.invoice-pembayaran.preview');
-    Route::view('/preview-invoice/create', 'cs.invoice-create')->name('cs.invoice.create.preview');
-    Route::view('/preview-pembayaran/create', 'cs.pembayaran-create')->name('cs.pembayaran.create.preview');
-    Route::view('/preview-tracking', 'tracking.index')->name('cs.tracking.preview');
-}

@@ -15,6 +15,8 @@ class WorkOrder extends Model
     protected $fillable = [
         'pesanan_id',
         'tanggal_wo',
+        'desainer',
+        'berkas_wo',
         'catatan_produksi',
         'status_wo',
         'dibuat_oleh',

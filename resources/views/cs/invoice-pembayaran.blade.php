@@ -2,153 +2,19 @@
 @section('title', 'Invoice & Pembayaran | Presma Operations')
 
 {{--
-    Data awal halaman. Saat backend siap, kirim variabel $orders, $invoices, dan $payments
-    dari controller dengan struktur yang sama; seluruh tampilan akan mengikuti data tersebut.
+    Data halaman dikirim oleh InvoicePembayaranController dari database:
+    $orders (order DIKONFIRMASI), $invoices (invoice + item per ukuran), $payments.
 --}}
 @php
-    $orders = $orders ?? [
-        [
-            'id' => 'ORD-2026-029',
-            'customer' => 'CV Karya Utama',
-            'product' => 'Rompi Bordir',
-            'qty' => 80,
-            'spec' => 'Bordir',
-        ],
-        [
-            'id' => 'ORD-2026-018',
-            'customer' => 'BEM FT UGM',
-            'product' => 'Korsa PDH',
-            'qty' => 350,
-            'spec' => 'Bordir',
-        ],
-        [
-            'id' => 'ORD-2026-021',
-            'customer' => 'Komunitas Sinema',
-            'product' => 'Jaket Varsity',
-            'qty' => 120,
-            'spec' => 'Fleece',
-        ],
-        [
-            'id' => 'ORD-2026-023',
-            'customer' => 'PT Sinar Maju',
-            'product' => 'Polo Shirt',
-            'qty' => 200,
-            'spec' => 'Bordir',
-        ],
-        [
-            'id' => 'ORD-2026-025',
-            'customer' => 'Himatek ITS',
-            'product' => 'Rompi Lapangan',
-            'qty' => 45,
-            'spec' => 'Drill',
-        ],
-        [
-            'id' => 'ORD-2026-027',
-            'customer' => 'UKM Olahraga',
-            'product' => 'Jersey',
-            'qty' => 70,
-            'spec' => 'Printing',
-        ],
-    ];
-
-    $invoices = $invoices ?? [
-        [
-            'number' => 'INV-2026-001',
-            'order_id' => 'ORD-2026-018',
-            'date' => '2026-11-06',
-            'description' => 'Pesanan korsa PDH BEM FT UGM',
-            'items' => [
-                ['name' => 'Korsa PDH', 'variant' => 'S – L', 'qty' => 200, 'price' => 135000],
-                ['name' => 'Korsa PDH', 'variant' => 'XL – XXL', 'qty' => 150, 'price' => 154500],
-            ],
-        ],
-        [
-            'number' => 'INV-2026-002',
-            'order_id' => 'ORD-2026-021',
-            'date' => '2026-11-05',
-            'description' => 'Pesanan jaket varsity fleece',
-            'items' => [
-                ['name' => 'Jaket Varsity Fleece', 'variant' => 'S – L', 'qty' => 80, 'price' => 170000],
-                ['name' => 'Jaket Varsity Fleece', 'variant' => 'XL – XXL', 'qty' => 40, 'price' => 185000],
-            ],
-        ],
-        [
-            'number' => 'INV-2026-003',
-            'order_id' => 'ORD-2026-023',
-            'date' => '2026-11-04',
-            'description' => 'Pesanan polo shirt bordir',
-            'items' => [
-                ['name' => 'Polo Shirt Bordir', 'variant' => 'S – L', 'qty' => 120, 'price' => 90000],
-                ['name' => 'Polo Shirt Bordir', 'variant' => 'XL – XXL', 'qty' => 80, 'price' => 102500],
-            ],
-        ],
-        [
-            'number' => 'INV-2026-004',
-            'order_id' => 'ORD-2026-025',
-            'date' => '2026-11-03',
-            'description' => 'Pesanan rompi lapangan',
-            'items' => [['name' => 'Rompi Lapangan Drill', 'variant' => 'All Size', 'qty' => 45, 'price' => 135000]],
-        ],
-        [
-            'number' => 'INV-2026-005',
-            'order_id' => 'ORD-2026-027',
-            'date' => '2026-11-02',
-            'description' => 'Pesanan jersey printing',
-            'items' => [
-                ['name' => 'Jersey Printing', 'variant' => 'S – L', 'qty' => 50, 'price' => 90000],
-                ['name' => 'Jersey Printing', 'variant' => 'XL – XXL', 'qty' => 20, 'price' => 95000],
-            ],
-        ],
-    ];
-
-    $payments = $payments ?? [
-        [
-            'invoice' => 'INV-2026-001',
-            'date' => '2026-11-06',
-            'time' => '14:15',
-            'type' => 'DP',
-            'amount' => 25087500,
-            'method' => 'Transfer Bank',
-            'by' => 'CS',
-            'note' => '',
-        ],
-        [
-            'invoice' => 'INV-2026-002',
-            'date' => '2026-11-05',
-            'time' => '16:40',
-            'type' => 'DP',
-            'amount' => 10500000,
-            'method' => 'Transfer Bank',
-            'by' => 'CS',
-            'note' => '',
-        ],
-        [
-            'invoice' => 'INV-2026-003',
-            'date' => '2026-11-04',
-            'time' => '11:20',
-            'type' => 'PELUNASAN',
-            'amount' => 19000000,
-            'method' => 'Transfer Bank',
-            'by' => 'CS',
-            'note' => '',
-        ],
-        [
-            'invoice' => 'INV-2026-005',
-            'date' => '2026-11-02',
-            'time' => '09:12',
-            'type' => 'DP',
-            'amount' => 3200000,
-            'method' => 'QRIS',
-            'by' => 'CS',
-            'note' => '',
-        ],
-    ];
+    $orders = $orders ?? [];
+    $invoices = $invoices ?? [];
+    $payments = $payments ?? [];
 
     $invoiceSeed = [
         'orders' => $orders,
         'invoices' => $invoices,
         'payments' => $payments,
-        'currentCsName' => auth()->user()->name ?? 'Customer Service',
+        'currentCsName' => auth()->user()->nama ?? 'Customer Service',
     ];
 @endphp
 

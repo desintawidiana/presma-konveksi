@@ -16,8 +16,6 @@
             request()->routeIs('cs.invoice', 'cs.invoice-pembayaran.preview') => 'Invoice & Pembayaran',
             request()->routeIs('tracking.index', 'cs.tracking.preview') => 'Tracking Order',
             request()->routeIs('cs.public-order.preview') => 'Buat Order Baru',
-            request()->routeIs('cs.invoice.create', 'cs.invoice.create.preview') => 'Buat Invoice',
-            request()->routeIs('cs.pembayaran.create', 'cs.pembayaran.create.preview') => 'Input Pembayaran',
             request()->routeIs('cs.notification') => 'Notifikasi',
             request()->routeIs('cs.profile') => 'Profil Saya',
             default => trim($__env->yieldContent('title')) ?: 'Customer Service',

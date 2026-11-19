@@ -19,23 +19,22 @@
                 <article class="cs-wo-kpi">
                     <div class="cs-wo-kpi-top"><span>TOTAL WORK ORDER</span><span class="cs-wo-kpi-icon"><span
                                 class="material-symbols-outlined">assignment</span></span></div>
-                    <strong class="cs-wo-kpi-number" id="wo-count-total">7</strong>
-                    <div class="cs-wo-kpi-foot"><span>Seluruh data WO</span><span class="cs-wo-chip cs-wo-chip-neutral">Data
-                            contoh</span></div>
+                    <strong class="cs-wo-kpi-number" id="wo-count-total">0</strong>
+                    <div class="cs-wo-kpi-foot"><span>Seluruh data WO</span><span class="cs-wo-chip cs-wo-chip-neutral">Dari database</span></div>
                 </article>
                 <article class="cs-wo-kpi">
-                    <div class="cs-wo-kpi-top"><span>PERLU DIPERIKSA</span><span
+                    <div class="cs-wo-kpi-top"><span>BELUM DIBUATKAN WO</span><span
                             class="cs-wo-kpi-icon cs-wo-icon-yellow"><span
                                 class="material-symbols-outlined">pending_actions</span></span></div>
-                    <strong class="cs-wo-kpi-number" id="wo-count-review">2</strong>
-                    <div class="cs-wo-kpi-foot"><span>WO menunggu pemeriksaan CS</span><span
+                    <strong class="cs-wo-kpi-number" id="wo-count-pending">0</strong>
+                    <div class="cs-wo-kpi-foot"><span>Order sudah ada DP, WO belum dibuat</span><span
                             class="cs-wo-chip cs-wo-chip-yellow">Perlu tindakan</span></div>
                 </article>
                 <article class="cs-wo-kpi">
                     <div class="cs-wo-kpi-top"><span>SIAP DITERUSKAN</span><span
                             class="cs-wo-kpi-icon cs-wo-icon-blue"><span
                                 class="material-symbols-outlined">task_alt</span></span></div>
-                    <strong class="cs-wo-kpi-number" id="wo-count-ready">1</strong>
+                    <strong class="cs-wo-kpi-number" id="wo-count-ready">0</strong>
                     <div class="cs-wo-kpi-foot"><span>Menunggu diteruskan ke produksi</span><span
                             class="cs-wo-chip cs-wo-chip-blue">Siap</span></div>
                 </article>
@@ -43,7 +42,7 @@
                     <div class="cs-wo-kpi-top"><span>DITERUSKAN KE PRODUKSI</span><span
                             class="cs-wo-kpi-icon cs-wo-icon-green"><span
                                 class="material-symbols-outlined">local_shipping</span></span></div>
-                    <strong class="cs-wo-kpi-number" id="wo-count-sent">4</strong>
+                    <strong class="cs-wo-kpi-number" id="wo-count-sent">0</strong>
                     <div class="cs-wo-kpi-foot"><span>WO telah diteruskan</span><span
                             class="cs-wo-chip cs-wo-chip-green">Terkirim</span></div>
                 </article>
@@ -57,8 +56,7 @@
                         <label for="wo-filter">STATUS:</label>
                         <select id="wo-filter">
                             <option value="">Semua Status</option>
-                            <option value="PERLU_DIPERIKSA">Perlu Diperiksa</option>
-                            <option value="SIAP_DITERUSKAN">Siap Diteruskan</option>
+                                                        <option value="DIBUAT">Siap Diteruskan</option>
                             <option value="DITERUSKAN">Diteruskan ke Produksi</option>
                         </select>
                     </div>
@@ -79,142 +77,7 @@
                             </tr>
                         </thead>
                         <tbody id="wo-table-body">
-                            <tr data-status="PERLU_DIPERIKSA"
-                                data-search="wo-2026-001 po-2026-018 farhan saputra pt maju jaya korsa abiyu">
-                                <td><strong class="cs-wo-number">WO-2026-001</strong></td>
-                                <td><strong>PO-2026-018</strong></td>
-                                <td><strong>Farhan Saputra</strong><small>PT Maju Jaya</small></td>
-                                <td>Korsa PDH</td>
-                                <td>Abiyu</td>
-                                <td><span class="cs-wo-status cs-wo-status-review">Menunggu Pemeriksaan</span></td>
-                                <td><span class="cs-wo-file-link is-unavailable" aria-disabled="true" title="Dokumen belum tersedia">WO-001.pdf <small>(belum tersedia)</small></span></td>
-                                <td class="cs-wo-note-cell">Cek ulang ukuran dan posisi bordir.</td>
-                                <td>
-                                    <div class="cs-wo-actions"><button type="button" class="cs-wo-review"
-                                            data-wo-detail="WO-2026-001">Periksa WO</button><button type="button"
-                                            class="cs-wo-delete" data-wo-delete="WO-2026-001" aria-label="Hapus WO-2026-001"
-                                            title="Hapus"><span class="material-symbols-outlined">delete</span></button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr data-status="PERLU_DIPERIKSA"
-                                data-search="wo-2026-002 po-2026-021 rizky aditya komunitas ruang karya kaos rina">
-                                <td><strong class="cs-wo-number">WO-2026-002</strong></td>
-                                <td><strong>PO-2026-021</strong></td>
-                                <td><strong>Rizky Aditya</strong><small>Komunitas Ruang Karya</small></td>
-                                <td>Kaos Komunitas</td>
-                                <td>Rina</td>
-                                <td><span class="cs-wo-status cs-wo-status-review">Menunggu Pemeriksaan</span></td>
-                                <td><span class="cs-wo-file-link is-unavailable" aria-disabled="true" title="Dokumen belum tersedia">WO-002.pdf <small>(belum tersedia)</small></span></td>
-                                <td class="cs-wo-note-cell">Mohon pastikan warna sesuai sampel.</td>
-                                <td>
-                                    <div class="cs-wo-actions"><button type="button" class="cs-wo-review"
-                                            data-wo-detail="WO-2026-002">Periksa WO</button><button type="button"
-                                            class="cs-wo-delete" data-wo-delete="WO-2026-002" aria-label="Hapus WO-2026-002"
-                                            title="Hapus"><span class="material-symbols-outlined">delete</span></button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr data-status="SIAP_DITERUSKAN"
-                                data-search="wo-2026-003 po-2026-023 nadia rahmawati cv karya utama rompi bordir dinda">
-                                <td><strong class="cs-wo-number">WO-2026-003</strong></td>
-                                <td><strong>PO-2026-023</strong></td>
-                                <td><strong>Nadia Rahmawati</strong><small>CV Karya Utama</small></td>
-                                <td>Rompi Bordir</td>
-                                <td>Dinda</td>
-                                <td><span class="cs-wo-status cs-wo-status-ready">Siap Diteruskan</span></td>
-                                <td><span class="cs-wo-file-link is-unavailable" aria-disabled="true" title="Dokumen belum tersedia">Link Google Drive <small>(belum tersedia)</small></span>
-                                </td>
-                                <td class="cs-wo-note-cell">Desain sudah disetujui pemesan.</td>
-                                <td>
-                                    <div class="cs-wo-actions"><button type="button" class="cs-wo-review"
-                                            data-wo-detail="WO-2026-003">Periksa WO</button><button type="button"
-                                            class="cs-wo-forward" data-wo-forward="WO-2026-003">Teruskan</button><button
-                                            type="button" class="cs-wo-delete" data-wo-delete="WO-2026-003"
-                                            aria-label="Hapus WO-2026-003" title="Hapus"><span
-                                                class="material-symbols-outlined">delete</span></button></div>
-                                </td>
-                            </tr>
-                            <tr data-status="DITERUSKAN"
-                                data-search="wo-2026-004 po-2026-025 himpunan mahasiswa informatika jaket dimas">
-                                <td><strong class="cs-wo-number">WO-2026-004</strong></td>
-                                <td><strong>PO-2026-025</strong></td>
-                                <td><strong>Himpunan Mahasiswa Informatika</strong><small>Universitas AMIKOM</small></td>
-                                <td>Jaket Himpunan</td>
-                                <td>Dimas</td>
-                                <td><span class="cs-wo-status cs-wo-status-sent"><span
-                                            class="material-symbols-outlined">check_circle</span> Diteruskan ke
-                                        Produksi</span></td>
-                                <td><span class="cs-wo-file-link is-unavailable" aria-disabled="true" title="Dokumen belum tersedia">WO-004.pdf <small>(belum tersedia)</small></span></td>
-                                <td class="cs-wo-note-cell">Bahan utama sudah dikonfirmasi.</td>
-                                <td>
-                                    <div class="cs-wo-actions"><button type="button" class="cs-wo-review"
-                                            data-wo-detail="WO-2026-004">Periksa WO</button><button type="button"
-                                            class="cs-wo-delete" data-wo-delete="WO-2026-004"
-                                            aria-label="Hapus WO-2026-004" title="Hapus"><span
-                                                class="material-symbols-outlined">delete</span></button></div>
-                                </td>
-                            </tr>
-                            <tr data-status="DITERUSKAN" data-search="wo-2026-005 po-2026-027 pt sinar abadi polo rina">
-                                <td><strong class="cs-wo-number">WO-2026-005</strong></td>
-                                <td><strong>PO-2026-027</strong></td>
-                                <td><strong>PT Sinar Abadi</strong><small>PT Sinar Abadi</small></td>
-                                <td>Polo Kantor</td>
-                                <td>Rina</td>
-                                <td><span class="cs-wo-status cs-wo-status-sent"><span
-                                            class="material-symbols-outlined">check_circle</span> Diteruskan ke
-                                        Produksi</span></td>
-                                <td><span class="cs-wo-file-link is-unavailable" aria-disabled="true" title="Dokumen belum tersedia">WO-005.pdf <small>(belum tersedia)</small></span></td>
-                                <td class="cs-wo-note-cell">Jahitan menggunakan benang warna senada.</td>
-                                <td>
-                                    <div class="cs-wo-actions"><button type="button" class="cs-wo-review"
-                                            data-wo-detail="WO-2026-005">Periksa WO</button><button type="button"
-                                            class="cs-wo-delete" data-wo-delete="WO-2026-005"
-                                            aria-label="Hapus WO-2026-005" title="Hapus"><span
-                                                class="material-symbols-outlined">delete</span></button></div>
-                                </td>
-                            </tr>
-                            <tr data-status="DITERUSKAN"
-                                data-search="wo-2026-006 po-2026-029 pt sentosa seragam kerja abiyu">
-                                <td><strong class="cs-wo-number">WO-2026-006</strong></td>
-                                <td><strong>PO-2026-029</strong></td>
-                                <td><strong>PT Sentosa</strong><small>PT Sentosa</small></td>
-                                <td>Seragam Kerja</td>
-                                <td>Abiyu</td>
-                                <td><span class="cs-wo-status cs-wo-status-sent"><span
-                                            class="material-symbols-outlined">check_circle</span> Diteruskan ke
-                                        Produksi</span></td>
-                                <td><span class="cs-wo-file-link is-unavailable" aria-disabled="true" title="Dokumen belum tersedia">Link Google Drive <small>(belum tersedia)</small></span>
-                                </td>
-                                <td class="cs-wo-note-cell">Produksi mengikuti ukuran pada lampiran.</td>
-                                <td>
-                                    <div class="cs-wo-actions"><button type="button" class="cs-wo-review"
-                                            data-wo-detail="WO-2026-006">Periksa WO</button><button type="button"
-                                            class="cs-wo-delete" data-wo-delete="WO-2026-006"
-                                            aria-label="Hapus WO-2026-006" title="Hapus"><span
-                                                class="material-symbols-outlined">delete</span></button></div>
-                                </td>
-                            </tr>
-                            <tr data-status="DITERUSKAN"
-                                data-search="wo-2026-007 po-2026-031 festival kampus kaos event dinda">
-                                <td><strong class="cs-wo-number">WO-2026-007</strong></td>
-                                <td><strong>PO-2026-031</strong></td>
-                                <td><strong>Panitia Festival Kampus</strong><small>Universitas Nusantara</small></td>
-                                <td>Kaos Event</td>
-                                <td>Dinda</td>
-                                <td><span class="cs-wo-status cs-wo-status-sent"><span
-                                            class="material-symbols-outlined">check_circle</span> Diteruskan ke
-                                        Produksi</span></td>
-                                <td><span class="cs-wo-file-link is-unavailable" aria-disabled="true" title="Dokumen belum tersedia">WO-007.pdf <small>(belum tersedia)</small></span></td>
-                                <td class="cs-wo-note-cell">Cetak bagian depan dan belakang.</td>
-                                <td>
-                                    <div class="cs-wo-actions"><button type="button" class="cs-wo-review"
-                                            data-wo-detail="WO-2026-007">Periksa WO</button><button type="button"
-                                            class="cs-wo-delete" data-wo-delete="WO-2026-007"
-                                            aria-label="Hapus WO-2026-007" title="Hapus"><span
-                                                class="material-symbols-outlined">delete</span></button></div>
-                                </td>
-                            </tr>
+                            <tr class="cs-wo-empty-row"><td colspan="9" class="cs-wo-empty">Memuat data Work Order...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -243,7 +106,7 @@
     <aside class="wo-drawer" id="wo-drawer" aria-hidden="true">
         <div class="wo-drawer-head">
             <div><span class="wo-eyebrow">DOKUMEN PRODUKSI</span>
-                <h2>Upload Berkas WO</h2>
+                <h2>Buat Work Order</h2>
             </div>
             <button type="button" class="wo-icon-btn" id="wo-close-upload" aria-label="Tutup"><span
                     class="material-symbols-outlined">close</span></button>
@@ -252,12 +115,9 @@
             <div class="wo-field">
                 <label for="wo-order">Pesanan terkait</label>
                 <select id="wo-order" required>
-                    <option value="">Pilih pesanan</option>
-                    <option value="PO-2026-018">PO-2026-018 — PT Maju Jaya</option>
-                    <option value="PO-2026-021">PO-2026-021 — Komunitas Ruang Karya</option>
-                    <option value="PO-2026-023">PO-2026-023 — CV Karya Utama</option>
-                </select>
-                <small>Daftar pesanan akan diisi dari database setelah endpoint backend tersedia.</small>
+                        <option value="">Memuat pesanan...</option>
+                    </select>
+                <small>Hanya pesanan yang sudah punya invoice dan DP, dan belum punya Work Order.</small>
             </div>
             <div class="wo-field">
                 <label for="wo-designer">Nama desainer</label>
@@ -276,8 +136,8 @@
                 <label class="wo-dropzone" id="wo-file-zone" for="wo-file">
                     <span class="material-symbols-outlined">upload_file</span>
                     <strong>Pilih berkas WO</strong>
-                    <span>Format PDF, JPG, atau PNG (maks. 10 MB)</span>
-                    <input id="wo-file" type="file" accept=".pdf,.jpg,.jpeg,.png">
+                    <span>Format PDF, JPG, PNG, atau Word (maks. 5 MB)</span>
+                    <input id="wo-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                 </label>
                 <div id="wo-link-zone" hidden>
                     <input id="wo-file-url" type="url" placeholder="https://drive.google.com/...">
@@ -288,8 +148,8 @@
                 <label for="wo-notes">Catatan</label>
                 <textarea id="wo-notes" rows="3" placeholder="Catatan tambahan (opsional)"></textarea>
             </div>
-            <div class="wo-alert"><span class="material-symbols-outlined">info</span><span>File atau link dapat dipilih
-                    sebagai jenis berkas. Penyimpanan permanen tetap memerlukan endpoint backend.</span></div>
+            <div class="wo-alert"><span class="material-symbols-outlined">info</span><span>Isi salah satu: unggah file atau cantumkan tautan.
+                        Work Order dibuat dengan status "Siap Diteruskan", lalu diteruskan ke Tim Produksi.</span></div>
             <div class="wo-drawer-actions">
                 <button type="button" class="wo-btn wo-btn-light" id="wo-cancel-upload">Tutup</button>
                 <button type="submit" class="wo-btn wo-btn-primary">Simpan WO</button>
@@ -301,7 +161,7 @@
         <section class="wo-modal-card" role="dialog" aria-modal="true" aria-labelledby="wo-modal-title">
             <div class="wo-drawer-head">
                 <div><span class="wo-eyebrow">DETAIL WORK ORDER</span>
-                    <h2 id="wo-modal-title">Periksa WO</h2>
+                    <h2 id="wo-modal-title">Detail Work Order</h2>
                 </div>
                 <button type="button" class="wo-icon-btn" id="wo-modal-close" aria-label="Tutup"><span
                         class="material-symbols-outlined">close</span></button>
@@ -309,8 +169,7 @@
             <div id="wo-modal-content"></div>
             <div class="wo-modal-actions">
                 <button type="button" class="wo-btn wo-btn-light" id="wo-modal-cancel">Tutup</button>
-                <button type="button" class="wo-btn wo-btn-primary" id="wo-modal-approve">Tandai Siap
-                    Diteruskan</button>
+                <button type="button" class="wo-btn wo-btn-primary" id="wo-modal-forward">Teruskan ke Produksi</button>
             </div>
         </section>
     </div>

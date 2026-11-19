@@ -4,170 +4,8 @@
 
 @section('content')
     @php
-        // DATA CONTOH: ganti dengan data dari controller/database saat backend dihubungkan.
-        $stages = [
-            [
-                'id' => 1,
-                'name' => 'Intake & Form CS',
-                'team' => 'CUSTOMER SERVICE',
-                'desc' => 'Penerimaan dan verifikasi data pesanan',
-            ],
-            [
-                'id' => 2,
-                'name' => 'Pembuatan WO & Desain',
-                'team' => 'CS / DESAINER',
-                'desc' => 'Pembuatan dan persetujuan Work Order',
-            ],
-            [
-                'id' => 3,
-                'name' => 'Cutting & Potong',
-                'team' => 'TIM PRODUKSI',
-                'desc' => 'Persiapan dan pemotongan bahan',
-            ],
-            ['id' => 4, 'name' => 'Bordir & Sablon', 'team' => 'TIM PRODUKSI', 'desc' => 'Pengerjaan detail desain'],
-            ['id' => 5, 'name' => 'Jahit & Perakitan', 'team' => 'TIM PRODUKSI', 'desc' => 'Proses perakitan produk'],
-            [
-                'id' => 6,
-                'name' => 'QC & Finishing',
-                'team' => 'TIM PRODUKSI',
-                'desc' => 'Pemeriksaan kualitas dan penyelesaian',
-            ],
-            [
-                'id' => 7,
-                'name' => 'Pelunasan & Kasir',
-                'team' => 'CS / KEUANGAN',
-                'desc' => 'Konfirmasi pelunasan pesanan',
-            ],
-            [
-                'id' => 8,
-                'name' => 'Siap Ambil / Kirim',
-                'team' => 'CS / OWNER',
-                'desc' => 'Penyerahan pesanan kepada pelanggan',
-            ],
-        ];
-        $orders = [
-            [
-                'code' => 'ORD-2026-041',
-                'client' => 'SMAN 3 Yogyakarta',
-                'product' => 'Jaket Taslan Balon',
-                'qty' => '110 pcs',
-                'stage' => 1,
-                'status' => 'Menunggu verifikasi form ukuran',
-                'confirmed' => 'Rina (CS 1) · @rina.cs1',
-                'date' => '12 November 2026',
-                'wo' => null,
-                'notes' => [
-                    [
-                        'by' => 'Rina (CS 1)',
-                        'date' => '7 November 2026, 10.15',
-                        'text' => 'Menunggu pelanggan melengkapi form ukuran.',
-                    ],
-                ],
-            ],
-            [
-                'code' => 'ORD-2026-040',
-                'client' => 'BEM Geografi UGM',
-                'product' => 'Korsa PDH Drill',
-                'qty' => '160 pcs',
-                'stage' => 2,
-                'status' => 'Menunggu ACC Work Order',
-                'confirmed' => 'Owner · @owner.presma',
-                'date' => '14 November 2026',
-                'wo' => ['label' => 'Lihat Work Order ORD-2026-040', 'url' => '#'],
-                'notes' => [
-                    [
-                        'by' => 'Fika (CS 2)',
-                        'date' => '7 November 2026, 11.20',
-                        'text' => 'Desain sudah dikirim untuk diperiksa pelanggan.',
-                    ],
-                ],
-            ],
-            [
-                'code' => 'ORD-2026-039',
-                'client' => 'DEMA UIN Sunan Kalijaga',
-                'product' => 'Korsa PDH Tropical',
-                'qty' => '150 pcs',
-                'stage' => 3,
-                'status' => 'Pemotongan pola badan dan lengan',
-                'confirmed' => 'Fika (CS 2) · @fika.cs2',
-                'date' => '15 November 2026',
-                'wo' => ['label' => 'Lihat Work Order ORD-2026-039', 'url' => '#'],
-                'notes' => [
-                    [
-                        'by' => 'Tim Produksi',
-                        'date' => '7 November 2026, 13.05',
-                        'text' => 'Bahan utama sudah diterima dan proses cutting dimulai.',
-                    ],
-                ],
-            ],
-            [
-                'code' => 'ORD-2026-038',
-                'client' => 'HMJ Manajemen UNS',
-                'product' => 'Polo Katun CVC',
-                'qty' => '85 pcs',
-                'stage' => 4,
-                'status' => 'Proses bordir emblem dada kiri',
-                'confirmed' => 'Rina (CS 1) · @rina.cs1',
-                'date' => '16 November 2026',
-                'wo' => ['label' => 'Lihat Work Order ORD-2026-038', 'url' => '#'],
-                'notes' => [],
-            ],
-            [
-                'code' => 'ORD-2026-037',
-                'client' => 'BEM Fakultas Teknik UGM',
-                'product' => 'Korsa PDH Nagata Navy',
-                'qty' => '350 pcs',
-                'stage' => 5,
-                'status' => 'Assembly jahit badan dan pemasangan kerah',
-                'confirmed' => 'Owner · @owner.presma',
-                'date' => '18 November 2026',
-                'wo' => ['label' => 'Lihat Work Order ORD-2026-037', 'url' => '#'],
-                'notes' => [
-                    [
-                        'by' => 'Tim Produksi',
-                        'date' => '7 November 2026, 14.30',
-                        'text' =>
-                            'Proses jahit berjalan. Ada penyesuaian urutan pengerjaan karena bordir selesai lebih dahulu.',
-                    ],
-                    [
-                        'by' => 'Rina (CS 1)',
-                        'date' => '7 November 2026, 15.00',
-                        'text' => 'Pelanggan meminta konfirmasi jadwal sebelum pengiriman.',
-                    ],
-                ],
-            ],
-            [
-                'code' => 'ORD-2026-035',
-                'client' => 'Komunitas Motor CB',
-                'product' => 'Jaket Parasut Windbreaker',
-                'qty' => '60 pcs',
-                'stage' => 7,
-                'status' => 'Barang selesai, menunggu pelunasan',
-                'confirmed' => 'Rina (CS 1) · @rina.cs1',
-                'date' => '9 November 2026',
-                'wo' => ['label' => 'Lihat Work Order ORD-2026-035', 'url' => '#'],
-                'notes' => [
-                    [
-                        'by' => 'Owner',
-                        'date' => '7 November 2026, 09.10',
-                        'text' => 'Mohon konfirmasi pelunasan sebelum barang diserahkan.',
-                    ],
-                ],
-            ],
-            [
-                'code' => 'ORD-2026-034',
-                'client' => 'Alumni Farmasi UII',
-                'product' => 'Kaos Combed 30s',
-                'qty' => '140 pcs',
-                'stage' => 8,
-                'status' => 'Lunas dan siap dikirim',
-                'confirmed' => 'Fika (CS 2) · @fika.cs2',
-                'date' => '7 November 2026',
-                'wo' => ['label' => 'Lihat Work Order ORD-2026-034', 'url' => '#'],
-                'notes' => [],
-            ],
-        ];
-    @endphp
+        // Data ($stages dan $orders) dikirim oleh TrackingBoardController dari database.
+@endphp
 <div class="tracking-page">
         <section class="tracking-hero">
             <div class="tracking-hero-copy">
@@ -176,17 +14,14 @@
             </div>
             <div class="tracking-summary">
                 <div><span
-                        class="material-symbols-outlined">receipt_long</span><strong>{{ count($orders) }}</strong><small>Total
-                        order contoh</small></div>
+                        class="material-symbols-outlined">receipt_long</span><strong>{{ count($orders) }}</strong><small>Total order</small></div>
                 <div><span
                         class="material-symbols-outlined">precision_manufacturing</span><strong>{{ collect($orders)->whereBetween('stage', [3, 6])->count() }}</strong><small>Dalam
                         produksi</small></div>
                 <div><span
-                        class="material-symbols-outlined">payments</span><strong>{{ collect($orders)->where('stage', 7)->count() }}</strong><small>Menunggu
-                        pelunasan</small></div>
+                        class="material-symbols-outlined">payments</span><strong>{{ collect($orders)->where('stage', 7)->count() }}</strong><small>Tahap packing</small></div>
                 <div><span
-                        class="material-symbols-outlined">local_shipping</span><strong>{{ collect($orders)->where('stage', 8)->count() }}</strong><small>Siap
-                        diserahkan</small></div>
+                        class="material-symbols-outlined">local_shipping</span><strong>{{ collect($orders)->where('stage', 8)->count() }}</strong><small>Selesai</small></div>
             </div>
             <div class="tracking-tools">
                 <label class="tracking-search"><span class="material-symbols-outlined">search</span><input

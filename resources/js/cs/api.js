@@ -19,6 +19,8 @@ const pesanError = (hasil, status) => {
 };
 
 export async function api(path, { method = 'GET', body } = {}) {
+    // FormData (unggah file) dikirim apa adanya; selain itu dikirim sebagai JSON.
+    const adalahForm = typeof FormData !== 'undefined' && body instanceof FormData;
     const response = await fetch('/api' + path, {
         method,
         credentials: 'same-origin',
@@ -26,9 +28,9 @@ export async function api(path, { method = 'GET', body } = {}) {
             Accept: 'application/json',
             'X-Requested-With': 'XMLHttpRequest',
             'X-CSRF-TOKEN': csrfToken(),
-            ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+            ...(body !== undefined && !adalahForm ? { 'Content-Type': 'application/json' } : {}),
         },
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: body === undefined ? undefined : (adalahForm ? body : JSON.stringify(body)),
     });
 
     // Sesi login habis -> kembali ke halaman login.

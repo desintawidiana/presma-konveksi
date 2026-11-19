@@ -59,6 +59,14 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
 
         Route::get('/dashboard/cs', [DashboardController::class, 'cs']);
 
+        // Daftar untuk halaman Invoice & Pembayaran dan Work Order
+        Route::get('/invoice', [InvoiceController::class, 'index']);
+        Route::get('/invoice-siap', [InvoiceController::class, 'siap']);
+        Route::get('/pembayaran', [PembayaranController::class, 'daftar']);
+        Route::get('/work-order', [WorkOrderController::class, 'index']);
+        Route::get('/work-order-siap', [WorkOrderController::class, 'siap']);
+        Route::delete('/work-order/{workOrder}', [WorkOrderController::class, 'destroy']);
+
         Route::get('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'show']);
         Route::post('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'store']);
         Route::delete('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'destroy']);
