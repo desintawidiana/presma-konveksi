@@ -73,7 +73,7 @@
             <!-- Navigation & Hotline Info -->
             <div class="flex items-center gap-6">
                 <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-secondary"><a
-                        href="{{ url('/preview-order/check') }}" class="hover:text-primary font-semibold">Cek
+                        href="{{ route('order.cek') }}" class="hover:text-primary font-semibold">Cek
                         Pesanan</a>
 
 
@@ -1174,11 +1174,10 @@
                     <span class="material-symbols-outlined text-sm text-green-700">schedule</span> Menunggu Verifikasi
                     CS (1x24 Jam)
                 </span>
-                <h3 class="text-xl md:text-2xl font-bold text-on-surface">Formulir Berhasil Disimpan (Preview)</h3>
+                <h3 class="text-xl md:text-2xl font-bold text-on-surface">Pesanan Berhasil Dikirim</h3>
                 <p class="text-xs text-secondary leading-relaxed max-w-md mx-auto">
                     Terima kasih telah mempercayakan seragam Anda kepada <strong class="text-on-surface">Presma
-                        Konveksi</strong>. Nomor di bawah merupakan kode simulasi frontend. Data hanya tersedia di
-                    browser ini hingga backend aktif.
+                        Konveksi</strong>. Pesanan Anda sudah tercatat di sistem kami. Simpan kode tracking di bawah ini untuk memantau status pesanan kapan saja.
                 </p>
             </div>
             <div
@@ -1193,7 +1192,7 @@
                 
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="font-mono font-bold text-on-surface bg-white px-2 py-1 rounded border border-outline-variant/60 break-all">
-                            <span id="modalTrackingCode">Menyiapkan kode...</span>
+                            <span id="modalTrackingCode">-</span>
                         </span>
                 
                         <button
@@ -1229,7 +1228,7 @@
                 </a>
                 <a id="modalTrackPageLink"
                     class="w-full h-11 rounded-xl bg-white border border-primary/40 hover:bg-primary-tint text-primary font-bold text-xs flex items-center justify-center gap-2 transition"
-                    href="{{ url('/preview-order/check') }}">Cek Status Pesanan di Website</a>
+                    href="{{ route('order.cek') }}">Cek Status Pesanan di Website</a>
                 <button type="button" onclick="window.print()"
                     class="w-full h-11 rounded-xl bg-white border border-outline-variant hover:border-primary hover:bg-surface text-on-surface font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-sm">
                     <span class="material-symbols-outlined text-base text-primary">print</span>
@@ -1634,23 +1633,10 @@
 
 
     <script>
-        // PREVIEW SAJA: identitas transaksi resmi WAJIB diterbitkan backend secara atomik.
+        // Kirim pesanan ke database: POST /api/form-order (data pelanggan + pesanan dibuat dalam satu transaksi).
         (function() {
             const excel = document.getElementById('excelFileInput');
-            if (excel) excel.addEventListener('change', function() {
-                const f = this.files?.[0];
-                const badge = document.getElementById('excelSuccessBadge');
-                const label = document.getElementById('excelSuccessText');
-                if (f && f.size > 10 * 1024 * 1024) {
-                    alert('File maksimal 10 MB');
-                    this.value = '';
-                    return;
-                }
-                if (label) label.textContent = f ? 'Berkas dipilih: ' + f.name + ' (belum diunggah ke server)' :
-                    '';
-                if (badge) badge.classList.toggle('hidden', !f);
-            });
-            window.handleExcelUpload = function(input) {
+            const pilihBerkas = function(input) {
                 const f = input.files?.[0];
                 const badge = document.getElementById('excelSuccessBadge');
                 const label = document.getElementById('excelSuccessText');
@@ -1659,58 +1645,141 @@
                     input.value = '';
                     return;
                 }
-                if (label) label.textContent = f ? 'Berkas dipilih: ' + f.name + ' (belum diunggah ke server)' : '';
+                if (label) label.textContent = f ? 'Berkas dipilih: ' + f.name + ' (kirimkan juga lewat WhatsApp CS)' : '';
                 if (badge) badge.classList.toggle('hidden', !f);
             };
-            const safe = v => String(v || '').trim();
+            if (excel) excel.addEventListener('change', function() { pilihBerkas(this); });
+            window.handleExcelUpload = pilihBerkas;
+
+            const safe = v => String(v ?? '').trim();
             const get = id => safe(document.getElementById(id)?.value);
-            const token = (length = 10) => {
-                const b = new Uint8Array(length);
-                crypto.getRandomValues(b);
-                return Array.from(b, x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' [x % 32]).join('');
+            const centang = nama => [...document.querySelectorAll(`input[name="${nama}"]:checked`)].map(i => i.value);
+
+            // Pilihan di formulir -> nilai yang dikenal database.
+            const JENIS_PRODUK = {
+                'Korsa/PDH/PDL': 'Korsa', 'Korsa hybrid 2 in 1': 'Korsa', 'Rompi/Vest': 'Vest',
+                'Workshirt': 'Workshirt', 'Jaket/Hoodie/Sweater': 'Jaket', 'Kaos': 'Kaos', 'Polo': 'Polo',
+                'Jersey': 'Jersey', 'Jas/Almamater': 'Lainnya', 'Scrub/Baju OK': 'Scrub'
             };
-            window.submitOrder = function() {
-                const form = document.getElementById('publicOrderForm');
+            const UKURAN = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL', 'TANPA_UKURAN'];
+            const potong = (teks, maks) => (teks.length > maks ? teks.slice(0, maks - 1) + '…' : teks);
+
+            function bangunData() {
+                const produk = document.querySelector('input[name="jenisProduk"]:checked')?.value || '';
+
+                // Model cutting + lengan
+                let cutting = centang('modelCutting');
+                const custom = get('customModelCutting');
+                cutting = cutting.map(c => (c.startsWith('Custom') ? (custom || 'Custom (diskusi dengan CS)') : c));
+                const panjang = cutting.includes('Lengan Panjang'), pendek = cutting.includes('Lengan Pendek');
+                const lengan = panjang && !pendek ? 'PANJANG' : (pendek && !panjang ? 'PENDEK' : null);
+
+                // Desain & berkas
+                const kesiapan = get('statusDesain');
+                const metode = get('fileDeliveryMethod');
+                const berkas = document.getElementById('mockupFiles')?.files?.[0];
+                const infoBerkas = metode === 'link' ? `Link desain: ${get('cloudDriveUrl') || '-'}`
+                    : metode === 'upload' ? `Pelanggan memilih unggah file${berkas ? ' (' + berkas.name + ')' : ''}; file dikirim via WhatsApp CS.`
+                    : 'File desain menyusul via WhatsApp CS.';
+
+                // Tambahan
+                const tambahan = centang('tambahan');
+                const lainnya = document.getElementById('otherAddonCheckbox')?.checked ? get('otherAddonDetail') : '';
+                const tambahanLain = tambahan.filter(t => !['Lanyard', 'ID Card', 'Tidak ada tambahan'].includes(t));
+                if (lainnya) tambahanLain.push(lainnya);
+
+                const bordirSablon = get('embroideryDetails');
+                const variasi = [
+                    get('otherVariations'),
+                    get('memberSizeNotes') ? 'Catatan ukuran per anggota: ' + get('memberSizeNotes') : '',
+                    get('otherSizeNotes') ? 'Catatan ukuran lain: ' + get('otherSizeNotes') : ''
+                ].filter(Boolean).join('\n');
+
+                const ukuran = UKURAN
+                    .map(u => ({ ukuran: u, jumlah: Math.max(0, parseInt(document.getElementById('qty-' + u)?.value || '0', 10) || 0) }))
+                    .filter(u => u.jumlah > 0);
+
+                return {
+                    nama: get('customerName'),
+                    no_whatsapp: get('whatsappNumber'),
+                    instansi: get('institutionName') || null,
+                    sumber_informasi: get('sourceChannel') || null,
+                    jenis_produk: JENIS_PRODUK[produk] || 'Lainnya',
+                    keterangan: potong('Jenis produk dipilih: ' + (produk || '-'), 255),
+                    deadline: get('targetDeadline') || null,
+                    spesifikasi: {
+                        model_cuttingan: cutting.length ? potong(cutting.join(', '), 200) : null,
+                        lengan,
+                        status_desain: kesiapan.startsWith('Sudah Ada') ? 'SUDAH_ADA_FILE' : 'DIBUATKAN_TIM',
+                        catatan_desain: `Kesiapan desain: ${kesiapan}. ${infoBerkas}`,
+                        bahan: potong(get('fabricChoice'), 150) || null,
+                        warna: potong(get('colorChoice'), 100) || null,
+                        model_saku: get('pocketModel') || null,
+                        pakai_lanyard: tambahan.includes('Lanyard'),
+                        pakai_id_card: tambahan.includes('ID Card'),
+                        pakai_sablon: /sablon/i.test(bordirSablon),
+                        pakai_bordir: /bordir/i.test(bordirSablon),
+                        ket_bordir_sablon: bordirSablon || null,
+                        tambahan: tambahanLain.length ? tambahanLain.join(', ') : null,
+                        variasi_lain: variasi || null
+                    },
+                    ukuran
+                };
+            }
+
+            // Ambil pesan galat Laravel (422) menjadi satu teks yang ramah.
+            const pesanGalat = json => {
+                if (json?.errors) return Object.values(json.errors).flat().slice(0, 4).join('\n');
+                return json?.message || 'Terjadi kesalahan. Coba lagi.';
+            };
+
+            window.submitOrder = async function() {
                 for (let step = 1; step <= 3; step++) {
                     goToStep(step, true);
                     if (!validateWizardStep(step)) return;
                 }
                 recalcSizeQuantities();
-                const quantity = Number(get('totalQty'));
-                const now = new Date();
-                const year = now.getFullYear();
-                const code = `DEMO-ORD-${year}-${token(8)}`;
-                const track = `DEMO-TRK-${token(12)}`;
-                const product = document.querySelector('input[name="jenisProduk"]:checked')?.value || '-';
-                const record = {
-                    code,
-                    tracking: track,
-                    status: 'Menunggu Verifikasi CS',
-                    name: get('customerName'),
-                    product,
-                    qty: quantity,
-                    deadline: get('targetDeadline'),
-                    createdAt: now.toISOString()
-                };
-                try {
-                    const all = JSON.parse(localStorage.getItem('presma_public_preview_orders') || '[]');
-                    all.push(record);
-                    localStorage.setItem('presma_public_preview_orders', JSON.stringify(all));
-                } catch (err) {
-                    alert('Penyimpanan browser tidak tersedia. Kode tidak dapat dibuat untuk dicek kembali.');
+                const data = bangunData();
+                if (!data.ukuran.length) {
+                    goToStep(2, true);
+                    alert('Isi jumlah pesanan minimal pada satu ukuran.');
                     return;
                 }
-                document.getElementById('modalOrderCode').textContent = code;
-                document.getElementById('modalTrackingCode').textContent = track;
-                document.getElementById('modalQty').textContent = quantity + ' pcs';
-                document.getElementById('modalProduct').textContent = product;
-                document.getElementById('modalTrackPageLink').href = "{{ url('/preview-order/check') }}?tracking=" +
-                    encodeURIComponent(track);
-                const msg =
-                    `Halo CS Presma, saya telah mengisi formulir preview. Kode pengajuan: ${code}, kode tracking: ${track}, produk: ${product}, jumlah: ${quantity} pcs. Mohon konfirmasi pencatatan pesanan resmi.`;
-                document.getElementById('modalWaDirectLink').href = 'https://wa.me/6285177154445?text=' +
-                    encodeURIComponent(msg);
-                document.getElementById('successModal').classList.remove('hidden');
+
+                const tombol = document.getElementById('submitBtn');
+                const teksAwal = tombol ? tombol.innerHTML : '';
+                if (tombol) { tombol.disabled = true; tombol.textContent = 'Mengirim...'; }
+
+                try {
+                    const response = await fetch('/api/form-order', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const json = await response.json().catch(() => ({}));
+                    if (response.status === 429) throw new Error('Terlalu banyak percobaan. Coba lagi dalam satu menit.');
+                    if (!response.ok) throw new Error(pesanGalat(json));
+
+                    const kodeOrder = json.data.kode_order, kodeTracking = json.data.kode_tracking;
+                    const total = data.ukuran.reduce((n, u) => n + u.jumlah, 0);
+                    const produk = document.querySelector('input[name="jenisProduk"]:checked')?.value || '-';
+
+                    document.getElementById('modalOrderCode').textContent = kodeOrder;
+                    document.getElementById('modalTrackingCode').textContent = kodeTracking;
+                    document.getElementById('modalQty').textContent = total + ' pcs';
+                    document.getElementById('modalProduct').textContent = produk;
+                    document.getElementById('modalTrackPageLink').href =
+                        "{{ route('order.cek') }}?tracking=" + encodeURIComponent(kodeTracking);
+                    const pesan = `Halo CS Presma, saya telah mengisi formulir pesanan. Kode order: ${kodeOrder}, kode tracking: ${kodeTracking}, produk: ${produk}, jumlah: ${total} pcs.` +
+                        (data.spesifikasi.catatan_desain.includes('via WhatsApp') ? ' Saya akan mengirim file desain lewat chat ini.' : '');
+                    document.getElementById('modalWaDirectLink').href =
+                        'https://wa.me/6285177154445?text=' + encodeURIComponent(pesan);
+                    document.getElementById('successModal').classList.remove('hidden');
+                } catch (err) {
+                    alert(err.message || 'Pesanan gagal dikirim. Coba lagi.');
+                } finally {
+                    if (tombol) { tombol.disabled = false; tombol.innerHTML = teksAwal; }
+                }
             };
         })();
     </script>

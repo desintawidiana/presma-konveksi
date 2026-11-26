@@ -150,6 +150,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 org: p.instansi || '',
             }),
             createdAt: p.dibuat_pada || '',
+            // Statistik order dari database (GET /api/pelanggan)
+            jumlahOrder: Number(p.jumlah_order) || 0,
+            orderAktif: Number(p.order_aktif) || 0,
+            totalPcs: Number(p.total_pcs) || 0,
+            totalNilai: Number(p.total_nilai) || 0,
+            orderTerakhir: p.order_terakhir || '',
+            riwayatOrder: Array.isArray(p.riwayat_order) ? p.riwayat_order : [],
             city: '',
             email: '',
             role: '',
@@ -249,22 +256,43 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateSummary() {
         const total = presmaCustomers.length;
 
-        const totalElement = page.querySelector(
-            '.grid.grid-cols-1.sm\\:grid-cols-2.xl\\:grid-cols-4 ' +
-            '> div:first-child .font-display-lg'
-        );
+        // ----- statistik (semua dihitung dari data database) -----
+        const pernahOrder = presmaCustomers.filter(c => c.jumlahOrder > 0);
+        const repeat = presmaCustomers.filter(c => c.jumlahOrder > 1).length;
+        const aktif = presmaCustomers.filter(c => c.orderAktif > 0).length;
+        const totalOrder = presmaCustomers.reduce((n, c) => n + c.jumlahOrder, 0);
+        const totalPcs = presmaCustomers.reduce((n, c) => n + c.totalPcs, 0);
+        const persenRepeat = pernahOrder.length
+            ? Math.round((repeat / pernahOrder.length) * 100)
+            : 0;
+        const rataVolume = totalOrder ? Math.round(totalPcs / totalOrder) : 0;
 
-        if (totalElement) {
-            totalElement.textContent = total;
-        }
+        const isiStat = (nama, nilai) => {
+            const el = page.querySelector(`[data-cust-stat="${nama}"]`);
+            if (el) el.textContent = nilai;
+        };
+        isiStat('total', total);
+        isiStat('active', aktif);
+        isiStat('repeat', persenRepeat + '%');
+        isiStat('avg', rataVolume);
 
-        const allFilter = page.querySelector(
-            '[data-filter="all"]'
-        );
+        const labelChip = (nama, teks) => {
+            const el = page.querySelector(`[data-filter="${nama}"]`);
+            if (el) el.textContent = teks;
+        };
+        labelChip('all', `Semua (${total})`);
+        labelChip('repeat', `Repeat Order > 1x (${repeat})`);
+        labelChip('active', `Ada SPK Aktif (${aktif})`);
 
-        if (allFilter) {
-            allFilter.textContent = `Semua (${total})`;
-        }
+        // Tandai chip yang sedang dipilih.
+        page.querySelectorAll('[data-filter]').forEach(chip => {
+            const on = chip.dataset.filter === activeFilter;
+            chip.classList.toggle('bg-primary-container', on);
+            chip.classList.toggle('text-white', on);
+            chip.classList.toggle('shadow-xs', on);
+            chip.classList.toggle('bg-surface-container-low', !on);
+            chip.classList.toggle('text-on-surface-variant', !on);
+        });
 
         const summary = document.getElementById(
             'customerVisibleSummary'
@@ -285,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (footer) {
             footer.textContent =
                 `Total ${total} pelanggan dari database. ` +
-                'Informasi kota dan riwayat order belum tersedia.';
+                `${totalOrder} order tercatat, ${aktif} pelanggan punya SPK aktif.`;
         }
     }
 
@@ -358,17 +386,23 @@ document.addEventListener('DOMContentLoaded', () => {
         cells[3].className =
             'py-3.5 px-4 text-xs text-on-surface-variant';
 
-        cells[3].textContent = '—';
+        cells[3].textContent = customer.sumberInformasi
+            ? sourceLabel(customer.sumberInformasi)
+            : '—';
 
         cells[4].className =
             'py-3.5 px-4 text-xs text-on-surface-variant';
 
-        cells[4].textContent = 'Belum tersedia';
+        cells[4].textContent = customer.jumlahOrder
+            ? `${customer.jumlahOrder} order`
+            : 'Belum ada order';
 
         cells[5].className =
             'py-3.5 px-4 text-xs text-on-surface-variant';
 
-        cells[5].textContent = formatDate(customer.createdAt);
+        cells[5].textContent = customer.orderTerakhir
+            ? formatDate(customer.orderTerakhir)
+            : '—';
 
         cells[6].className = 'py-3.5 px-4 text-right';
 
@@ -440,8 +474,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectedCategory === 'Semua Kategori' ||
                 selectedCategory === categoryFor(customer);
 
-            // Data order dan domisili belum tersedia dari API.
-            const matchQuick = activeFilter === 'all';
+            const matchQuick =
+                activeFilter === 'all' ||
+                (activeFilter === 'repeat' && customer.jumlahOrder > 1) ||
+                (activeFilter === 'active' && customer.orderAktif > 0);
 
             row.hidden = !(
                 matchText &&
@@ -558,16 +594,17 @@ document.addEventListener('DOMContentLoaded', () => {
             'detailBadge',
             sourceLabel(customer.sumberInformasi)
         );
-        text('detailCount', 'Belum tersedia');
-        text('detailValue', 'Belum tersedia');
+        text('detailCount', customer.jumlahOrder ? `${customer.jumlahOrder} order` : 'Belum ada order');
+        text('detailValue', customer.totalNilai
+            ? 'Rp ' + customer.totalNilai.toLocaleString('id-ID')
+            : 'Rp 0');
         text('detailPhone', customer.phone);
         text('detailEmail', 'Belum tersedia');
         text('detailAddress', 'Belum tersedia');
 
         text(
             'detailNote',
-            `Terdaftar pada ${formatDate(customer.createdAt)}. ` +
-            'Riwayat order belum tersedia pada API pelanggan.'
+            `Terdaftar pada ${formatDate(customer.createdAt)}.`
         );
 
         const wa = document.getElementById('detailWa');
@@ -579,10 +616,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const orders = document.getElementById('detailOrders');
 
         if (orders) {
-            orders.innerHTML = `
-                <p class="text-xs text-on-surface-variant">
-                    Belum ada data riwayat pesanan yang terhubung.
-                </p>`;
+            orders.innerHTML = customer.riwayatOrder.length
+                ? customer.riwayatOrder.map(o => `
+                    <a class="flex items-center justify-between gap-3 text-xs rounded-lg border border-[#D9DADB] px-3 py-2 hover:bg-surface-container-low"
+                       href="/cs/order/detail?id=${encodeURIComponent(o.id)}">
+                        <span><strong>${escapeHTML(o.kode_order)}</strong>
+                            <span class="text-on-surface-variant"> · ${escapeHTML(o.jenis_order)} · ${escapeHTML(o.jumlah)} pcs</span></span>
+                        <span class="text-on-surface-variant">${escapeHTML(o.status)}</span>
+                    </a>`).join('')
+                : `<p class="text-xs text-on-surface-variant">Pelanggan ini belum punya order.</p>`;
         }
     }
 
@@ -976,21 +1018,10 @@ document.addEventListener('DOMContentLoaded', () => {
     search?.addEventListener('input', filterRows);
     category?.addEventListener('change', filterRows);
 
-    // Filter yang membutuhkan data order atau domisili
-    // belum tersedia pada endpoint pelanggan saat ini.
+    // Filter cepat: semua / repeat order / punya SPK aktif.
     page.querySelectorAll('[data-filter]').forEach(button => {
         button.addEventListener('click', () => {
-            const filter = button.dataset.filter;
-
-            if (filter !== 'all') {
-                alert(
-                    'Filter ini belum bisa dihitung karena data pesanan ' +
-                    'dan domisili belum tersedia pada API.'
-                );
-                return;
-            }
-
-            activeFilter = 'all';
+            activeFilter = button.dataset.filter;
             redraw();
         });
     });

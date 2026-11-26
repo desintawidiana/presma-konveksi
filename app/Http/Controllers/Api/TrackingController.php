@@ -33,6 +33,8 @@ class TrackingController extends Controller
                     ->where('kode_tracking', $kode)->get(['ukuran', 'jumlah']),
                 'riwayat' => DB::table('v_tracking_riwayat')
                     ->where('kode_tracking', $kode)->orderBy('waktu')->get(['tahap_baru', 'waktu']),
+                // Daftar tahap resmi (urut) supaya halaman pelanggan selalu sama dengan database.
+                'tahap' => DB::table('tahap_produksi')->orderBy('urutan')->get(['urutan', 'nama']),
             ],
         ]);
     }

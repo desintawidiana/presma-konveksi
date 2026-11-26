@@ -115,7 +115,15 @@ if (app()->environment('local')) {
 Route::view('/preview-order/detail', 'cs.order-detail')
     ->name('cs.order.detail.preview');
 
-require __DIR__.'/presma-public-order-preview.php';
+/*
+|--------------------------------------------------------------------------
+| HALAMAN PUBLIK PELANGGAN (tanpa login)
+|--------------------------------------------------------------------------
+| /order     : form pesanan, mengirim ke POST /api/form-order
+| /cek-order : cek status dengan kode tracking, membaca GET /api/tracking/{kode}
+*/
+Route::view('/order', 'cs.public-order')->name('order.form');
+Route::view('/cek-order', 'cs.public-order-check')->name('order.cek');
 
 /*
 |--------------------------------------------------------------------------

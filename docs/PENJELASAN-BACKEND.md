@@ -75,3 +75,27 @@ dan `InvoicePembayaranController` (membaca view database).
 5. Alur normal: invoice -> DP 50% -> Work Order -> teruskan ke produksi -> lihat di Tracking.
 
 Hasil pengujian di MySQL 8 dengan data uji: keempat penolakan bekerja dan alur normal berhasil (total, sisa tagihan, dan status LUNAS ikut terhitung otomatis).
+
+## 6. Sisi pelanggan (halaman publik, tanpa login)
+
+| Halaman | Fungsi | API |
+|---|---|---|
+| `/order` | Form pesanan 3 langkah | `POST /api/form-order` (dibatasi 10x/menit) |
+| `/cek-order?tracking=<kode>` | Cek status pesanan | `GET /api/tracking/{kode}` (dibatasi 30x/menit) |
+
+Keamanan: pelanggan hanya bisa melacak lewat **kode tracking acak 32 karakter** yang dibuat database.
+Kode order (mis. `1_7890`) sengaja tidak bisa dipakai karena mudah ditebak.
+Data yang dikirim form publik tidak memuat harga (`harga_satuan` dibuang di backend), karena harga ditetapkan CS.
+
+## 7. Statistik halaman CS
+
+Semua angka (Dashboard, Order, Customer) dihitung dari database dengan definisi tunggal `App\Support\AlurOrder`:
+
+| Istilah | Definisi |
+|---|---|
+| Perlu Verifikasi (tab Order) | order BARU, atau DIKONFIRMASI tetapi belum ada invoice+DP / belum ada Work Order |
+| Produksi Berjalan | WO sudah diteruskan, belum sampai Packing atau Packing belum lunas |
+| Siap Kirim | di tahap Packing dan sudah lunas |
+| SPK Aktif (Customer) | order DIKONFIRMASI yang belum di tahap Selesai |
+| Repeat Order | pelanggan dengan lebih dari 1 order, dibagi pelanggan yang pernah order |
+| Rata-rata Volume | total pcs dibagi jumlah order (order BATAL tidak dihitung) |
