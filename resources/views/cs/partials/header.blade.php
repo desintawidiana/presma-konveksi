@@ -11,6 +11,7 @@
         $csCurrentPage = match (true) {
             request()->routeIs('dashboard.cs', 'cs.preview') => 'Dashboard',
             request()->routeIs('cs.customer', 'cs.customer.preview') => 'Customer',
+            request()->routeIs('cs.order.baru') => 'Buat Order Baru',
             request()->routeIs('cs.order', 'cs.order.detail', 'cs.order.preview') => 'Order',
             request()->routeIs('cs.work-order', 'cs.work-order.preview') => 'Work Order',
             request()->routeIs('cs.invoice', 'cs.invoice-pembayaran.preview') => 'Invoice & Pembayaran',

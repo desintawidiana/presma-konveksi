@@ -1,7 +1,8 @@
 @extends('layout.cs')
 @section('title', 'Order Management | Presma Operations')
 @section('content')
-    <main class="cs-order-page w-full min-w-0 pt-20 px-space-xl py-space-lg bg-surface" data-detail-url="{{ route('cs.order.detail') }}">
+    <main class="cs-order-page w-full min-w-0 pt-20 px-space-xl py-space-lg bg-surface" data-detail-url="{{ route('cs.order.detail') }}"
+        data-new-url="{{ route('cs.order.baru') }}">
         <div class="cs-order-main-stack flex flex-col w-full min-w-0 gap-space-lg">
             <!-- Top Banner / Operational Context Bar -->
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-xs">
@@ -16,11 +17,11 @@
                         class="cs-order-header-btn inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-title-sm text-title-sm font-medium border border-[#D9DADB] transition-colors shadow-sm"><span
                             class="material-symbols-outlined text-[18px] text-emerald-700">file_download</span><span
                             class="">Export Data (.CSV)</span></button>
-                    <button type="button" id="csOrderNewBtn"
+                    <a href="{{ route('cs.order.baru') }}" id="csOrderNewBtn"
                         class="cs-order-header-btn inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-[#830909] hover:bg-[#A10B0B] text-white font-title-sm text-title-sm font-semibold transition-all shadow-sm">
                         <span class="material-symbols-outlined text-[18px]">add_circle</span>
                         <span>Tambah Order Baru</span>
-                    </button>
+                    </a>
                 </div>
             </div>
             <!-- Operational Stat Cards / Queue Pulse -->
@@ -286,62 +287,7 @@
             });
         </script>
 
-        <!-- Modal input order, frontend preview only -->
-        <div id="csOrderCreateModal" class="cs-order-overlay hidden" role="dialog" aria-modal="true"
-            aria-labelledby="csOrderCreateTitle">
-            <div class="cs-order-modal" role="document">
-                <div class="cs-order-modal-header">
-                    <h2 id="csOrderCreateTitle" class="font-bold text-[17px]">Tambah Order Baru</h2><button
-                        type="button" data-order-close aria-label="Tutup">✕</button>
-                </div>
-                <form id="csOrderCreateForm" class="cs-order-form">
-                    <div class="cs-order-form-grid">
-                        <label>Nama Pemesan <input name="customer" required maxlength="150" placeholder="Nama pelanggan" /></label>
-                        <label>No. WhatsApp <input name="phone" type="tel" required maxlength="20" placeholder="0857xxxxxxxx" /></label>
-                    </div>
-                    <div class="cs-order-form-grid">
-                        <label>Instansi <input name="organization" maxlength="200" placeholder="Nama instansi" /></label>
-                        <label>Sumber Informasi
-                            <select name="source">
-                                <option value="">— pilih —</option>
-                                <option value="INSTAGRAM">Instagram</option>
-                                <option value="TIKTOK">TikTok</option>
-                                <option value="FACEBOOK">Facebook</option>
-                                <option value="IKLAN">Iklan</option>
-                                <option value="REKOMENDASI_TEMAN">Rekomendasi Teman</option>
-                                <option value="LAINNYA">Lainnya</option>
-                            </select></label>
-                    </div>
-                    <div class="cs-order-form-grid">
-                        <label>Jenis Produk
-                            <select name="product" required>
-                                @foreach (['Korsa','Vest','Kaos','Polo','Jaket','Topi','Celana/Rok','Scrub','Makloon','Ganci','Lanyard','ID CARD','Jersey','Workshirt','Lainnya'] as $jenis)
-                                    <option value="{{ $jenis }}">{{ $jenis }}</option>
-                                @endforeach
-                            </select></label>
-                        <label>Qty (pcs) <input name="quantity" required type="number" min="1" placeholder="100" /></label>
-                    </div>
-                    <div class="cs-order-form-grid">
-                        <label>Target Deadline <input name="deadline" type="date" /></label>
-                        <label>Harga Satuan (Rp) <input name="unitPrice" type="number" min="0" step="500" placeholder="Boleh dikosongkan dulu" /></label>
-                    </div>
-                    <label>Desain
-                        <select name="design">
-                            <option value="DIBUATKAN_TIM">Dibuatkan tim Presma</option>
-                            <option value="SUDAH_ADA_FILE">Pelanggan sudah punya file desain</option>
-                        </select></label>
-                    <label>Catatan Singkat
-                        <textarea name="notes" rows="2" maxlength="255" placeholder="Warna, bahan, kebutuhan khusus..."></textarea>
-                    </label>
-                    <p class="cs-order-note">Rincian ukuran, bahan, bordir, dan spesifikasi lain dilengkapi di halaman Detail Order setelah order dibuat.</p>
-                    <div class="cs-order-actions"><button type="button" data-order-close
-                            class="cs-order-btn-light">Batal</button><button type="submit"
-                            class="cs-order-btn-primary">Simpan Order</button></div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Detail order preview -->
+                <!-- Detail order preview -->
         <div id="csOrderDetailModal" class="cs-order-overlay hidden" role="dialog" aria-modal="true"
             aria-labelledby="csOrderDetailTitle">
             <div class="cs-order-modal" role="document">

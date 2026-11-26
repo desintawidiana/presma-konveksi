@@ -59,6 +59,9 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
 
         Route::get('/dashboard/cs', [DashboardController::class, 'cs']);
 
+        // Buat order lewat wizard CS (sumber order = CS)
+        Route::post('/form-order-cs', [FormOrderController::class, 'storeOlehCs']);
+
         // Daftar untuk halaman Invoice & Pembayaran dan Work Order
         Route::get('/invoice', [InvoiceController::class, 'index']);
         Route::get('/invoice-siap', [InvoiceController::class, 'siap']);

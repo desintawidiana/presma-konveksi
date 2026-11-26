@@ -12,8 +12,6 @@ const startCSOrder = () => {
     const search = page.querySelector('#csOrderSearch');
     const filterBayar = page.querySelector('[data-cs-filter="payment"]');
     const filterKategori = page.querySelector('[data-cs-filter="category"]');
-    const createModal = page.querySelector('#csOrderCreateModal');
-    const createForm = page.querySelector('#csOrderCreateForm');
     const summary = page.querySelector('[data-cs-summary]');
     const detailUrl = page.dataset.detailUrl || '/cs/order/detail';
 
@@ -144,68 +142,12 @@ const startCSOrder = () => {
     // Pagination bawaan desain tidak dipakai: semua order ditampilkan sekaligus.
     summary?.parentElement?.querySelectorAll('button').forEach((b) => { b.hidden = true; });
 
-    // ----- modal tambah order -------------------------------------------------
-    const bukaModal = () => { createModal?.classList.remove('hidden'); createModal?.querySelector('input,select')?.focus(); };
-    const tutupModal = () => createModal?.classList.add('hidden');
-    Array.from(page.querySelectorAll('button')).find((b) => b.textContent.includes('Tambah Order Baru'))
-        ?.addEventListener('click', bukaModal);
-    page.querySelectorAll('[data-order-close]').forEach((b) => b.addEventListener('click', tutupModal));
-    createModal?.addEventListener('click', (e) => { if (e.target === createModal) tutupModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutupModal(); });
-
-    createForm?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!createForm.reportValidity()) return;
-
-        const fd = new FormData(createForm);
-        const submit = createForm.querySelector('[type="submit"]');
-        const teksAwal = submit?.textContent;
-        const nomor = normalisasiWa(fd.get('phone'));
-        const jumlah = Number(fd.get('quantity')) || 0;
-        const harga = fd.get('unitPrice');
-
-        if (submit) { submit.disabled = true; submit.textContent = 'Menyimpan…'; }
-
-        try {
-            // 1) cari pelanggan berdasarkan nomor WhatsApp; kalau belum ada, buat baru
-            const daftar = (await api('/pelanggan')).data;
-            let pelanggan = daftar.find((p) => p.no_whatsapp === nomor);
-            if (!pelanggan) {
-                pelanggan = (await api('/pelanggan', {
-                    method: 'POST',
-                    body: {
-                        nama: String(fd.get('customer')).trim(),
-                        no_whatsapp: nomor,
-                        instansi: String(fd.get('organization') || '').trim() || null,
-                        sumber_informasi: fd.get('source') || null,
-                    },
-                })).data;
-            }
-
-            // 2) buat pesanan. Rincian ukuran dilengkapi nanti lewat "Edit Pesanan".
-            const hasil = await api('/pesanan', {
-                method: 'POST',
-                body: {
-                    pelanggan_id: pelanggan.id,
-                    jenis_produk: fd.get('product'),
-                    keterangan: String(fd.get('notes') || '').trim() || null,
-                    harga_satuan: harga === '' || harga === null ? null : Number(harga),
-                    deadline: fd.get('deadline') || null,
-                    spesifikasi: { status_desain: fd.get('design') || 'DIBUATKAN_TIM' },
-                    ukuran: [{ ukuran: 'TANPA_UKURAN', jumlah }],
-                },
-            });
-
-            createForm.reset();
-            tutupModal();
-            toast('Order ' + hasil.data.kode_order + ' berhasil dibuat.');
-            await muatData();
-        } catch (err) {
-            toast(err.message, false);
-        } finally {
-            if (submit) { submit.disabled = false; submit.textContent = teksAwal; }
-        }
-    });
+    // ----- tambah order: halaman wizard terpisah (/cs/order/baru) ---------------
+    // Tautan lama (?new=1) langsung diarahkan ke halaman wizard.
+    if (new URLSearchParams(window.location.search).get('new') === '1') {
+        window.location.replace(page.dataset.newUrl || '/cs/order/baru');
+        return;
+    }
 
     // ----- export CSV (sesuai filter yang sedang tampil) ----------------------
     const aman = (v) => {
@@ -232,7 +174,6 @@ const startCSOrder = () => {
         });
 
     muatData();
-    if (new URLSearchParams(window.location.search).get('new') === '1') bukaModal();
 };
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCSOrder);

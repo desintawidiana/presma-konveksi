@@ -143,6 +143,15 @@ $halamanCs = function (string $view, string $nama) {
 };
 
 Route::middleware('auth')->group(function () use ($halamanCs) {
+    // Wizard order yang sama dengan form pelanggan, tetapi dipakai CS (order tercatat "Dibuat CS").
+    Route::get('/cs/order/baru', function () {
+        if (!str_contains((string) Auth::user()->peran, 'CS')) {
+            abort(403, 'Kamu tidak memiliki akses ke halaman Buat Order.');
+        }
+
+        return view('cs.public-order', ['modeCs' => true]);
+    })->name('cs.order.baru');
+
     Route::get('/cs/work-order', $halamanCs('cs.work-order', 'Work Order'))->name('cs.work-order');
     Route::get('/cs/invoice-pembayaran', [InvoicePembayaranController::class, 'index'])->name('cs.invoice');
     Route::get('/cs/notifikasi', $halamanCs('cs.notification', 'Notifikasi'))->name('cs.notification');

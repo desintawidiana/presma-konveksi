@@ -1,10 +1,12 @@
+@php($modeCs = $modeCs ?? false)
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>Formulir Pemesanan Seragam &amp; Garment - Presma Konveksi</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $modeCs ? 'Buat Order Baru (CS)' : 'Formulir Pemesanan Seragam & Garment' }} - Presma Konveksi</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
@@ -43,6 +45,16 @@
 </head>
 
 <body class="bg-surface font-sans text-on-surface antialiased min-h-screen flex flex-col">
+    @if ($modeCs)
+        <div class="bg-[#830909] text-white text-xs sm:text-sm">
+            <div class="max-w-7xl mx-auto px-6 py-2.5 flex items-center justify-between gap-3">
+                <span class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-base">support_agent</span>
+                    Mode Customer Service: membuat order atas nama pelanggan</span>
+                <a href="{{ route('cs.order') }}" class="inline-flex items-center gap-1 font-bold hover:underline">
+                    <span class="material-symbols-outlined text-base">arrow_back</span> Kembali ke daftar Order</a>
+            </div>
+        </div>
+    @endif
     <!-- Desktop Top Header Bar -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-outline-variant/60 shadow-sm">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -106,10 +118,8 @@
             </div>
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-2xl md:text-3xl font-bold text-on-surface">Formulir Spesifikasi &amp; Pemesanan
-                        Produksi</h1>
-                    <p class="text-sm text-secondary mt-1">Lengkapi rincian pesanan Anda. Tim teknis &amp; CS Presma
-                        Konveksi akan memeriksa formulir dan menghubungi Anda untuk konfirmasi pesanan.</p>
+                    <h1 class="text-2xl md:text-3xl font-bold text-on-surface">{{ $modeCs ? 'Buat Order Baru' : 'Formulir Spesifikasi & Pemesanan Produksi' }}</h1>
+                    <p class="text-sm text-secondary mt-1">{{ $modeCs ? 'Isi data pelanggan dan rincian pesanan. Order akan masuk ke daftar Order dengan status Menunggu Verifikasi.' : 'Lengkapi rincian pesanan Anda. Tim teknis & CS Presma Konveksi akan memeriksa formulir dan menghubungi Anda untuk konfirmasi pesanan.' }}</p>
                 </div>
             </div>
         </div>
@@ -1174,8 +1184,8 @@
                     <span class="material-symbols-outlined text-sm text-green-700">schedule</span> Menunggu Verifikasi
                     CS (1x24 Jam)
                 </span>
-                <h3 class="text-xl md:text-2xl font-bold text-on-surface">Pesanan Berhasil Dikirim</h3>
-                <p class="text-xs text-secondary leading-relaxed max-w-md mx-auto">
+                <h3 class="text-xl md:text-2xl font-bold text-on-surface" id="successTitle">Pesanan Berhasil Dikirim</h3>
+                <p id="successText" class="text-xs text-secondary leading-relaxed max-w-md mx-auto">
                     Terima kasih telah mempercayakan seragam Anda kepada <strong class="text-on-surface">Presma
                         Konveksi</strong>. Pesanan Anda sudah tercatat di sistem kami. Simpan kode tracking di bawah ini untuk memantau status pesanan kapan saja.
                 </p>
@@ -1633,7 +1643,10 @@
 
 
     <script>
-        // Kirim pesanan ke database: POST /api/form-order (data pelanggan + pesanan dibuat dalam satu transaksi).
+        // Kirim pesanan ke database (data pelanggan + pesanan dibuat dalam satu transaksi):
+        //   pelanggan : POST /api/form-order      (tanpa login, sumber FORM_CUSTOMER)
+        //   CS        : POST /api/form-order-cs   (login CS/Owner, sumber CS)
+        const MODE_CS = @json((bool) $modeCs);
         (function() {
             const excel = document.getElementById('excelFileInput');
             const pilihBerkas = function(input) {
@@ -1751,11 +1764,19 @@
                 if (tombol) { tombol.disabled = true; tombol.textContent = 'Mengirim...'; }
 
                 try {
-                    const response = await fetch('/api/form-order', {
+                    const response = await fetch(MODE_CS ? '/api/form-order-cs' : '/api/form-order', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            Accept: 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                        },
                         body: JSON.stringify(data)
                     });
+                    if (response.status === 401) { window.location.assign('/login'); return; }
+                    if (response.status === 419) throw new Error('Sesi kedaluwarsa. Muat ulang halaman lalu coba lagi.');
                     const json = await response.json().catch(() => ({}));
                     if (response.status === 429) throw new Error('Terlalu banyak percobaan. Coba lagi dalam satu menit.');
                     if (!response.ok) throw new Error(pesanGalat(json));
@@ -1774,6 +1795,15 @@
                         (data.spesifikasi.catatan_desain.includes('via WhatsApp') ? ' Saya akan mengirim file desain lewat chat ini.' : '');
                     document.getElementById('modalWaDirectLink').href =
                         'https://wa.me/6285177154445?text=' + encodeURIComponent(pesan);
+                    if (MODE_CS) {
+                        document.getElementById('successTitle').textContent = 'Order Berhasil Dibuat';
+                        document.getElementById('successText').textContent =
+                            'Order sudah masuk ke daftar Order dengan status Menunggu Verifikasi. Kode tracking di bawah bisa dibagikan ke pelanggan untuk memantau pesanannya.';
+                        document.getElementById('modalWaDirectLink').classList.add('hidden');
+                        const lihat = document.getElementById('modalTrackPageLink');
+                        lihat.href = "{{ route('cs.order') }}";
+                        lihat.textContent = 'Lihat di Daftar Order';
+                    }
                     document.getElementById('successModal').classList.remove('hidden');
                 } catch (err) {
                     alert(err.message || 'Pesanan gagal dikirim. Coba lagi.');

@@ -3,7 +3,7 @@
 @section('title', 'Dashboard | Presma Operations')
 
 @section('content')
-    <main class="relative pt-16 min-h-screen bg-surface cs-main cs-dashboard-page" data-order-url="{{ route('cs.order') }}">
+    <main class="relative pt-16 min-h-screen bg-surface cs-main cs-dashboard-page" data-order-url="{{ route('cs.order') }}" data-new-url="{{ route('cs.order.baru') }}">
         <div class="flex flex-col w-full">
             <div class="px-space-lg py-space-lg flex flex-col gap-space-lg max-w-[1720px] mx-auto w-full">
                 <!-- 1. HEADER RINGKAS & ACTIONS -->
@@ -24,7 +24,7 @@
                                 disabled="disabled" title="Fitur ini akan dihubungkan setelah modul backend siap"
                                 type="button"><span
                                     class="material-symbols-outlined text-[18px] text-secondary">download</span><span
-                                    class="">Export Laporan (XLSX)<br /></span></button><a href="{{ route('cs.order') }}?new=1"
+                                    class="">Export Laporan (XLSX)<br /></span></button><a href="{{ route('cs.order.baru') }}"
                                 class="inline-flex items-center justify-center gap-2 px-5 h-[44px] rounded-lg bg-[#830909] text-on-primary hover:bg-[#A10B0B] transition-colors shadow-sm font-title-sm font-semibold">
                                 <span class="material-symbols-outlined text-[18px]">add</span>
                                 <span>Buat Order Baru</span>
