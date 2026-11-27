@@ -233,3 +233,6 @@ Route::middleware(['auth', BatasiPeran::class . ':OWNER'])
             return back()->with('success', 'Password berhasil diperbarui.');
         })->name('profile.password');
     });
+
+// Data stok untuk dashboard Produksi (dipanggil produksi.js)
+\Illuminate\Support\Facades\Route::middleware(['auth','peran:PRODUKSI,OWNER'])->get('/produksi/data/stok', [\App\Http\Controllers\Api\StokController::class, 'index']);
