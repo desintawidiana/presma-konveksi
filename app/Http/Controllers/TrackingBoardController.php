@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Halaman Tracking Order (papan per tahap) untuk CS.
+ * Halaman Tracking Order (papan per tahap) untuk CS, Owner, dan Produksi.
  *
  * Sumber data (semua dari database, tidak ada data contoh):
  *  - kolom tahap     : tabel tahap_produksi (8 tahap, urut)
@@ -33,7 +33,12 @@ class TrackingBoardController extends Controller
 
     public function index()
     {
-        if (!str_contains((string) Auth::user()->peran, 'CS')) {
+        // Peran pengguna bisa berisi lebih dari satu nilai (misalnya "CS,OWNER"),
+        // jadi dicocokkan dengan str_contains untuk masing-masing peran yang diizinkan.
+        $peran = strtoupper((string) Auth::user()->peran);
+        $diizinkan = array_filter(['CS', 'OWNER', 'PRODUKSI'], fn ($p) => str_contains($peran, $p));
+
+        if (!$diizinkan) {
             abort(403, 'Kamu tidak memiliki akses ke halaman Tracking.');
         }
 
