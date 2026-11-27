@@ -51,15 +51,19 @@ class ProduksiController extends Controller
      * Ubah tahap lewat stored procedure ubah_tahap_produksi (mencatat siapa &
      * catatannya). Aturan di DB: WO harus sudah DITERUSKAN, order tidak BATAL,
      * dan Packing/Selesai hanya setelah QC terakhir LOLOS.
+     * Nama penanggung jawab dikirim lewat variabel sesi @penanggung_jawab yang
+     * dibaca trigger pesanan_sebelum_update.
      */
     public function ubahTahap(Request $request, Pesanan $pesanan)
     {
         $validated = $request->validate([
             'tahap' => ['required', Rule::exists('tahap_produksi', 'nama')],
             'catatan' => ['nullable', 'string'],
+            'penanggung_jawab' => ['nullable', 'string', 'max:100'],
         ]);
 
         try {
+            DB::statement('SET @penanggung_jawab = ?', [$validated['penanggung_jawab'] ?? null]);
             DB::statement('CALL ubah_tahap_produksi(?, ?, ?, ?)', [
                 $pesanan->id,
                 $validated['tahap'],
@@ -68,6 +72,8 @@ class ProduksiController extends Controller
             ]);
         } catch (QueryException $e) {
             return $this->galatDb($e);
+        } finally {
+            DB::statement('SET @penanggung_jawab = NULL');
         }
 
         return response()->json([
