@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\TanganiGalatDb;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use App\Models\Qc;
 use App\Models\WorkOrder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +15,8 @@ use Illuminate\Validation\Rule;
 
 class ProduksiController extends Controller
 {
+    use TanganiGalatDb;
+
     /** Daftar tahap berurutan (untuk dropdown / progress bar). */
     public function tahap()
     {
@@ -55,12 +59,16 @@ class ProduksiController extends Controller
             'catatan' => ['nullable', 'string'],
         ]);
 
-        DB::statement('CALL ubah_tahap_produksi(?, ?, ?, ?)', [
-            $pesanan->id,
-            $validated['tahap'],
-            $validated['catatan'] ?? null,
-            Auth::id(),
-        ]);
+        try {
+            DB::statement('CALL ubah_tahap_produksi(?, ?, ?, ?)', [
+                $pesanan->id,
+                $validated['tahap'],
+                $validated['catatan'] ?? null,
+                Auth::id(),
+            ]);
+        } catch (QueryException $e) {
+            return $this->galatDb($e);
+        }
 
         return response()->json([
             'message' => 'Tahap produksi berhasil diubah',
@@ -88,10 +96,14 @@ class ProduksiController extends Controller
             $validated['kembali_ke_tahap'] = null;
         }
 
-        $qc = Qc::create($validated + [
-            'work_order_id' => $workOrder->id,
-            'dicatat_oleh' => Auth::id(),
-        ])->refresh();
+        try {
+            $qc = Qc::create($validated + [
+                'work_order_id' => $workOrder->id,
+                'dicatat_oleh' => Auth::id(),
+            ])->refresh();
+        } catch (QueryException $e) {
+            return $this->galatDb($e);
+        }
 
         return response()->json([
             'message' => 'Hasil QC berhasil dicatat',

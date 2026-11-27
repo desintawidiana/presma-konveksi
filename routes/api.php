@@ -13,6 +13,9 @@ use App\Http\Controllers\Api\TrackingController;
 use App\Http\Controllers\Api\WorkOrderController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\StokController;
+use App\Http\Controllers\Api\PembelianController;
+use App\Http\Controllers\Api\NotifikasiProduksiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -87,11 +90,26 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::get('/pesanan/{pesanan}/riwayat-tahap', [ProduksiController::class, 'riwayatTahap']);
     });
 
-    // --- Produksi & Owner: antrian, ubah tahap, QC ---
+        // --- Produksi & Owner: antrian, ubah tahap, QC, stok, pembelian ---
     Route::middleware('peran:PRODUKSI,OWNER')->group(function () {
         Route::get('/antrian-produksi', [ProduksiController::class, 'antrian']);
         Route::post('/pesanan/{pesanan}/tahap', [ProduksiController::class, 'ubahTahap']);
         Route::post('/work-order/{workOrder}/qc', [ProduksiController::class, 'catatQc']);
+
+        Route::get('/stok', [StokController::class, 'index']);
+        Route::get('/stok/peringatan', [StokController::class, 'peringatan']);
+        Route::get('/stok/riwayat', [StokController::class, 'riwayat']);
+        Route::get('/pembelian', [PembelianController::class, 'index']);
+        Route::get('/pembelian/opsi', [PembelianController::class, 'opsi']);
+    });
+
+    // --- Produksi saja: mencatat stok, mengajukan pembelian ---
+    Route::middleware('peran:PRODUKSI')->group(function () {
+        Route::post('/stok/pemakaian', [StokController::class, 'pemakaian']);
+        Route::post('/stok/opname', [StokController::class, 'opname']);
+        Route::post('/pembelian', [PembelianController::class, 'store']);
+        Route::post('/pembelian/{id}/terima', [PembelianController::class, 'terima']);
+        Route::get('/notifikasi-produksi', [NotifikasiProduksiController::class, 'index']);
     });
 
     // --- Owner saja: koreksi/hapus pembayaran & laporan ---
