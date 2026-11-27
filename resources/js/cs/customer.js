@@ -479,11 +479,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 (activeFilter === 'repeat' && customer.jumlahOrder > 1) ||
                 (activeFilter === 'active' && customer.orderAktif > 0);
 
-            row.hidden = !(
-                matchText &&
-                matchCategory &&
-                matchQuick
-            );
+            const filteredOut = !(matchText && matchCategory && matchQuick);
+            row.dataset.filterHidden = String(filteredOut);
+            row.hidden = filteredOut;
 
             if (!row.hidden) shown++;
         });
@@ -505,6 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
             : 'Tidak ada pelanggan yang sesuai dengan pencarian atau filter.';
 
         updateSummary();
+        window.PresmaTablePagination?.refresh(table);
     }
 
     function redraw() {

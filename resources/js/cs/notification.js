@@ -25,10 +25,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const tombolStatus = document.querySelectorAll('.notification-filter-tabs button');
     const pilihKategori = document.querySelector('.notification-filter select');
     const tombolSemua = document.querySelector('.btn-mark-all');
+    // Angka ringkasan: pakai atribut data-notif-* kalau ada di HTML; kalau tidak,
+    // pakai urutan kartu ringkasan di desain (1 = total, 2 = baru, 3 = sudah dilihat).
+    const kartuAngka = document.querySelectorAll('.notification-summary-card h3');
     const angka = {
-        total: document.querySelector('[data-notif-total]'),
-        baru: document.querySelector('[data-notif-baru]'),
-        dilihat: document.querySelector('[data-notif-dilihat]'),
+        total: document.querySelector('[data-notif-total]') || kartuAngka[0] || null,
+        baru: document.querySelector('[data-notif-baru]') || kartuAngka[1] || null,
+        dilihat: document.querySelector('[data-notif-dilihat]') || kartuAngka[2] || null,
     };
 
     let items = [];

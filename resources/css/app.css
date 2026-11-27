@@ -1,5 +1,4 @@
 @import './auth/login.css';
-@import './owner/dashboard.css';
 
 
 @import './cs/dashboard.css';
@@ -11,6 +10,8 @@
 @import './tracking.css';
 @import './cs/notification.css';
 @import './cs/profile.css';
+
+@import './produksi/produksi.css';
 
 
 /* ==========================================================
@@ -532,3 +533,34 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed !important; }
 .profile-message.error {
     color: #b91c1c;
 }
+
+/* ---- Dari frontend: footer pagination Work Order ---- */
+/* Work Order footer mengikuti gaya pagination tabel lainnya. */
+.cs-wo-pagination {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 48px;
+    padding: 8px 12px !important;
+    border: 1px solid #dedede;
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    background: #fff;
+    color: #777;
+    font-size: 11px;
+}
+.cs-wo-page-controls button {
+    width: 25px;
+    height: 25px;
+    border: 1px solid #dedede;
+    border-radius: 7px;
+    background: #fff;
+    color: #9b2525;
+}
+.cs-wo-page-controls span { color: #9b2525; font-weight: 700; }
+@media (max-width: 600px) {
+    .cs-wo-pagination { align-items: flex-start; flex-direction: column; }
+    .cs-wo-page-controls { align-self: flex-end; }
+}
+

@@ -1,4 +1,4 @@
-@extends('layout.cs')
+@extends(auth()->user()->peran === 'OWNER' ? 'layout.owner' : (auth()->user()->peran === 'PRODUKSI' ? 'layout.produksi' : 'layout.cs'))
 
 @section('title', 'Order Tracking | Presma Konveksi')
 
@@ -6,7 +6,7 @@
     @php
         // Data ($stages dan $orders) dikirim oleh TrackingBoardController dari database.
 @endphp
-<div class="tracking-page">
+<div class="tracking-page w-full pt-11 px-space-xl py-space-lg bg-surface">
         <section class="tracking-hero">
             <div class="tracking-hero-copy">
                 <h1>Tracking Order</h1>

@@ -9,13 +9,20 @@ import { api, esc, tanggal, toast } from './api.js';
 // Aturan bisnis (WO butuh invoice + DP, nomor WO) dijaga trigger database.
 
 const STATUS = {
-    DIBUAT: { label: 'Siap Diteruskan', css: 'cs-wo-status-ready' },
-    DITERUSKAN: { label: 'Diteruskan ke Produksi', css: 'cs-wo-status-sent' },
+    DIBUAT: { label: 'Siap Diteruskan', css: 'cs-wo-status-ready', ikon: '' },
+    DITERUSKAN: { label: 'Diteruskan ke Produksi', css: 'cs-wo-status-sent', ikon: '<span class="material-symbols-outlined">check_circle</span> ' },
 };
 
 const badgeStatus = (status) => {
-    const s = STATUS[status] || { label: status, css: '' };
-    return `<span class="cs-wo-status ${s.css}">${esc(s.label)}</span>`;
+    const s = STATUS[status] || { label: status, css: '', ikon: '' };
+    return `<span class="cs-wo-status ${s.css}">${s.ikon}${esc(s.label)}</span>`;
+};
+
+// Dropdown filter di desain memakai nilai SIAP_DITERUSKAN; di database statusnya DIBUAT.
+const cocokStatus = (w, pilihan) => {
+    if (!pilihan) return true;
+    if (pilihan === 'SIAP_DITERUSKAN' || pilihan === 'DIBUAT') return w.status_wo === 'DIBUAT';
+    return w.status_wo === pilihan;
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -46,12 +53,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const pakaiFile = document.querySelector('input[name="wo-source"]:checked')?.value === 'file';
         zonaFile.hidden = !pakaiFile;
         zonaTautan.hidden = pakaiFile;
+        if ($('wo-file')) $('wo-file').required = pakaiFile;
+        if ($('wo-file-url')) $('wo-file-url').required = !pakaiFile;
     }));
+
+    // Tahap "periksa WO" di desain hanya dummy; database langsung DIBUAT -> DITERUSKAN.
+    if ($('wo-modal-approve')) $('wo-modal-approve').hidden = true;
 
     /* ---------- Data ---------- */
     const kunciCari = (w) => [w.nomor_wo, w.kode_order, w.customer, w.instansi, w.desainer, w.jenis_produk].join(' ').toLowerCase();
 
     async function muat() {
+        if (!state.data.length) {
+            tbody.innerHTML = '<tr class="cs-wo-empty-row"><td colspan="9" class="cs-wo-empty">Memuat Work Order...</td></tr>';
+        }
         try {
             const [daftar, siap] = await Promise.all([api('/work-order'), api('/work-order-siap')]);
             state.data = daftar.data || [];
@@ -95,17 +110,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function ringkasan() {
-        $('wo-count-total').textContent = state.data.length;
-        $('wo-count-pending').textContent = state.siap.length;
-        $('wo-count-ready').textContent = state.data.filter((w) => w.status_wo === 'DIBUAT').length;
-        $('wo-count-sent').textContent = state.data.filter((w) => w.status_wo === 'DITERUSKAN').length;
+        const isi = (id, nilai) => { const el = $(id); if (el) el.textContent = nilai; };
+        isi('wo-count-total', state.data.length);
+        isi('wo-count-pending', state.siap.length);
+        isi('wo-count-review', state.siap.length); // id kartu di desain; = order yang menunggu dibuatkan WO
+        isi('wo-count-ready', state.data.filter((w) => w.status_wo === 'DIBUAT').length);
+        isi('wo-count-sent', state.data.filter((w) => w.status_wo === 'DITERUSKAN').length);
     }
 
     function render() {
         ringkasan();
         const kata = ($('wo-search')?.value || '').trim().toLowerCase();
         const status = $('wo-filter')?.value || '';
-        const cocok = state.data.filter((w) => (!kata || kunciCari(w).includes(kata)) && (!status || w.status_wo === status));
+        const cocok = state.data.filter((w) => (!kata || kunciCari(w).includes(kata)) && cocokStatus(w, status));
 
         const halaman = Math.max(1, Math.ceil(cocok.length / state.ukuranHalaman));
         state.halaman = Math.min(state.halaman, halaman);
@@ -115,12 +132,14 @@ document.addEventListener('DOMContentLoaded', () => {
             ? cocok.slice(awal, awal + state.ukuranHalaman).map(baris).join('')
             : `<tr class="cs-wo-empty-row"><td colspan="9" class="cs-wo-empty">${state.data.length ? 'Data Work Order tidak ditemukan.' : 'Belum ada Work Order.'}</td></tr>`;
 
-        $('wo-page-info').textContent = cocok.length
-            ? `Menampilkan ${awal + 1}–${Math.min(awal + state.ukuranHalaman, cocok.length)} dari ${cocok.length} data`
-            : 'Tidak ada data untuk ditampilkan';
-        $('wo-page-current').textContent = `${state.halaman} / ${halaman}`;
-        $('wo-prev-page').disabled = state.halaman <= 1;
-        $('wo-next-page').disabled = state.halaman >= halaman;
+        if ($('wo-page-info')) {
+            $('wo-page-info').textContent = cocok.length
+                ? `Menampilkan ${awal + 1}–${Math.min(awal + state.ukuranHalaman, cocok.length)} dari ${cocok.length} data`
+                : 'Tidak ada data untuk ditampilkan';
+        }
+        if ($('wo-page-current')) $('wo-page-current').textContent = `${state.halaman} / ${halaman}`;
+        if ($('wo-prev-page')) $('wo-prev-page').disabled = state.halaman <= 1;
+        if ($('wo-next-page')) $('wo-next-page').disabled = state.halaman >= halaman;
     }
 
     $('wo-search')?.addEventListener('input', () => { state.halaman = 1; render(); });
