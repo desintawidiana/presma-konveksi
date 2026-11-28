@@ -16,7 +16,11 @@ class StokController extends Controller
     /** Daftar stok bahan + ringkasan untuk kartu metrik. */
     public function index()
     {
-        $bahan = DB::table('v_stok_bahan')->orderBy('nama')->get();
+        // lokasi & penting (prioritas pembelian) ada di tabel bahan_baku, bukan di view.
+        $bahan = DB::table('v_stok_bahan as v')
+            ->join('bahan_baku as b', 'b.id', '=', 'v.id')
+            ->orderBy('v.nama')
+            ->get(['v.*', 'b.lokasi', 'b.penting']);
 
         return response()->json([
             'message' => 'Data stok berhasil diambil',
