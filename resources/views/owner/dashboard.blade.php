@@ -1,7 +1,7 @@
 @extends('layout.owner')
 @section('title','Dashboard Owner | Presma Operations')
 @section('content')
-<main class="owner-main">
+<main class="owner-main owner-dashboard-page">
  <div class="owner-page-heading"><div><h1>Dashboard</h1><p>Ringkasan menyeluruh operasional Presma Konveksi.</p></div><div class="owner-actions"><span class="owner-badge">Periode: November 2026</span><a class="owner-btn-light" href="{{ route('owner.laporan') }}"><span class="material-symbols-outlined">download</span>Lihat Laporan</a></div></div>
  <section class="owner-grid owner-metrics">
   <article class="owner-card owner-metric"><div class="owner-metric-top">Order Aktif <span class="owner-metric-icon"><span class="material-symbols-outlined">shopping_bag</span></span></div><strong>64</strong><small>Pesanan berjalan seluruh tim</small></article>
@@ -13,7 +13,7 @@
   <div class="owner-grid">
    <section class="owner-card owner-panel">
     <div class="owner-panel-heading"><div><h2>Ringkasan Operasional</h2><p>Distribusi pekerjaan dan status tim saat ini</p></div><a class="owner-panel-link" href="{{ route('owner.produksi') }}">Detail produksi →</a></div>
-    <div class="owner-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:9px">
+    <div class="owner-grid owner-dashboard-status">
      <div class="owner-card owner-metric"><small>Pesanan Baru</small><strong>12</strong><span class="owner-badge orange">Perlu verifikasi</span></div>
      <div class="owner-card owner-metric"><small>Dalam Produksi</small><strong>24</strong><span class="owner-badge blue">Berjalan</span></div>
      <div class="owner-card owner-metric"><small>Menunggu QC</small><strong>5</strong><span class="owner-badge orange">Perlu diperiksa</span></div>
@@ -45,5 +45,13 @@
    </section>
   </div>
  </div>
+ <section class="owner-card" style="margin-top:15px">
+  <div class="owner-panel" style="padding-bottom:8px"><div class="owner-panel-heading"><div><h2>Pengajuan Pembelian Bahan</h2><p>Pengajuan dari tim Produksi yang memerlukan keputusan Owner.</p></div><span class="owner-badge orange">2 Menunggu</span></div></div>
+  <div class="owner-table-wrap"><table class="owner-table" id="owner-purchase-table"><thead><tr><th>No. Pengajuan</th><th>Bahan</th><th>Jumlah</th><th>Pengaju</th><th>Alasan</th><th>Status</th><th>Aksi Owner</th></tr></thead><tbody>
+   <tr><td class="owner-code">PB-2026-009</td><td><strong>Kain Taslan</strong></td><td>50 meter</td><td>Produksi Presma</td><td>Stok 18 meter, di bawah minimum</td><td><span class="owner-badge orange" data-purchase-status>Menunggu</span></td><td><button class="owner-btn-light owner-approve" type="button">Setujui</button> <button class="owner-btn-light owner-reject" type="button">Tolak</button></td></tr>
+   <tr><td class="owner-code">PB-2026-010</td><td><strong>Resleting YKK 60 cm</strong></td><td>100 pcs</td><td>Produksi Presma</td><td>Stok 12 pcs, kebutuhan WO berjalan</td><td><span class="owner-badge orange" data-purchase-status>Menunggu</span></td><td><button class="owner-btn-light owner-approve" type="button">Setujui</button> <button class="owner-btn-light owner-reject" type="button">Tolak</button></td></tr>
+  </tbody></table></div>
+ </section>
+
 </main>
 @endsection
