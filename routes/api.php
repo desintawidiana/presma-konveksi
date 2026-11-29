@@ -118,5 +118,7 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::delete('/pembayaran/{pembayaran}', [PembayaranController::class, 'destroy']);
 
         Route::get('/laporan/{nama}', [LaporanController::class, 'tampil']);
+        Route::post('/pembelian/{id}/setujui', [PembelianController::class, 'setujui']);
+        Route::post('/pembelian/{id}/tolak', [PembelianController::class, 'tolak']);
     });
 });

@@ -10,10 +10,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Alur status (dijaga trigger): DIAJUKAN > DISETUJUI > DITERIMA (atau DITOLAK).
- *  - PRODUKSI : mengajukan dan mencatat penerimaan barang
- *  - OWNER    : menyetujui / menolak (route-nya nanti di grup Owner)
- * Stok bertambah otomatis oleh trigger saat status menjadi DITERIMA.
+ * Alur status (dijaga trigger di database): DIAJUKAN > DISETUJUI > DITERIMA (atau DITOLAK).
+ *  - PRODUKSI : mengajukan pembelian dan mencatat penerimaan barang
+ *  - OWNER    : menyetujui / menolak pengajuan
+ * Stok bertambah otomatis oleh trigger saat status menjadi DITERIMA, dan
+ * pengeluaran di laporan (v_pengeluaran) dihitung pada saat yang sama.
  */
 class PembelianController extends Controller
 {
@@ -21,12 +22,16 @@ class PembelianController extends Controller
 
     public function index()
     {
-        $pembelian = DB::table('v_pembelian')->orderByDesc('id')->get();
+        $pembelian = DB::table('v_pembelian as v')
+            ->join('pembelian as p', 'p.id', '=', 'v.id')
+            ->leftJoin('v_order as o', 'o.no', '=', 'v.pesanan_id')
+            ->orderByDesc('v.id')
+            ->get(['v.*', 'p.keterangan', 'o.kode_order']);
 
         $item = DB::table('pembelian_item as i')
             ->join('bahan_baku as b', 'b.id', '=', 'i.bahan_id')
             ->whereIn('i.pembelian_id', $pembelian->pluck('id'))
-            ->get(['i.*', 'b.nama as bahan', 'b.satuan'])
+            ->get(['i.*', 'b.nama as bahan', 'b.warna', 'b.satuan'])
             ->groupBy('pembelian_id');
 
         $data = $pembelian->map(function ($p) use ($item) {
@@ -47,7 +52,7 @@ class PembelianController extends Controller
         ]);
     }
 
-    /** Daftar bahan + supplier untuk dropdown form. */
+    /** Daftar bahan + supplier untuk form. */
     public function opsi()
     {
         return response()->json([
@@ -56,32 +61,56 @@ class PembelianController extends Controller
         ]);
     }
 
+    /**
+     * Ajukan pembelian. Nama supplier yang belum ada dibuat otomatis, begitu
+     * juga bahan baru (item tanpa bahan_id tapi dengan bahan_nama).
+     * Form mengirim harga TOTAL; database menyimpan harga satuan.
+     */
     public function store(Request $request)
     {
         $v = $request->validate([
-            'supplier_id' => ['nullable', 'integer', 'exists:supplier,id'],
+            'tanggal' => ['required', 'date'],
+            'supplier_nama' => ['required', 'string', 'max:150'],
             'pesanan_id' => ['nullable', 'integer', 'exists:pesanan,id'],
             'keterangan' => ['nullable', 'string', 'max:255'],
             'item' => ['required', 'array', 'min:1'],
-            'item.*.bahan_id' => ['required', 'integer', 'exists:bahan_baku,id'],
+            'item.*.bahan_id' => ['nullable', 'integer', 'exists:bahan_baku,id'],
+            'item.*.bahan_nama' => ['nullable', 'string', 'max:100', 'required_without:item.*.bahan_id'],
+            'item.*.satuan' => ['nullable', 'string', 'max:20'],
             'item.*.jumlah' => ['required', 'numeric', 'gt:0'],
-            'item.*.harga_satuan' => ['required', 'numeric', 'min:0'],
+            'item.*.harga_total' => ['required', 'numeric', 'min:0'],
         ]);
 
         try {
             $id = DB::transaction(function () use ($v) {
+                $nama = trim($v['supplier_nama']);
+                $supplierId = DB::table('supplier')->where('nama', $nama)->value('id')
+                    ?? DB::table('supplier')->insertGetId(['nama' => $nama]);
+
                 $id = DB::table('pembelian')->insertGetId([
-                    'supplier_id' => $v['supplier_id'] ?? null,
+                    'supplier_id' => $supplierId,
                     'pesanan_id' => $v['pesanan_id'] ?? null,
+                    'tanggal' => $v['tanggal'],
                     'keterangan' => $v['keterangan'] ?? null,
                     'diajukan_oleh' => Auth::id(),
                 ]);
+
                 foreach ($v['item'] as $it) {
+                    $bahanId = $it['bahan_id'] ?? null;
+                    if (!$bahanId) {
+                        $namaBahan = trim($it['bahan_nama']);
+                        $bahanId = DB::table('bahan_baku')->where('nama', $namaBahan)->where('warna', '')->value('id')
+                            ?? DB::table('bahan_baku')->insertGetId([
+                                'nama' => $namaBahan,
+                                'satuan' => $it['satuan'] ?: 'pcs',
+                            ]);
+                    }
+
                     DB::table('pembelian_item')->insert([
                         'pembelian_id' => $id,
-                        'bahan_id' => $it['bahan_id'],
+                        'bahan_id' => $bahanId,
                         'jumlah' => $it['jumlah'],
-                        'harga_satuan' => $it['harga_satuan'],
+                        'harga_satuan' => round((float) $it['harga_total'] / (float) $it['jumlah'], 4),
                     ]);
                 }
 
@@ -97,8 +126,20 @@ class PembelianController extends Controller
         ], 201);
     }
 
+    /** Owner menyetujui pengajuan. */
+    public function setujui(int $id)
+    {
+        return $this->ubahStatus($id, 'DISETUJUI', 'Pembelian disetujui');
+    }
+
+    /** Owner menolak pengajuan (final). */
+    public function tolak(int $id)
+    {
+        return $this->ubahStatus($id, 'DITOLAK', 'Pembelian ditolak');
+    }
+
     /**
-     * Catat penerimaan (status DISETUJUI -> DITERIMA). jumlah_diterima per item
+     * Catat penerimaan (DISETUJUI -> DITERIMA). jumlah_diterima per item
      * opsional; jika kosong dianggap diterima penuh. Trigger membuat transaksi
      * MASUK, jadi stok bertambah tepat satu kali.
      */
@@ -109,6 +150,10 @@ class PembelianController extends Controller
             'item.*.id' => ['required_with:item', 'integer'],
             'item.*.jumlah_diterima' => ['required_with:item', 'numeric', 'min:0'],
         ]);
+
+        if (!DB::table('pembelian')->where('id', $id)->exists()) {
+            return response()->json(['message' => 'Pembelian tidak ditemukan.'], 404);
+        }
 
         try {
             DB::transaction(function () use ($id, $v) {
@@ -128,6 +173,27 @@ class PembelianController extends Controller
 
         return response()->json([
             'message' => 'Penerimaan tercatat, stok bertambah',
+            'data' => DB::table('v_pembelian')->where('id', $id)->first(),
+        ]);
+    }
+
+    private function ubahStatus(int $id, string $status, string $pesan)
+    {
+        if (!DB::table('pembelian')->where('id', $id)->exists()) {
+            return response()->json(['message' => 'Pembelian tidak ditemukan.'], 404);
+        }
+
+        try {
+            DB::transaction(function () use ($id, $status) {
+                DB::statement('SET @id_pengguna = ?', [Auth::id()]);
+                DB::table('pembelian')->where('id', $id)->update(['status' => $status]);
+            });
+        } catch (QueryException $e) {
+            return $this->galatDb($e);
+        }
+
+        return response()->json([
+            'message' => $pesan,
             'data' => DB::table('v_pembelian')->where('id', $id)->first(),
         ]);
     }
