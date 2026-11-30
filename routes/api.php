@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\PembelianController;
 use App\Http\Controllers\Api\NotifikasiProduksiController;
 use App\Http\Controllers\Api\OwnerController;
 use App\Http\Controllers\Api\OwnerLaporanController;
+use App\Http\Controllers\Api\KaryawanController;
 
 /*
 |--------------------------------------------------------------------------
@@ -130,5 +131,11 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::get('/owner/keuangan', [OwnerLaporanController::class, 'keuangan']);
         Route::post('/owner/pengeluaran', [OwnerLaporanController::class, 'catatPengeluaran']);
         Route::get('/owner/laporan', [OwnerLaporanController::class, 'laporan']);
+
+        Route::get('/owner/karyawan', [KaryawanController::class, 'index']);
+        Route::post('/owner/karyawan', [KaryawanController::class, 'store']);
+        Route::patch('/owner/karyawan/{id}/status', [KaryawanController::class, 'ubahStatus']);
+        Route::put('/owner/karyawan/{id}/kata-sandi', [KaryawanController::class, 'resetKataSandi']);
+        Route::delete('/owner/karyawan/{id}', [KaryawanController::class, 'hapus']);
     });
 });
