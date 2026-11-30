@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\StokController;
 use App\Http\Controllers\Api\PembelianController;
 use App\Http\Controllers\Api\NotifikasiProduksiController;
+use App\Http\Controllers\Api\OwnerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -120,5 +121,9 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::get('/laporan/{nama}', [LaporanController::class, 'tampil']);
         Route::post('/pembelian/{id}/setujui', [PembelianController::class, 'setujui']);
         Route::post('/pembelian/{id}/tolak', [PembelianController::class, 'tolak']);
+        
+        Route::get('/owner/dashboard', [OwnerController::class, 'dashboard']);
+        Route::get('/owner/produksi', [OwnerController::class, 'produksi']);
+        Route::put('/owner/target', [OwnerController::class, 'setTarget']);
     });
 });

@@ -4,17 +4,32 @@
 <main class="owner-main" data-owner-table-page>
  <div class="owner-page-heading"><div><h1>Monitoring Produksi</h1><p>Pantau tahapan pekerjaan, PIC setiap proses, dan ketepatan deadline.</p></div><a href="{{ route('owner.tracking') }}" class="owner-btn-light"><span class="material-symbols-outlined">near_me</span>Lihat Tracking</a></div>
  <section class="owner-grid owner-metrics">
-  <article class="owner-card owner-metric"><div class="owner-metric-top">Work Order Aktif</div><strong>24</strong><small>Sudah ACC dan dikerjakan</small></article>
-  <article class="owner-card owner-metric"><div class="owner-metric-top">Tahap Jahit</div><strong>9</strong><small>Pesanan sedang dijahit</small></article>
-  <article class="owner-card owner-metric"><div class="owner-metric-top">Menunggu QC</div><strong>5</strong><small>Perlu pemeriksaan kualitas</small></article>
-  <article class="owner-card owner-metric"><div class="owner-metric-top">Mendekati Deadline</div><strong>3</strong><small>Deadline dalam 3 hari</small></article>
+  <article class="owner-card owner-metric"><div class="owner-metric-top">Work Order Aktif</div><strong id="p-aktif">-</strong><small>Sudah diteruskan dan dikerjakan</small></article>
+  <article class="owner-card owner-metric"><div class="owner-metric-top">Tahap Jahit</div><strong id="p-jahit">-</strong><small>Pesanan sedang dijahit</small></article>
+  <article class="owner-card owner-metric"><div class="owner-metric-top">Menunggu QC</div><strong id="p-qc">-</strong><small>Perlu pemeriksaan kualitas</small></article>
+  <article class="owner-card owner-metric"><div class="owner-metric-top">Mendekati Deadline</div><strong id="p-dekat">-</strong><small>Deadline dalam 3 hari atau terlewat</small></article>
  </section>
  <section class="owner-card"><div class="owner-toolbar"><label class="owner-search"><span class="material-symbols-outlined">search</span><input id="owner-search" placeholder="Cari order, produk, atau PIC..."></label><div class="owner-filters" data-filters><button class="owner-filter active" data-filter="all">Semua</button><button class="owner-filter" data-filter="berjalan">Berjalan</button><button class="owner-filter" data-filter="qc">Menunggu QC</button><button class="owner-filter" data-filter="packing">Packing</button></div></div>
- <div class="owner-table-wrap"><table class="owner-table" id="owner-data-table"><thead><tr><th>Pesanan / WO</th><th>Produk</th><th>Tahap Saat Ini</th><th>PIC Tahap</th><th>Progres</th><th>Deadline</th><th>Status</th></tr></thead><tbody>
- <tr data-state="berjalan"><td class="owner-code">ORD-2026-0342<span class="owner-subtext">WO-2026-0342</span></td><td><strong>Korsa PDH Nagata Drill</strong><span class="owner-subtext">350 pcs · BEM FT UGM</span></td><td>Jahit</td><td>Dimas Saputra</td><td><div class="owner-progress"><span style="width:55%"></span></div><span class="owner-subtext">55%</span></td><td>28 Nov 2026</td><td><span class="owner-badge blue">Berjalan</span></td></tr>
- <tr data-state="berjalan"><td class="owner-code">ORD-2026-0338<span class="owner-subtext">WO-2026-0338</span></td><td><strong>Jaket Bomber</strong><span class="owner-subtext">150 pcs · HIMASISKO Undip</span></td><td>Cutting</td><td>Bambang Prakoso</td><td><div class="owner-progress"><span style="width:32%"></span></div><span class="owner-subtext">32%</span></td><td>25 Nov 2026</td><td><span class="owner-badge blue">Berjalan</span></td></tr>
- <tr data-state="qc"><td class="owner-code">ORD-2026-0331<span class="owner-subtext">WO-2026-0331</span></td><td><strong>Hoodie Custom</strong><span class="owner-subtext">120 pcs · BEM FISIP UPN</span></td><td>QC</td><td>Rudi Hartono</td><td><div class="owner-progress"><span style="width:88%"></span></div><span class="owner-subtext">88%</span></td><td>21 Nov 2026</td><td><span class="owner-badge orange">Menunggu QC</span></td></tr>
- <tr data-state="packing"><td class="owner-code">ORD-2026-0329<span class="owner-subtext">WO-2026-0329</span></td><td><strong>Rompi Lapangan</strong><span class="owner-subtext">80 pcs · UKM Musik</span></td><td>Packing</td><td>Slamet Riyadi</td><td><div class="owner-progress"><span style="width:96%"></span></div><span class="owner-subtext">96%</span></td><td>20 Nov 2026</td><td><span class="owner-badge green">Siap Packing</span></td></tr>
- </tbody></table></div><div class="owner-table-footer"><span>Menampilkan 4 dari 4 pesanan demo</span><span>PIC berdasarkan penugasan tahap</span></div></section>
+ <div class="owner-table-wrap"><table class="owner-table" id="owner-data-table"><thead><tr><th>Pesanan / WO</th><th>Produk</th><th>Tahap Saat Ini</th><th>PIC Tahap</th><th>Progres</th><th>Deadline</th><th>Status</th></tr></thead><tbody id="p-rows"><tr><td colspan="7">Memuat data...</td></tr></tbody></table></div><div class="owner-table-footer"><span id="p-footer">&nbsp;</span><span>PIC berdasarkan penanggung jawab yang dicatat Produksi</span></div></section>
 </main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:2});
+ const tgl=d=>{if(!d)return 'Belum ditentukan';const x=new Date(String(d).slice(0,10)+'T00:00:00');return isNaN(x)?esc(d):x.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});};
+ const kls={berjalan:'blue',qc:'orange',packing:'green'};
+ (async()=>{
+  try{
+   const r=await fetch('/api/owner/produksi',{credentials:'same-origin',headers:{'Accept':'application/json'}});
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(j.message||`Permintaan gagal (${r.status})`);
+   const s=j.ringkasan;
+   $('p-aktif').textContent=s.wo_aktif;$('p-jahit').textContent=s.tahap_jahit;$('p-qc').textContent=s.menunggu_qc;$('p-dekat').textContent=s.mendekati_deadline;
+   $('p-rows').innerHTML=j.data.map(o=>`<tr data-state="${esc(o.state)}"><td class="owner-code">${esc(o.kode_order)}<span class="owner-subtext">${esc(o.nomor_wo||'WO-'+o.pesanan_id)}</span></td><td><strong>${esc(o.produk)}</strong><span class="owner-subtext">${fmt(o.jumlah)} pcs · ${esc(o.customer)}${o.instansi?' · '+esc(o.instansi):''}</span></td><td>${esc(o.tahap_saat_ini)}</td><td>${esc(o.pic||'-')}</td><td><div class="owner-progress"><span style="width:${o.progres}%"></span></div><span class="owner-subtext">${o.progres}%</span></td><td>${tgl(o.deadline)}${o.terlambat?'<span class="owner-subtext" style="color:#b42318">Terlambat</span>':''}</td><td><span class="owner-badge ${kls[o.state]||'blue'}">${esc(o.status)}</span></td></tr>`).join('')||'<tr><td colspan="7">Belum ada Work Order yang diteruskan ke Produksi.</td></tr>';
+   $('p-footer').textContent=`Menampilkan ${j.data.length} dari ${j.data.length} pesanan`;
+  }catch(err){$('p-rows').innerHTML=`<tr><td colspan="7">Gagal memuat data: ${esc(err.message)}</td></tr>`;}
+ })();
+});
+</script>
 @endsection

@@ -47,7 +47,11 @@ class LaporanController extends Controller
 
         return response()->json([
             'message' => 'Notifikasi berhasil diambil',
-            'data' => DB::table('v_notifikasi')->whereIn('untuk_peran', $peran)->get(),
+            'data' => DB::table('v_notifikasi')->where(function ($q) use ($peran) {
+                foreach ($peran as $p) {
+                    $q->orWhereRaw('FIND_IN_SET(?, untuk_peran)', [$p]);
+                }
+            })->get(),
         ]);
     }
 }
