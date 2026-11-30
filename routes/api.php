@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\StokController;
 use App\Http\Controllers\Api\PembelianController;
 use App\Http\Controllers\Api\NotifikasiProduksiController;
 use App\Http\Controllers\Api\OwnerController;
+use App\Http\Controllers\Api\OwnerLaporanController;
 
 /*
 |--------------------------------------------------------------------------
@@ -125,5 +126,9 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::get('/owner/dashboard', [OwnerController::class, 'dashboard']);
         Route::get('/owner/produksi', [OwnerController::class, 'produksi']);
         Route::put('/owner/target', [OwnerController::class, 'setTarget']);
+
+        Route::get('/owner/keuangan', [OwnerLaporanController::class, 'keuangan']);
+        Route::post('/owner/pengeluaran', [OwnerLaporanController::class, 'catatPengeluaran']);
+        Route::get('/owner/laporan', [OwnerLaporanController::class, 'laporan']);
     });
 });

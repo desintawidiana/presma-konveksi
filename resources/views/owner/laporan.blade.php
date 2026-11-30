@@ -267,7 +267,7 @@
 
         <div class="toolbar">
             <label for="month">Periode</label>
-            <input type="month" id="month" value="2026-11">
+            <input type="month" id="month">
             <button id="save">Unduh CSV</button>
         </div>
 
@@ -293,10 +293,10 @@
 
     <section id="activityReport" class="panel" hidden>
         <h2>Laporan Seluruh Kegiatan</h2>
-        <p class="muted">Rekap lintas operasional · Data demo</p>
+        <p class="muted">Rekap lintas operasional · dari database. Penjualan mencatat nilai order; uang masuk ada pada baris Keuangan.</p>
 
         <div class="toolbar">
-            <input type="month" id="activityMonth" value="2026-11">
+            <input type="month" id="activityMonth">
 
             <select id="activityType">
                 <option value="all">Semua kegiatan</option>
@@ -332,166 +332,104 @@
 </main>
 
 <script>
-const data = [
-    ['Penjualan', 'CS 1', 'BEM FT UGM', 'Korsa PDH', 18, 18500000, 'Pemasukan'],
-    ['Penjualan', 'CS 2', 'CV Karya Utama', 'Rompi Bordir', 14, 14200000, 'Pemasukan'],
-    ['Pembelian', 'Runner Produksi', 'Supplier Bahan', 'Kain Drill', 8, 7600000, 'Pengeluaran'],
-    ['Stok', 'Admin CS', 'Gudang', 'Kain Drill', 24, 0, 'Nonkeuangan'],
-    ['Produksi', 'Tim Produksi', 'BEM FT UGM', 'Korsa PDH', 26, 0, 'Nonkeuangan'],
-    ['Keuangan', 'Owner', 'Kas Operasional', 'Pemasukan penjualan', 32, 32700000, 'Pemasukan'],
-    ['Keuangan', 'Owner', 'Kas Operasional', 'Pengeluaran pembelian bahan', 8, 7600000, 'Pengeluaran']
-];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID',{maximumFractionDigits:0});
+const cache={};
+const ambil=async bulan=>{
+    if(cache[bulan])return cache[bulan];
+    const r=await fetch('/api/owner/laporan?bulan='+bulan,{credentials:'same-origin',headers:{'Accept':'application/json'}});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.message||('Permintaan gagal ('+r.status+')'));
+    return cache[bulan]=j;
+};
 
-const pcs = [420, 510, 465, 580, 620, 680];
-const money = n => 'Rp ' + n.toLocaleString('id-ID');
-
-function switchView(showActivity) {
-    document.getElementById('overview').hidden = showActivity;
-    document.getElementById('activityReport').hidden = !showActivity;
-
-    document.getElementById('tabOverview').classList.toggle('active', !showActivity);
-    document.getElementById('tabActivity').classList.toggle('active', showActivity);
+function switchView(showActivity){
+    $('overview').hidden=showActivity;
+    $('activityReport').hidden=!showActivity;
+    $('tabOverview').classList.toggle('active',!showActivity);
+    $('tabActivity').classList.toggle('active',showActivity);
 }
 
-function render() {
-    const m = document.getElementById('month').value;
-    if (!m) return;
+async function render(){
+    const m=$('month').value;
+    if(!m)return;
+    try{
+        const d=await ambil(m);
+        const maks=Math.max(...d.pcs_bulanan.map(x=>x.pcs),1);
+        $('pcsChart').innerHTML=d.pcs_bulanan.map(x=>{
+            const label=new Date(x.bulan+'-01T12:00:00').toLocaleDateString('id-ID',{month:'short',year:'2-digit'});
+            return `<div class="pcs-col"><b>${x.pcs} pcs</b><i style="height:${Math.max(x.pcs/maks*145,4)}px"></i><small>${label}</small></div>`;
+        }).join('');
 
-    const d = new Date(m + '-01T12:00:00');
+        $('metrics').innerHTML=[
+            ['Penjualan (nilai order)',money(d.metrik.penjualan)],
+            ['Pesanan',d.metrik.pesanan],
+            ['Pembelian',money(d.metrik.pembelian)],
+            ['Produksi selesai',d.metrik.produksi_selesai]
+        ].map(r=>`<div class="metric"><span class="muted">${r[0]}</span><strong>${r[1]}</strong><span class="muted">Periode terpilih</span></div>`).join('');
 
-    const months = pcs.map((v, i) => {
-        const x = new Date(d.getFullYear(), d.getMonth() - 5 + i, 1);
-        return [
-            x.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' }),
-            v
-        ];
-    });
+        const terbesar=Math.max(...d.per_cs.map(c=>c.nilai),1);
+        $('bars').innerHTML=d.per_cs.map(c=>`<div style="display:flex;justify-content:space-between;margin:16px 0 8px"><b>${esc(c.nama)}</b><strong>${money(c.nilai)}</strong></div><div class="track"><div class="bar" style="width:${c.nilai/terbesar*100}%"></div></div><span class="muted">${c.order} order · ${c.pcs} pcs</span>`).join('')
+            ||'<p class="muted">Belum ada order yang dikonfirmasi pada periode ini.</p>';
 
-    document.getElementById('pcsChart').innerHTML = months.map(([label, v]) => `
-        <div class="pcs-col">
-            <b>${v} pcs</b>
-            <i style="height:${v / 680 * 145}px"></i>
-            <small>${label}</small>
-        </div>
-    `).join('');
-
-    const total = data
-        .filter(r => r[0] === 'Penjualan')
-        .reduce((a, r) => a + r[5], 0);
-
-    document.getElementById('metrics').innerHTML = [
-        ['Penjualan', money(total)],
-        ['Pesanan', '32'],
-        ['Pembelian', money(7600000)],
-        ['Produksi selesai', '26']
-    ].map(r => `
-        <div class="metric">
-            <span class="muted">${r[0]}</span>
-            <strong>${r[1]}</strong>
-            <span class="muted">Periode terpilih</span>
-        </div>
-    `).join('');
-
-    document.getElementById('bars').innerHTML = data
-        .filter(r => r[0] === 'Penjualan')
-        .map(r => `
-            <div style="display:flex;justify-content:space-between;margin:16px 0 8px">
-                <b>${r[1]}</b>
-                <strong>${money(r[5])}</strong>
-            </div>
-            <div class="track">
-                <div class="bar" style="width:${r[5] / 185000}%"></div>
-            </div>
-        `).join('');
-
-    document.getElementById('activity').innerHTML = [
-        ['Pembelian', 8],
-        ['Stok bahan', 24],
-        ['Produksi selesai', 26]
-    ].map(r => `
-        <div style="display:flex;justify-content:space-between;align-items:center;
-                    padding:12px 0;border-bottom:1px solid #eee6e6">
-            <span>${r[0]}</span>
-            <strong style="background:#f8e9e9;color:#870e12;
-                           border-radius:20px;padding:5px 12px">${r[1]}</strong>
-        </div>
-    `).join('');
+        $('activity').innerHTML=[
+            ['Pembelian diterima',d.ringkasan_kegiatan.pembelian],
+            ['Aktivitas stok bahan',d.ringkasan_kegiatan.stok],
+            ['Produksi selesai',d.ringkasan_kegiatan.produksi_selesai]
+        ].map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee6e6"><span>${r[0]}</span><strong style="background:#f8e9e9;color:#870e12;border-radius:20px;padding:5px 12px">${r[1]}</strong></div>`).join('');
+    }catch(e){
+        $('bars').innerHTML='<p class="muted">Gagal memuat laporan: '+esc(e.message)+'</p>';
+    }
 }
 
-function activity() {
-    const type = document.getElementById('activityType').value;
-    const month = document.getElementById('activityMonth').value;
-
-    return data
-        .map((r, i) => [
-            month + '-' + String(i + 1).padStart(2, '0'),
-            ...r
-        ])
-        .filter(r => type === 'all' || r[1] === type);
+async function aktivitas(){
+    const type=$('activityType').value,month=$('activityMonth').value;
+    if(!month)return[];
+    const d=await ambil(month);
+    return d.kegiatan.filter(r=>type==='all'||r.kegiatan===type);
 }
 
-function renderActivity() {
-    document.getElementById('activityRows').innerHTML = activity()
-        .map(r => `
-            <tr>
-                ${r.map((v, i) => {
-                    if (i === 6) {
-                        const sign = r[7] === 'Pemasukan'
-                            ? '+ '
-                            : r[7] === 'Pengeluaran' ? '− ' : '';
-
-                        return `<td>${sign}${money(v)}</td>`;
-                    }
-
-                    return `<td>${v}</td>`;
-                }).join('')}
-            </tr>
-        `).join('');
+async function renderActivity(){
+    try{
+        const rows=await aktivitas();
+        $('activityRows').innerHTML=rows.map(r=>{
+            const tanda=r.arus==='Pemasukan'?'+ ':r.arus==='Pengeluaran'?'− ':'';
+            return `<tr><td>${esc(r.tanggal)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.petugas)}</td><td>${esc(r.mitra)}</td><td>${esc(r.nama)}</td><td>${esc(r.jumlah)}</td><td>${tanda}${money(r.nilai)}</td><td>${esc(r.arus)}</td></tr>`;
+        }).join('')||'<tr><td colspan="8">Tidak ada kegiatan pada periode ini.</td></tr>';
+    }catch(e){
+        $('activityRows').innerHTML='<tr><td colspan="8">Gagal memuat laporan: '+esc(e.message)+'</td></tr>';
+    }
 }
 
-function downloadCSV(filename, csv) {
-    const blob = new Blob(['\ufeff' + csv], {
-        type: 'text/csv;charset=utf-8'
-    });
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
+function downloadCSV(filename,csv){
+    const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=filename;a.click();
     URL.revokeObjectURL(url);
 }
+const kutip=v=>'"'+String(v).replaceAll('"','""')+'"';
 
-document.getElementById('activityType').onchange = renderActivity;
-document.getElementById('activityMonth').onchange = renderActivity;
+$('activityType').onchange=renderActivity;
+$('activityMonth').onchange=renderActivity;
+$('month').onchange=render;
 
-document.getElementById('downloadActivity').onclick = () => {
-    const rows = activity().map(r =>
-        r.map((v, i) => i === 6 && r[7] === 'Pengeluaran' ? -v : v)
-            .map(v => '"' + String(v).replaceAll('"', '""') + '"')
-            .join(',')
-    );
-
-    const csv = 'Tanggal,Kegiatan,Petugas,Asal/Mitra,Nama kegiatan/barang,Jumlah,Nilai,Arus kas\n'
-        + rows.join('\n');
-
-    downloadCSV('laporan-kegiatan.csv', csv);
+$('downloadActivity').onclick=async()=>{
+    const rows=(await aktivitas()).map(r=>[r.tanggal,r.kegiatan,r.petugas,r.mitra,r.nama,r.jumlah,r.arus==='Pengeluaran'?-r.nilai:r.nilai,r.arus].map(kutip).join(','));
+    downloadCSV('laporan-kegiatan-'+$('activityMonth').value+'.csv','Tanggal,Kegiatan,Petugas,Asal/Mitra,Nama kegiatan/barang,Jumlah,Nilai,Arus kas\n'+rows.join('\n'));
 };
 
-document.getElementById('month').onchange = render;
-
-document.getElementById('save').onclick = () => {
-    const d = new Date(document.getElementById('month').value + '-01T12:00:00');
-
-    const csv = 'Periode,PCS\n' + pcs.map((v, i) => {
-        const x = new Date(d.getFullYear(), d.getMonth() - 5 + i, 1);
-        const period = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0');
-        return period + ',' + v;
-    }).join('\n');
-
-    downloadCSV('laporan-demo.csv', csv);
+$('save').onclick=async()=>{
+    const d=await ambil($('month').value);
+    const csv='Periode,PCS\n'+d.pcs_bulanan.map(x=>x.bulan+','+x.pcs).join('\n')
+        +'\n\nCS,Order,PCS,Nilai\n'+d.per_cs.map(c=>[c.nama,c.order,c.pcs,c.nilai].map(kutip).join(',')).join('\n');
+    downloadCSV('laporan-penjualan-'+$('month').value+'.csv',csv);
 };
 
+const bulanIni=new Date().toLocaleDateString('en-CA').slice(0,7);
+$('month').value=bulanIni;
+$('activityMonth').value=bulanIni;
 switchView(false);
 render();
 renderActivity();
