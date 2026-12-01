@@ -90,23 +90,24 @@
       document.getElementById('detail-hero').innerHTML=`<div><h1>${esc(wo.kode_order||`Order #${id}`)} · ${esc(wo.jenis_produk)}</h1><p>${esc(wo.nomor_wo)} • ${esc(wo.customer)} • ${Number(wo.jumlah||0).toLocaleString('id-ID')} pcs • Deadline ${date(wo.deadline)}</p><span class="produksi-status">${esc(status(currentStage))}</span></div>`;
       document.getElementById('detail-order-number').textContent=wo.kode_order||id;
       document.getElementById('detail-date').textContent=`Deadline: ${date(wo.deadline)}`;
-      document.getElementById('detail-wo-link').href='#';
+      const woLink=document.getElementById('detail-wo-link');
+      if(wo.berkas_url){woLink.href=wo.berkas_url;woLink.style.display='';}
+      else{woLink.removeAttribute('href');woLink.style.display='none';}
       document.getElementById('detail-stage').textContent=currentStage;
       const select=document.getElementById('detail-stage-select');
       select.innerHTML=stageOptions.map(s=>`<option value="${esc(s.nama)}" ${s.nama===currentStage?'selected':''}>${esc(s.nama)}</option>`).join('');
-      document.getElementById('detail-worker-display').textContent='Penanggung jawab tidak disimpan pada skema database saat ini';
-      document.getElementById('detail-worker').closest('label')?.classList.add('hidden');
-      document.getElementById('detail-worker').classList.add('hidden');
-      document.getElementById('detail-note').value=wo.catatan_produksi||'';
+      const lastPj=[...history].reverse().find(h=>h.penanggung_jawab)?.penanggung_jawab;
+      document.getElementById('detail-worker-display').textContent=lastPj||'Belum ditugaskan';
+      document.getElementById('detail-note').value='';
       document.querySelector('.produksi-note').textContent='Perubahan tahap dan catatan disimpan ke database melalui API. Tahap Packing/Selesai mengikuti validasi QC pada database.';
       document.getElementById('detail-timeline').innerHTML=stageOptions.map((s,i)=>{const idx=stageOptions.findIndex(x=>x.nama===currentStage);return `<li class="${i<idx?'done':i===idx?'current':''}"><span class="timeline-number">${i<idx?'✓':i+1}</span><div><strong>${esc(s.nama)}</strong><small>${i<idx?'Selesai':i===idx?'Tahap saat ini':'Menunggu'}</small></div><em>${i<idx?'Selesai':i===idx?'Aktif':'Menunggu'}</em></li>`;}).join('');
       document.getElementById('timeline-count').textContent=`Tahap ${stageOptions.findIndex(x=>x.nama===currentStage)+1} dari ${stageOptions.length}`;
       document.getElementById('detail-qc').hidden=currentStage!=='QC';
       document.getElementById('detail-next').hidden=currentStage==='QC'||currentStage==='Selesai';
       document.getElementById('detail-next').textContent='Simpan Tahap Produksi';
-      document.getElementById('detail-spec').innerHTML=[['Produk',wo.jenis_produk],['Pemesan',wo.customer],['Jumlah',`${wo.jumlah} pcs`],['Bahan',wo.bahan],['Warna',wo.warna],['Deadline',date(wo.deadline)],['Work Order',wo.nomor_wo],['Riwayat Tahap',`${history.length} catatan`]].map(x=>`<div class="produksi-spec-item"><small>${esc(x[0])}</small><strong>${esc(x[1])}</strong></div>`).join('');
+      document.getElementById('detail-spec').innerHTML=[['Produk',wo.jenis_produk],['Pemesan',wo.customer],['Jumlah',`${wo.jumlah} pcs`],['Bahan',wo.bahan],['Warna',wo.warna],['Catatan Work Order',wo.catatan_produksi],['Deadline',date(wo.deadline)],['Work Order',wo.nomor_wo],['Riwayat Tahap',`${history.length} catatan`]].map(x=>`<div class="produksi-spec-item"><small>${esc(x[0])}</small><strong>${esc(x[1])}</strong></div>`).join('');
       document.getElementById('detail-next').addEventListener('click',async()=>{
-        try { const next=select.value; await api(`/api/pesanan/${encodeURIComponent(id)}/tahap`,{method:'POST',body:JSON.stringify({tahap:next,catatan:document.getElementById('detail-note').value})}); setmsg('Tahap produksi berhasil disimpan ke database.'); location.reload(); }
+        try { const next=select.value; await api(`/api/pesanan/${encodeURIComponent(id)}/tahap`,{method:'POST',body:JSON.stringify({tahap:next,catatan:document.getElementById('detail-note').value||null,penanggung_jawab:document.getElementById('detail-worker').value.trim()||null})}); setmsg('Tahap produksi berhasil disimpan ke database.'); location.reload(); }
         catch(e){setmsg(e.message);}
       });
       document.getElementById('detail-qc-submit').addEventListener('click',async()=>{

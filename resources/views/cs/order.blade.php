@@ -1,7 +1,8 @@
 @extends('layout.cs')
 @section('title', 'Order Management | Presma Operations')
 @section('content')
-    <main class="cs-order-page w-full pt-12 px-space-xl py-space-lg bg-surface" data-detail-url="{{ route('cs.order.detail') }}">
+    <main class="cs-order-page w-full min-w-0 pt-20 px-space-xl py-space-lg bg-surface" data-detail-url="{{ route('cs.order.detail') }}"
+        data-new-url="{{ route('cs.order.baru') }}">
         <div class="cs-order-main-stack flex flex-col w-full min-w-0 gap-space-lg">
             <!-- Top Banner / Operational Context Bar -->
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pb-space-xs">
@@ -16,11 +17,11 @@
                         class="cs-order-header-btn inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-title-sm text-title-sm font-medium border border-[#D9DADB] transition-colors shadow-sm"><span
                             class="material-symbols-outlined text-[18px] text-emerald-700">file_download</span><span
                             class="">Export Data (.CSV)</span></button>
-                    <button type="button" id="csOrderNewBtn"
+                    <a href="{{ route('cs.order.baru') }}" id="csOrderNewBtn"
                         class="cs-order-header-btn inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-[#830909] hover:bg-[#A10B0B] text-white font-title-sm text-title-sm font-semibold transition-all shadow-sm">
-                        <span class="material-symbols-outlined text-[18px]">add</span>
+                        <span class="material-symbols-outlined text-[18px]">add_circle</span>
                         <span>Tambah Order Baru</span>
-                    </button>
+                    </a>
                 </div>
             </div>
             <!-- Operational Stat Cards / Queue Pulse -->
@@ -34,14 +35,13 @@
                                 class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center"><span
                                     class="material-symbols-outlined text-[18px]">inbox</span></span></div>
                         <div class="flex items-baseline justify-between gap-2 mt-1"><span
-                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">28</span><span
-                                class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm text-label-sm font-semibold">+6
-                                hari ini</span></div>
+                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">0</span><span
+                                class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm text-label-sm font-semibold">+0 hari ini</span></div>
                     </div>
                     <div
                         class="border-t border-surface-variant pt-2.5 mt-3 flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
                         <span class="material-symbols-outlined text-[15px] text-primary">calendar_today</span><span
-                            class="">Periode aktif Oktober 2024</span>
+                            class="">Periode {{ now()->translatedFormat('F Y') }}</span>
                     </div>
                 </div>
                 <div
@@ -53,7 +53,7 @@
                                 class="p-1.5 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center"><span
                                     class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span></span></div>
                         <div class="flex items-baseline justify-between gap-2 mt-1"><span
-                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">6</span><span
+                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">0</span><span
                                 class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold flex items-center gap-1"><span
                                     class="material-symbols-outlined text-[13px]">warning</span>Langkah Intake</span></div>
                     </div>
@@ -73,7 +73,7 @@
                                     class="material-symbols-outlined text-[18px]">precision_manufacturing</span></span>
                         </div>
                         <div class="flex items-baseline justify-between gap-2 mt-1"><span
-                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">18</span><span
+                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">0</span><span
                                 class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">SPK
                                 Aktif</span></div>
                     </div>
@@ -92,7 +92,7 @@
                                 class="p-1.5 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center"><span
                                     class="material-symbols-outlined text-[18px]">local_shipping</span></span></div>
                         <div class="flex items-baseline justify-between gap-2 mt-1"><span
-                                class="cs-order-kpi-number text-[28px] font-bold text-emerald-700 tracking-tight leading-none">4</span><span
+                                class="cs-order-kpi-number text-[28px] font-bold text-emerald-700 tracking-tight leading-none">0</span><span
                                 class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm text-label-sm font-semibold">Pelunasan
                                 100%</span></div>
                     </div>
@@ -139,16 +139,16 @@
                     class="flex items-center gap-1 px-4 pt-2 bg-surface-container-low border-b border-[#D9DADB] overflow-x-auto">
                     <button type="button" data-cs-tab="all" class="cs-order-tab"><span class="">Semua
                             Order</span><span
-                            class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-mono text-label-sm font-semibold">28</span></button><button
+                            class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-mono text-label-sm font-semibold" data-cs-tab-count>0</span></button><button
                         type="button" data-cs-tab="verification" class="cs-order-tab"><span class="">Perlu
                             Verifikasi</span><span
-                            class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-label-sm font-semibold">6</span></button><button
+                            class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-label-sm font-semibold" data-cs-tab-count>0</span></button><button
                         type="button" data-cs-tab="production" class="cs-order-tab"><span class="">Produksi
                             Berjalan</span><span
-                            class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-mono text-label-sm font-semibold">18</span></button><button
+                            class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-mono text-label-sm font-semibold" data-cs-tab-count>0</span></button><button
                         type="button" data-cs-tab="ready" class="cs-order-tab"><span class="">Siap
                             Kirim</span><span
-                            class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono text-label-sm font-semibold">4</span></button>
+                            class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono text-label-sm font-semibold" data-cs-tab-count>0</span></button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[1250px] text-left border-collapse text-body-sm" id="csOrderTable">
@@ -287,62 +287,7 @@
             });
         </script>
 
-        <!-- Modal input order, frontend preview only -->
-        <div id="csOrderCreateModal" class="cs-order-overlay hidden" role="dialog" aria-modal="true"
-            aria-labelledby="csOrderCreateTitle">
-            <div class="cs-order-modal" role="document">
-                <div class="cs-order-modal-header">
-                    <h2 id="csOrderCreateTitle" class="font-bold text-[17px]">Tambah Order Baru</h2><button
-                        type="button" data-order-close aria-label="Tutup">✕</button>
-                </div>
-                <form id="csOrderCreateForm" class="cs-order-form">
-                    <div class="cs-order-form-grid">
-                        <label>Nama Pemesan <input name="customer" required maxlength="150" placeholder="Nama pelanggan" /></label>
-                        <label>No. WhatsApp <input name="phone" type="tel" required maxlength="20" placeholder="0857xxxxxxxx" /></label>
-                    </div>
-                    <div class="cs-order-form-grid">
-                        <label>Instansi <input name="organization" maxlength="200" placeholder="Nama instansi" /></label>
-                        <label>Sumber Informasi
-                            <select name="source">
-                                <option value="">— pilih —</option>
-                                <option value="INSTAGRAM">Instagram</option>
-                                <option value="TIKTOK">TikTok</option>
-                                <option value="FACEBOOK">Facebook</option>
-                                <option value="IKLAN">Iklan</option>
-                                <option value="REKOMENDASI_TEMAN">Rekomendasi Teman</option>
-                                <option value="LAINNYA">Lainnya</option>
-                            </select></label>
-                    </div>
-                    <div class="cs-order-form-grid">
-                        <label>Jenis Produk
-                            <select name="product" required>
-                                @foreach (['Korsa','Vest','Kaos','Polo','Jaket','Topi','Celana/Rok','Scrub','Makloon','Ganci','Lanyard','ID CARD','Jersey','Workshirt','Lainnya'] as $jenis)
-                                    <option value="{{ $jenis }}">{{ $jenis }}</option>
-                                @endforeach
-                            </select></label>
-                        <label>Qty (pcs) <input name="quantity" required type="number" min="1" placeholder="100" /></label>
-                    </div>
-                    <div class="cs-order-form-grid">
-                        <label>Target Deadline <input name="deadline" type="date" /></label>
-                        <label>Harga Satuan (Rp) <input name="unitPrice" type="number" min="0" step="500" placeholder="Boleh dikosongkan dulu" /></label>
-                    </div>
-                    <label>Desain
-                        <select name="design">
-                            <option value="DIBUATKAN_TIM">Dibuatkan tim Presma</option>
-                            <option value="SUDAH_ADA_FILE">Pelanggan sudah punya file desain</option>
-                        </select></label>
-                    <label>Catatan Singkat
-                        <textarea name="notes" rows="2" maxlength="255" placeholder="Warna, bahan, kebutuhan khusus..."></textarea>
-                    </label>
-                    <p class="cs-order-note">Rincian ukuran, bahan, bordir, dan spesifikasi lain dilengkapi di halaman Detail Order setelah order dibuat.</p>
-                    <div class="cs-order-actions"><button type="button" data-order-close
-                            class="cs-order-btn-light">Batal</button><button type="submit"
-                            class="cs-order-btn-primary">Simpan Order</button></div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Detail order preview -->
+                <!-- Detail order preview -->
         <div id="csOrderDetailModal" class="cs-order-overlay hidden" role="dialog" aria-modal="true"
             aria-labelledby="csOrderDetailTitle">
             <div class="cs-order-modal" role="document">

@@ -50,14 +50,14 @@ if (!rowsEl) return;
     let daftar = [];
     let filter = 'all';
 
-    // Tombol "Buat Order Baru" -> halaman Order (modal tambah order terbuka otomatis)
+    // Tombol "Buat Order Baru" -> halaman wizard order CS (/cs/order/baru)
     const btnBuat = Array.from(document.querySelectorAll('button')).find((b) => b.textContent.includes('Buat Order Baru'));
     if (btnBuat) {
         btnBuat.disabled = false;
         btnBuat.removeAttribute('aria-disabled');
         btnBuat.classList.remove('cs-disabled-action');
         btnBuat.removeAttribute('title');
-        btnBuat.addEventListener('click', () => window.location.assign(orderUrl + '?new=1'));
+        btnBuat.addEventListener('click', () => window.location.assign(main?.dataset.newUrl || '/cs/order/baru'));
     }
 
     // ----- isi kartu & keuangan -------------------------------------------------

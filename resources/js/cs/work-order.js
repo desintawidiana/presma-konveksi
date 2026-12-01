@@ -1,97 +1,250 @@
+import { api, esc, tanggal, toast } from './api.js';
+
+// Halaman Work Order (CS).
+//   Daftar WO      : GET    /api/work-order
+//   Order siap WO  : GET    /api/work-order-siap   (sudah ada invoice + DP, belum ada WO)
+//   Buat WO        : POST   /api/pesanan/{id}/work-order   (file atau tautan)
+//   Teruskan       : POST   /api/work-order/{id}/teruskan
+//   Hapus          : DELETE /api/work-order/{id}           (hanya sebelum diteruskan)
+// Aturan bisnis (WO butuh invoice + DP, nomor WO) dijaga trigger database.
+
+const STATUS = {
+    DIBUAT: { label: 'Siap Diteruskan', css: 'cs-wo-status-ready', ikon: '' },
+    DITERUSKAN: { label: 'Diteruskan ke Produksi', css: 'cs-wo-status-sent', ikon: '<span class="material-symbols-outlined">check_circle</span> ' },
+};
+
+const badgeStatus = (status) => {
+    const s = STATUS[status] || { label: status, css: '', ikon: '' };
+    return `<span class="cs-wo-status ${s.css}">${s.ikon}${esc(s.label)}</span>`;
+};
+
+// Dropdown filter di desain memakai nilai SIAP_DITERUSKAN; di database statusnya DIBUAT.
+const cocokStatus = (w, pilihan) => {
+    if (!pilihan) return true;
+    if (pilihan === 'SIAP_DITERUSKAN' || pilihan === 'DIBUAT') return w.status_wo === 'DIBUAT';
+    return w.status_wo === pilihan;
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+    const tbody = document.getElementById('wo-table-body');
     const overlay = document.getElementById('wo-overlay');
     const drawer = document.getElementById('wo-drawer');
     const modal = document.getElementById('wo-modal');
-    const tbody = document.getElementById('wo-table-body');
-    if (!overlay || !drawer || !modal || !tbody) return;
+    if (!tbody || !overlay || !drawer || !modal) return;
 
-    let activeReviewRow = null;
-    const openDrawer = () => { overlay.hidden = false; drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; };
-    const closeDrawer = () => { drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); overlay.hidden = true; document.body.style.overflow = ''; };
-    const openDetail = () => { modal.hidden = false; document.body.style.overflow = 'hidden'; };
-    const closeDetail = () => { modal.hidden = true; document.body.style.overflow = ''; activeReviewRow = null; };
-    document.getElementById('wo-open-upload')?.addEventListener('click', openDrawer);
-    ['wo-close-upload', 'wo-cancel-upload'].forEach(id => document.getElementById(id)?.addEventListener('click', closeDrawer));
-    overlay.addEventListener('click', closeDrawer);
-    ['wo-modal-close', 'wo-modal-cancel'].forEach(id => document.getElementById(id)?.addEventListener('click', closeDetail));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeDetail(); } });
+    const $ = (id) => document.getElementById(id);
+    const state = { data: [], siap: [], halaman: 1, ukuranHalaman: 10, aktif: null };
 
-    const fileRadio = document.querySelectorAll('input[name="wo-source"]');
-    const fileZone = document.getElementById('wo-file-zone'), linkZone = document.getElementById('wo-link-zone');
-    fileRadio.forEach(r => r.addEventListener('change', () => {
-        const useFile = document.querySelector('input[name="wo-source"]:checked')?.value === 'file';
-        fileZone.hidden = !useFile; linkZone.hidden = useFile;
-        document.getElementById('wo-file').required = useFile;
-        document.getElementById('wo-file-url').required = !useFile;
+    /* ---------- Drawer & modal ---------- */
+    const bukaDrawer = () => { overlay.hidden = false; drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; };
+    const tutupDrawer = () => { drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); overlay.hidden = true; document.body.style.overflow = ''; };
+    const bukaDetail = () => { modal.hidden = false; document.body.style.overflow = 'hidden'; };
+    const tutupDetail = () => { modal.hidden = true; document.body.style.overflow = ''; state.aktif = null; };
+
+    $('wo-open-upload')?.addEventListener('click', () => { isiPilihanOrder(); bukaDrawer(); });
+    ['wo-close-upload', 'wo-cancel-upload'].forEach((id) => $(id)?.addEventListener('click', tutupDrawer));
+    overlay.addEventListener('click', tutupDrawer);
+    ['wo-modal-close', 'wo-modal-cancel'].forEach((id) => $(id)?.addEventListener('click', tutupDetail));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tutupDrawer(); tutupDetail(); } });
+
+    const zonaFile = $('wo-file-zone');
+    const zonaTautan = $('wo-link-zone');
+    document.querySelectorAll('input[name="wo-source"]').forEach((radio) => radio.addEventListener('change', () => {
+        const pakaiFile = document.querySelector('input[name="wo-source"]:checked')?.value === 'file';
+        zonaFile.hidden = !pakaiFile;
+        zonaTautan.hidden = pakaiFile;
+        if ($('wo-file')) $('wo-file').required = pakaiFile;
+        if ($('wo-file-url')) $('wo-file-url').required = !pakaiFile;
     }));
-    const search = document.getElementById('wo-search'), filter = document.getElementById('wo-filter');
-    const refreshStats = () => {
-        const rows = [...tbody.querySelectorAll('tr[data-status]')];
-        document.getElementById('wo-count-total').textContent = rows.length;
-        document.getElementById('wo-count-review').textContent = rows.filter(r => r.dataset.status === 'PERLU_DIPERIKSA').length;
-        document.getElementById('wo-count-ready').textContent = rows.filter(r => r.dataset.status === 'SIAP_DITERUSKAN').length;
-        document.getElementById('wo-count-sent').textContent = rows.filter(r => r.dataset.status === 'DITERUSKAN').length;
-    };
-    let currentPage = 1; let pageSize = 10;
-    document.getElementById('wo-page-size')?.addEventListener('change', e => { pageSize = Number(e.target.value) || 10; currentPage = 1; applyFilters(); });
-    const applyFilters = () => {
-        const keyword = (search?.value || '').trim().toLowerCase(), selected = filter?.value || '';
-        const rows = [...tbody.querySelectorAll('tr[data-status]')];
-        const matched = rows.filter(r => (!keyword || (r.dataset.search || '').includes(keyword)) && (!selected || r.dataset.status === selected));
-        const pages = Math.max(1, Math.ceil(matched.length / pageSize)); currentPage = Math.min(currentPage, pages);
-        rows.forEach(r => r.hidden = true);
-        const begin = (currentPage - 1) * pageSize; matched.slice(begin, begin + pageSize).forEach(r => r.hidden = false);
-        let empty = tbody.querySelector('.cs-wo-empty-row');
-        if (!matched.length) { if (!empty) { empty = document.createElement('tr'); empty.className = 'cs-wo-empty-row'; empty.innerHTML = '<td colspan="9" class="cs-wo-empty">Data Work Order tidak ditemukan.</td>'; tbody.appendChild(empty); } empty.hidden = false; } else if (empty) empty.hidden = true;
-        document.getElementById('wo-page-info').textContent = matched.length ? `Menampilkan ${begin + 1}–${Math.min(begin + pageSize, matched.length)} dari ${matched.length} data` : 'Tidak ada data untuk ditampilkan';
-        document.getElementById('wo-page-current').textContent = `${currentPage} / ${pages}`;
-        document.getElementById('wo-prev-page').disabled = currentPage <= 1; document.getElementById('wo-next-page').disabled = currentPage >= pages;
-    };
-    search?.addEventListener('input', () => { currentPage = 1; applyFilters(); });
-    filter?.addEventListener('change', () => { currentPage = 1; applyFilters(); });
-    document.getElementById('wo-prev-page')?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; applyFilters(); } });
-    document.getElementById('wo-next-page')?.addEventListener('click', () => { currentPage++; applyFilters(); });
 
-    const statusLabel = s => ({ PERLU_DIPERIKSA: '<span class="cs-wo-status cs-wo-status-review">Menunggu Pemeriksaan</span>', SIAP_DITERUSKAN: '<span class="cs-wo-status cs-wo-status-ready">Siap Diteruskan</span>', DITERUSKAN: '<span class="cs-wo-status cs-wo-status-sent"><span class="material-symbols-outlined">check_circle</span> Diteruskan ke Produksi</span>' }[s] || '');
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
-    const rowData = row => { const c = row.querySelectorAll('td'); return { wo: c[0]?.innerText.trim(), order: c[1]?.innerText.trim(), customer: c[2]?.querySelector('strong')?.innerText.trim(), company: c[2]?.querySelector('small')?.innerText.trim(), product: c[3]?.innerText.trim(), designer: c[4]?.innerText.trim(), status: row.dataset.status, file: c[6]?.innerText.trim(), url: c[6]?.querySelector('a')?.href, note: c[7]?.innerText.trim() }; };
-    tbody.addEventListener('click', e => {
-        const review = e.target.closest('[data-wo-detail]'), remove = e.target.closest('[data-wo-delete]'), forward = e.target.closest('[data-wo-forward]');
-        if (forward) { const row = forward.closest('tr'); if (!row || row.dataset.status !== 'SIAP_DITERUSKAN') return; if (!confirm(`Teruskan ${forward.dataset.woForward} ke tim produksi?`)) return; row.dataset.status = 'DITERUSKAN'; row.querySelectorAll('td')[5].innerHTML = statusLabel('DITERUSKAN'); forward.remove(); refreshStats(); applyFilters(); }
-        if (review) {
-            activeReviewRow = review.closest('tr'); const d = rowData(activeReviewRow); document.getElementById('wo-modal-content').innerHTML = `
-            <div class="cs-wo-detail-content">
-            <div class="cs-wo-detail-item"><small>Nomor WO</small><strong>${esc(d.wo)}</strong></div><div class="cs-wo-detail-item"><small>ID Order</small><strong>${esc(d.order)}</strong></div>
-            <div class="cs-wo-detail-item"><small>Pemesan</small><strong>${esc(d.customer)}</strong></div><div class="cs-wo-detail-item"><small>Instansi</small><strong>${esc(d.company)}</strong></div>
-            <div class="cs-wo-detail-item"><small>Jenis Produk</small><strong>${esc(d.product)}</strong></div><div class="cs-wo-detail-item"><small>Nama Desainer</small><strong>${esc(d.designer)}</strong></div>
-            <div class="cs-wo-detail-item"><small>Status WO</small>${statusLabel(d.status)}</div><div class="cs-wo-detail-item"><small>Berkas Work Order</small>${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.file)} ↗</a>` : `<strong>${esc(d.file)}</strong>`}</div>
-            <div class="cs-wo-detail-item" style="grid-column:1/-1"><small>Catatan</small><strong>${esc(d.note || '-')}</strong></div></div>`;
-            document.getElementById('wo-modal-approve').hidden = d.status !== 'PERLU_DIPERIKSA'; openDetail();
+    // Tahap "periksa WO" di desain hanya dummy; database langsung DIBUAT -> DITERUSKAN.
+    if ($('wo-modal-approve')) $('wo-modal-approve').hidden = true;
+
+    /* ---------- Data ---------- */
+    const kunciCari = (w) => [w.nomor_wo, w.kode_order, w.customer, w.instansi, w.desainer, w.jenis_produk].join(' ').toLowerCase();
+
+    async function muat() {
+        if (!state.data.length) {
+            tbody.innerHTML = '<tr class="cs-wo-empty-row"><td colspan="9" class="cs-wo-empty">Memuat Work Order...</td></tr>';
         }
-        if (remove) { if (!confirm(`Hapus data dummy ${remove.dataset.woDelete}?`)) return; remove.closest('tr')?.remove(); refreshStats(); applyFilters(); }
-    });
-    document.getElementById('wo-modal-approve')?.addEventListener('click', () => {
-        if (!activeReviewRow) return; activeReviewRow.dataset.status = 'SIAP_DITERUSKAN'; activeReviewRow.querySelectorAll('td')[5].innerHTML = statusLabel('SIAP_DITERUSKAN');
-        const action = activeReviewRow.querySelector('.cs-wo-actions');
-        if (action && !action.querySelector('[data-wo-forward]')) { const id = activeReviewRow.querySelector('.cs-wo-number')?.textContent.trim(); const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cs-wo-forward'; btn.dataset.woForward = id; btn.textContent = 'Teruskan'; action.insertBefore(btn, action.querySelector('[data-wo-delete]')); }
-        closeDetail(); refreshStats(); applyFilters();
+        try {
+            const [daftar, siap] = await Promise.all([api('/work-order'), api('/work-order-siap')]);
+            state.data = daftar.data || [];
+            state.siap = siap.data || [];
+            render();
+        } catch (err) {
+            tbody.innerHTML = `<tr class="cs-wo-empty-row"><td colspan="9" class="cs-wo-empty">${esc(err.message || 'Gagal memuat Work Order.')}</td></tr>`;
+        }
+    }
+
+    function isiPilihanOrder() {
+        const pilih = $('wo-order');
+        pilih.innerHTML = state.siap.length
+            ? '<option value="">Pilih pesanan</option>' + state.siap.map((o) =>
+                `<option value="${esc(o.pesanan_id)}">${esc(o.kode_order)} — ${esc(o.customer)}${o.instansi ? ' (' + esc(o.instansi) + ')' : ''}</option>`).join('')
+            : '<option value="">Tidak ada pesanan yang siap dibuatkan WO</option>';
+    }
+
+    /* ---------- Tampilan tabel ---------- */
+    function baris(w) {
+        const berkas = w.berkas_url
+            ? `<a class="cs-wo-file-link" href="${esc(w.berkas_url)}" target="_blank" rel="noopener"><span class="material-symbols-outlined">${w.berkas_jenis === 'TAUTAN' ? 'link' : 'attach_file'}</span>${w.berkas_jenis === 'TAUTAN' ? 'Buka tautan' : 'Buka berkas'}</a>`
+            : '<span class="cs-wo-file-link is-unavailable" aria-disabled="true">Belum ada berkas</span>';
+        const bisaDiubah = w.status_wo === 'DIBUAT';
+
+        return `<tr data-id="${esc(w.id)}">
+            <td><strong class="cs-wo-number">${esc(w.nomor_wo)}</strong></td>
+            <td><strong>${esc(w.kode_order)}</strong></td>
+            <td><strong>${esc(w.customer)}</strong><small>${esc(w.instansi || '-')}</small></td>
+            <td>${esc(w.jenis_produk)}</td>
+            <td>${esc(w.desainer || 'Belum diisi')}</td>
+            <td>${badgeStatus(w.status_wo)}</td>
+            <td>${berkas}</td>
+            <td class="cs-wo-note-cell">${esc(w.catatan_produksi || '-')}</td>
+            <td><div class="cs-wo-actions">
+                <button type="button" class="cs-wo-review" data-wo-detail="${esc(w.id)}">Detail</button>
+                ${bisaDiubah ? `<button type="button" class="cs-wo-forward" data-wo-forward="${esc(w.id)}">Teruskan</button>
+                <button type="button" class="cs-wo-delete" data-wo-delete="${esc(w.id)}" aria-label="Hapus ${esc(w.nomor_wo)}" title="Hapus"><span class="material-symbols-outlined">delete</span></button>` : ''}
+            </div></td>
+        </tr>`;
+    }
+
+    function ringkasan() {
+        const isi = (id, nilai) => { const el = $(id); if (el) el.textContent = nilai; };
+        isi('wo-count-total', state.data.length);
+        isi('wo-count-pending', state.siap.length);
+        isi('wo-count-review', state.siap.length); // id kartu di desain; = order yang menunggu dibuatkan WO
+        isi('wo-count-ready', state.data.filter((w) => w.status_wo === 'DIBUAT').length);
+        isi('wo-count-sent', state.data.filter((w) => w.status_wo === 'DITERUSKAN').length);
+    }
+
+    function render() {
+        ringkasan();
+        const kata = ($('wo-search')?.value || '').trim().toLowerCase();
+        const status = $('wo-filter')?.value || '';
+        const cocok = state.data.filter((w) => (!kata || kunciCari(w).includes(kata)) && cocokStatus(w, status));
+
+        const halaman = Math.max(1, Math.ceil(cocok.length / state.ukuranHalaman));
+        state.halaman = Math.min(state.halaman, halaman);
+        const awal = (state.halaman - 1) * state.ukuranHalaman;
+
+        tbody.innerHTML = cocok.length
+            ? cocok.slice(awal, awal + state.ukuranHalaman).map(baris).join('')
+            : `<tr class="cs-wo-empty-row"><td colspan="9" class="cs-wo-empty">${state.data.length ? 'Data Work Order tidak ditemukan.' : 'Belum ada Work Order.'}</td></tr>`;
+
+        if ($('wo-page-info')) {
+            $('wo-page-info').textContent = cocok.length
+                ? `Menampilkan ${awal + 1}–${Math.min(awal + state.ukuranHalaman, cocok.length)} dari ${cocok.length} data`
+                : 'Tidak ada data untuk ditampilkan';
+        }
+        if ($('wo-page-current')) $('wo-page-current').textContent = `${state.halaman} / ${halaman}`;
+        if ($('wo-prev-page')) $('wo-prev-page').disabled = state.halaman <= 1;
+        if ($('wo-next-page')) $('wo-next-page').disabled = state.halaman >= halaman;
+    }
+
+    $('wo-search')?.addEventListener('input', () => { state.halaman = 1; render(); });
+    $('wo-filter')?.addEventListener('change', () => { state.halaman = 1; render(); });
+    $('wo-page-size')?.addEventListener('change', (e) => { state.ukuranHalaman = Number(e.target.value) || 10; state.halaman = 1; render(); });
+    $('wo-prev-page')?.addEventListener('click', () => { if (state.halaman > 1) { state.halaman--; render(); } });
+    $('wo-next-page')?.addEventListener('click', () => { state.halaman++; render(); });
+
+    /* ---------- Detail ---------- */
+    function tampilkanDetail(w) {
+        state.aktif = w;
+        const item = (label, isi, penuh = false) =>
+            `<div class="cs-wo-detail-item"${penuh ? ' style="grid-column:1/-1"' : ''}><small>${label}</small>${isi}</div>`;
+        $('wo-modal-content').innerHTML = `<div class="cs-wo-detail-content">
+            ${item('Nomor WO', `<strong>${esc(w.nomor_wo)}</strong>`)}
+            ${item('ID Order', `<strong>${esc(w.kode_order)}</strong>`)}
+            ${item('Pemesan', `<strong>${esc(w.customer)}</strong>`)}
+            ${item('Instansi', `<strong>${esc(w.instansi || '-')}</strong>`)}
+            ${item('Jenis Produk', `<strong>${esc(w.jenis_produk)} · ${esc(w.jumlah)} pcs</strong>`)}
+            ${item('Nama Desainer', `<strong>${esc(w.desainer || 'Belum diisi')}</strong>`)}
+            ${item('Status WO', badgeStatus(w.status_wo))}
+            ${item('Tahap produksi', `<strong>${esc(w.tahap_saat_ini || '-')}</strong>`)}
+            ${item('Tanggal WO', `<strong>${esc(tanggal(w.tanggal_wo))}</strong>`)}
+            ${item('Deadline', `<strong>${esc(tanggal(w.deadline))}</strong>`)}
+            ${item('Berkas Work Order', w.berkas_url
+                ? `<a href="${esc(w.berkas_url)}" target="_blank" rel="noopener">${w.berkas_jenis === 'TAUTAN' ? 'Buka tautan' : 'Buka berkas'} ↗</a>`
+                : '<strong>Belum ada berkas</strong>')}
+            ${item('Dibuat oleh', `<strong>${esc(w.dibuat_oleh || '-')}</strong>`)}
+            ${item('Catatan produksi', `<strong>${esc(w.catatan_produksi || '-')}</strong>`, true)}
+        </div>`;
+        $('wo-modal-forward').hidden = w.status_wo !== 'DIBUAT';
+        bukaDetail();
+    }
+
+    /* ---------- Aksi ---------- */
+    async function teruskan(w) {
+        if (!window.confirm(`Teruskan ${w.nomor_wo} ke Tim Produksi?`)) return;
+        try {
+            await api(`/work-order/${w.id}/teruskan`, { method: 'POST' });
+            tutupDetail();
+            toast(`${w.nomor_wo} diteruskan ke Tim Produksi.`);
+            await muat();
+        } catch (err) { toast(err.message, false); }
+    }
+
+    async function hapus(w) {
+        if (!window.confirm(`Hapus ${w.nomor_wo}? Tindakan ini tidak bisa dibatalkan.`)) return;
+        try {
+            await api(`/work-order/${w.id}`, { method: 'DELETE' });
+            toast(`${w.nomor_wo} dihapus.`);
+            await muat();
+        } catch (err) { toast(err.message, false); }
+    }
+
+    tbody.addEventListener('click', (e) => {
+        const cari = (selector, atribut) => {
+            const el = e.target.closest(selector);
+            return el ? state.data.find((w) => String(w.id) === el.dataset[atribut]) : null;
+        };
+        const detail = cari('[data-wo-detail]', 'woDetail');
+        const lanjut = cari('[data-wo-forward]', 'woForward');
+        const buang = cari('[data-wo-delete]', 'woDelete');
+        if (detail) tampilkanDetail(detail);
+        else if (lanjut) teruskan(lanjut);
+        else if (buang) hapus(buang);
     });
 
-    document.getElementById('wo-upload-form')?.addEventListener('submit', e => {
+    $('wo-modal-forward')?.addEventListener('click', () => { if (state.aktif) teruskan(state.aktif); });
+
+    /* ---------- Buat WO ---------- */
+    $('wo-upload-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const selected = document.getElementById('wo-order'), order = selected.value, label = selected.options[selected.selectedIndex]?.text || '';
-        const parts = label.split(' — '), customer = parts[1] || 'Pemesan', company = parts[1] || '-';
-        const file = document.getElementById('wo-file').files[0], link = document.getElementById('wo-file-url').value.trim(), source = document.querySelector('input[name="wo-source"]:checked')?.value;
-        const notes = document.getElementById('wo-notes').value.trim(), designer = document.getElementById('wo-designer').value.trim();
-        if (source === 'file' && !file) { alert('Pilih berkas Work Order terlebih dahulu.'); return; }
-        if (source === 'link' && !/^https?:\/\//i.test(link)) { alert('Masukkan link dokumen yang valid.'); return; }
-        if (file && file.size > 10 * 1024 * 1024) { alert('Ukuran file maksimal 10 MB.'); return; }
-        const rows = [...tbody.querySelectorAll('tr[data-status]')], n = rows.length + 1, wo = `WO-2026-${String(n).padStart(3, '0')}`;
-        const fileName = source === 'file' ? file.name : 'Buka link berkas';
-        const fileCell = source === 'file' ? `<span class="cs-wo-file-link"><span class="material-symbols-outlined">attach_file</span>${esc(fileName)}</span>` : `<a class="cs-wo-file-link" href="${esc(link)}" target="_blank" rel="noopener"><span class="material-symbols-outlined">link</span>Link dokumen <span class="material-symbols-outlined cs-wo-external">open_in_new</span></a>`;
-        const tr = document.createElement('tr'); tr.dataset.status = 'PERLU_DIPERIKSA'; tr.dataset.search = `${wo} ${order} ${customer} ${company} ${designer}`.toLowerCase();
-        tr.innerHTML = `<td><strong class="cs-wo-number">${wo}</strong></td><td><strong>${esc(order)}</strong></td><td><strong>${esc(customer)}</strong><small>${esc(company)}</small></td><td>-</td><td>${esc(designer || 'Belum diisi')}</td><td>${statusLabel('PERLU_DIPERIKSA')}</td><td>${fileCell}</td><td class="cs-wo-note-cell">${esc(notes || '-')}</td><td><div class="cs-wo-actions"><button type="button" class="cs-wo-review" data-wo-detail="${wo}">Periksa WO</button><button type="button" class="cs-wo-delete" data-wo-delete="${wo}" aria-label="Hapus ${wo}"><span class="material-symbols-outlined">delete</span></button></div></td>`;
-        tbody.prepend(tr); e.target.reset(); fileZone.hidden = false; linkZone.hidden = true; closeDrawer(); refreshStats(); currentPage = 1; applyFilters(); alert(`${wo} ditambahkan sebagai data dummy. Data belum tersimpan ke database.`);
+        const form = e.target;
+        const pesananId = $('wo-order').value;
+        const sumber = document.querySelector('input[name="wo-source"]:checked')?.value;
+        const berkas = $('wo-file').files[0];
+        const tautan = $('wo-file-url').value.trim();
+
+        if (!pesananId) return toast('Pilih pesanan terlebih dahulu.', false);
+        if (sumber === 'file' && !berkas) return toast('Pilih berkas Work Order terlebih dahulu.', false);
+        if (sumber === 'link' && !/^https?:\/\//i.test(tautan)) return toast('Masukkan tautan yang valid (diawali http:// atau https://).', false);
+        if (berkas && berkas.size > 5 * 1024 * 1024) return toast('Ukuran berkas maksimal 5 MB.', false);
+
+        const data = new FormData();
+        data.append('desainer', $('wo-designer').value.trim());
+        data.append('catatan_produksi', $('wo-notes').value.trim());
+        if (sumber === 'file') data.append('berkas', berkas);
+        else data.append('tautan_berkas', tautan);
+
+        const tombol = form.querySelector('[type="submit"]');
+        tombol.disabled = true;
+        try {
+            const hasil = await api(`/pesanan/${pesananId}/work-order`, { method: 'POST', body: data });
+            form.reset();
+            zonaFile.hidden = false;
+            zonaTautan.hidden = true;
+            tutupDrawer();
+            toast(`${hasil.data?.nomor_wo || 'Work Order'} berhasil dibuat.`);
+            await muat();
+        } catch (err) {
+            toast(err.message, false);
+        } finally {
+            tombol.disabled = false;
+        }
     });
-    refreshStats(); applyFilters();
+
+    muat();
 });

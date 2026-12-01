@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\TanganiGalatDb;
 use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use App\Models\Qc;
 use App\Models\WorkOrder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +15,8 @@ use Illuminate\Validation\Rule;
 
 class ProduksiController extends Controller
 {
+    use TanganiGalatDb;
+
     /** Daftar tahap berurutan (untuk dropdown / progress bar). */
     public function tahap()
     {
@@ -47,20 +51,30 @@ class ProduksiController extends Controller
      * Ubah tahap lewat stored procedure ubah_tahap_produksi (mencatat siapa &
      * catatannya). Aturan di DB: WO harus sudah DITERUSKAN, order tidak BATAL,
      * dan Packing/Selesai hanya setelah QC terakhir LOLOS.
+     * Nama penanggung jawab dikirim lewat variabel sesi @penanggung_jawab yang
+     * dibaca trigger pesanan_sebelum_update.
      */
     public function ubahTahap(Request $request, Pesanan $pesanan)
     {
         $validated = $request->validate([
             'tahap' => ['required', Rule::exists('tahap_produksi', 'nama')],
             'catatan' => ['nullable', 'string'],
+            'penanggung_jawab' => ['nullable', 'string', 'max:100'],
         ]);
 
-        DB::statement('CALL ubah_tahap_produksi(?, ?, ?, ?)', [
-            $pesanan->id,
-            $validated['tahap'],
-            $validated['catatan'] ?? null,
-            Auth::id(),
-        ]);
+        try {
+            DB::statement('SET @penanggung_jawab = ?', [$validated['penanggung_jawab'] ?? null]);
+            DB::statement('CALL ubah_tahap_produksi(?, ?, ?, ?)', [
+                $pesanan->id,
+                $validated['tahap'],
+                $validated['catatan'] ?? null,
+                Auth::id(),
+            ]);
+        } catch (QueryException $e) {
+            return $this->galatDb($e);
+        } finally {
+            DB::statement('SET @penanggung_jawab = NULL');
+        }
 
         return response()->json([
             'message' => 'Tahap produksi berhasil diubah',
@@ -88,10 +102,14 @@ class ProduksiController extends Controller
             $validated['kembali_ke_tahap'] = null;
         }
 
-        $qc = Qc::create($validated + [
-            'work_order_id' => $workOrder->id,
-            'dicatat_oleh' => Auth::id(),
-        ])->refresh();
+        try {
+            $qc = Qc::create($validated + [
+                'work_order_id' => $workOrder->id,
+                'dicatat_oleh' => Auth::id(),
+            ])->refresh();
+        } catch (QueryException $e) {
+            return $this->galatDb($e);
+        }
 
         return response()->json([
             'message' => 'Hasil QC berhasil dicatat',

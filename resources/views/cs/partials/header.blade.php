@@ -9,22 +9,24 @@
     <!-- Breadcrumb: nama modul dan halaman aktif -->
     @php
         $csCurrentPage = match (true) {
-            request()->routeIs('cs.preview') => 'Dashboard',
-            request()->routeIs('cs.customer.preview') => 'Customer',
-            request()->routeIs('cs.order.preview') => 'Order',
-            request()->routeIs('cs.work-order.preview') => 'Work Order',
-            request()->routeIs('cs.invoice-pembayaran.preview') => 'Invoice & Pembayaran',
-            request()->routeIs('cs.tracking.preview') => 'Tracking Order',
-            request()->routeIs('cs.public-order.preview') => 'Buat Order Baru',
-            request()->routeIs('cs.invoice-create.preview') => 'Buat Invoice',
-            request()->routeIs('cs.pembayaran-create.preview') => 'Input Pembayaran',
-            request()->routeIs('cs.*') && request()->is('*notification*') => 'Notifikasi',
-            request()->routeIs('cs.*') && request()->is('*profile*') => 'Profil Saya',
+            request()->routeIs('dashboard.cs', 'cs.preview') => 'Dashboard',
+            request()->routeIs('cs.customer', 'cs.customer.preview') => 'Customer',
+            request()->routeIs('cs.order.baru') => 'Buat Order Baru',
+            request()->routeIs('cs.order', 'cs.order.detail', 'cs.order.preview') => 'Order',
+            request()->routeIs('cs.work-order', 'cs.work-order.preview') => 'Work Order',
+            request()->routeIs('cs.invoice', 'cs.invoice-pembayaran.preview') => 'Invoice & Pembayaran',
+            request()->routeIs('tracking.index', 'cs.tracking', 'cs.tracking.preview') => 'Tracking Order',
+            request()->routeIs('cs.invoice.create', 'cs.invoice-create.preview') => 'Buat Invoice',
+            request()->routeIs('cs.pembayaran.create', 'cs.pembayaran-create.preview') => 'Input Pembayaran',
+            request()->routeIs('cs.notification') => 'Notifikasi',
+            request()->routeIs('cs.profile') => 'Profil Saya',
             default => trim($__env->yieldContent('title')) ?: 'Customer Service',
         };
     @endphp
     <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-2 text-[12px] sm:text-[13px]">
-        <a href="{{ route('cs.preview') }}" class="whitespace-nowrap text-secondary transition-colors hover:text-[#830909]">Customer Service</a>
+        <a href="{{ route('dashboard.cs') }}" class="whitespace-nowrap text-secondary transition-colors hover:text-[#830909]">Presma Operations</a>
+        <span class="material-symbols-outlined text-[15px] text-[#A39A9A]" aria-hidden="true">chevron_right</span>
+        <span class="whitespace-nowrap text-secondary">Customer Service</span>
         <span class="material-symbols-outlined text-[15px] text-[#A39A9A]" aria-hidden="true">chevron_right</span>
         <span class="truncate font-semibold text-on-surface" aria-current="page">{{ $csCurrentPage }}</span>
     </nav>
@@ -90,7 +92,7 @@
 
                 </div>
 
-                <a href="{{ url('/cs/notifikasi') }}"
+                <a href="{{ route('cs.notification') }}"
                     class="block text-center text-xs font-semibold text-primary py-3 hover:bg-gray-50">
                     Lihat semua notifikasi
                 </a>
@@ -104,16 +106,16 @@
                 class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full hover:bg-surface-container-high transition-colors cursor-pointer select-none">
 
                 <div
-                    class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-bold text-label-sm flex items-center justify-center shrink-0 tracking-wider shadow-sm">
-                    {{ strtoupper(substr(auth()->user()->name ?? 'RH', 0, 2)) }}
+                    class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-bold text-label-sm flex items-center justify-center shrink-0 tracking-wider shadow-sm" data-user-initials>
+                    {{ strtoupper(mb_substr(auth()->user()->nama ?? 'CS', 0, 2)) }}
                 </div>
 
                 <div class="flex flex-col text-left leading-tight">
-                    <span class="font-title-sm text-title-sm text-on-surface font-semibold">
-                        {{ auth()->user()->name ?? 'Rina Handayani' }}
+                    <span class="font-title-sm text-title-sm text-on-surface font-semibold" data-user-name>
+                        {{ auth()->user()->nama ?? 'Pengguna' }}
                     </span>
                     <span class="font-label-sm text-label-sm text-secondary">
-                        Senior CS Presma
+                        Customer Service
                     </span>
                 </div>
 
@@ -126,7 +128,7 @@
             <div id="cs-profile-menu"
                 class="cs-header-dropdown hidden absolute right-0 top-12 w-56 bg-white rounded-xl shadow-xl border border-gray-100 p-2">
 
-                <a href="{{ url('/cs/profil') }}"
+                <a href="{{ route('cs.profile') }}"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">
                     <span class="material-symbols-outlined text-lg">person</span>
                     Profil Saya

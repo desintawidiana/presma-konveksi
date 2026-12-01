@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
+use App\Support\AlurOrder;
 use App\Support\NomorWhatsapp;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -15,11 +16,49 @@ class PelangganController extends Controller
         'REKOMENDASI_TEMAN', 'INSTAGRAM', 'TIKTOK', 'IKLAN', 'FACEBOOK', 'LAINNYA',
     ];
 
+    /**
+     * Daftar pelanggan + statistik order tiap pelanggan (untuk halaman Customer).
+     * Order BATAL tidak dihitung. Definisi memakai AlurOrder yang sama dengan
+     * halaman Order dan Dashboard, jadi angkanya selalu konsisten:
+     *  - jumlah_order  : semua order pelanggan selain BATAL
+     *  - order_aktif   : SPK berjalan = sudah DIKONFIRMASI dan belum Selesai
+     *  - total_pcs     : jumlah potong dari seluruh order
+     *  - total_nilai   : jumlah nilai tagihan seluruh order (rupiah)
+     *  - riwayat_order : 5 order terbaru
+     *  - order_terakhir: waktu order terbaru dibuat
+     */
     public function index()
     {
+        $order = PesananController::queryOrder()
+            ->where('o.status_order', '!=', 'BATAL')
+            ->get(['o.no', 'o.kode_order', 'o.jenis_order', 'o.pelanggan_id', 'o.status_order',
+                   'o.jumlah', 'o.total_pembayaran', 'o.dibuat_pada', 'o.tahap_saat_ini',
+                   'o.nomor_invoice', 'o.dp', 'o.kekurangan', 'w.status_wo'])
+            ->groupBy('pelanggan_id');
+
+        $data = Pelanggan::orderBy('id', 'desc')->get()->map(function ($p) use ($order) {
+            $milik = $order->get($p->id, collect());
+            $p->jumlah_order = $milik->count();
+            $p->order_aktif = $milik->filter(fn ($o) => $o->status_order === 'DIKONFIRMASI'
+                && ($o->tahap_saat_ini ?? '') !== 'Selesai')->count();
+            $p->total_pcs = (int) $milik->sum('jumlah');
+            $p->total_nilai = (float) $milik->sum('total_pembayaran');
+            $p->order_terakhir = $milik->max('dibuat_pada');
+            $p->riwayat_order = $milik->sortByDesc('dibuat_pada')->take(5)->map(fn ($o) => [
+                'id' => $o->no,
+                'kode_order' => $o->kode_order,
+                'jenis_order' => $o->jenis_order,
+                'jumlah' => (int) $o->jumlah,
+                'status' => AlurOrder::LABEL[AlurOrder::tahap($o)],
+                'dibuat_pada' => $o->dibuat_pada,
+            ])->values();
+
+            return $p;
+        });
+
         return response()->json([
             'message' => 'Data pelanggan berhasil diambil',
-            'data' => Pelanggan::orderBy('id', 'desc')->get(),
+            'data' => $data,
         ]);
     }
 

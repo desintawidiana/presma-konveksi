@@ -3,7 +3,7 @@
 @section('title', 'Dashboard | Presma Operations')
 
 @section('content')
-    <main class="relative pt-12 min-h-screen bg-surface cs-main" data-order-url="{{ route('cs.order') }}">
+    <main class="relative pt-16 min-h-screen bg-surface cs-main cs-dashboard-page" data-order-url="{{ route('cs.order') }}" data-new-url="{{ route('cs.order.baru') }}">
         <div class="flex flex-col w-full">
             <div class="px-space-lg py-space-lg flex flex-col gap-space-lg max-w-[1720px] mx-auto w-full">
                 <!-- 1. HEADER RINGKAS & ACTIONS -->
@@ -20,12 +20,12 @@
                             <div class="flex flex-wrap items-center gap-2"></div>
                         </div>
                         <div class="flex items-center gap-3 shrink-0 self-start sm:self-center"><button aria-disabled="true"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-title-sm text-title-sm font-medium border border-[#D9DADB] transition-colors shadow-sm"
+                                class="inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-surface-container-lowest border border-[#D9DADB] text-on-surface hover:bg-surface-container-low transition-colors shadow-sm font-title-sm font-medium cs-disabled-action"
                                 disabled="disabled" title="Fitur ini akan dihubungkan setelah modul backend siap"
                                 type="button"><span
-                                    class="material-symbols-outlined text-[18px] text-emerald-700">download</span><span
-                                    class="">Export Laporan (XLSX)<br /></span></button><a href="{{ route('cs.public-order.preview') }}"
-                                class="inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-[#830909] hover:bg-[#A10B0B] text-white font-title-sm text-title-sm font-semibold transition-all shadow-sm">
+                                    class="material-symbols-outlined text-[18px] text-secondary">download</span><span
+                                    class="">Export Laporan (XLSX)<br /></span></button><a href="{{ route('cs.order.baru') }}"
+                                class="inline-flex items-center justify-center gap-2 px-5 h-[44px] rounded-lg bg-[#830909] text-on-primary hover:bg-[#A10B0B] transition-colors shadow-sm font-title-sm font-semibold">
                                 <span class="material-symbols-outlined text-[18px]">add</span>
                                 <span>Buat Order Baru</span>
                             </a></div>
@@ -46,7 +46,7 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <div class="flex items-baseline gap-2">
-                                <span class="text-4xl font-extrabold text-on-surface tracking-tight leading-none">6</span>
+                                <span class="text-4xl font-extrabold text-on-surface tracking-tight leading-none">0</span>
                                 <span class="font-title-sm text-secondary font-medium">Order</span>
                             </div>
                             <div
@@ -68,7 +68,7 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <div class="flex items-baseline gap-2">
-                                <span class="text-4xl font-extrabold text-on-surface tracking-tight leading-none">18</span>
+                                <span class="text-4xl font-extrabold text-on-surface tracking-tight leading-none">0</span>
                                 <span class="font-title-sm text-secondary font-medium">SPK</span>
                             </div>
                             <div
@@ -91,7 +91,7 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <div class="flex items-baseline gap-2">
-                                <span class="text-4xl font-extrabold text-on-surface tracking-tight leading-none">8</span>
+                                <span class="text-4xl font-extrabold text-on-surface tracking-tight leading-none">0</span>
                                 <span class="font-title-sm text-secondary font-medium">Invoice</span>
                             </div>
                             <div
@@ -113,7 +113,7 @@
                         </div>
                         <div class="flex flex-col gap-2">
                             <div class="flex items-baseline gap-2">
-                                <span class="text-4xl font-extrabold text-on-surface tracking-tight leading-none">5</span>
+                                <span class="text-4xl font-extrabold text-on-surface tracking-tight leading-none">0</span>
                                 <span class="font-title-sm text-secondary font-medium">Pesanan</span>
                             </div>
                             <div
@@ -144,7 +144,7 @@
                             <span
                                 class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container font-label-sm text-secondary font-semibold">
                                 <span class="w-1.5 h-1.5 rounded-full bg-[#16804B]"></span>Finansial Realtime</span>
-                            <a href="{{ route('cs.invoice-pembayaran.preview') }}"
+                            <a href="{{ route('cs.invoice') }}"
                                 class="inline-flex items-center gap-1.5 rounded-lg border border-[#D9DADB] bg-white px-3 h-[40px] text-[13px] font-semibold text-on-surface shadow-sm transition-colors hover:bg-[#F7E7E7] hover:text-[#830909]">
                                 <span class="material-symbols-outlined text-[17px]">receipt</span>
                                 <span>Rekap Tagihan</span>
@@ -159,9 +159,9 @@
                                 <span class="material-symbols-outlined text-secondary text-[18px]">payments</span>
                             </div>
                             <div>
-                                <div class="font-headline-sm font-bold text-on-surface font-data-tabular">Rp 60.787.500
+                                <div class="font-headline-sm font-bold text-on-surface font-data-tabular">Rp 0
                                 </div>
-                                <div class="text-[11px] text-secondary mt-0.5">Akumulasi 6 order aktif berjalan</div>
+                                <div class="text-[11px] text-secondary mt-0.5">Akumulasi 0 order aktif berjalan</div>
                             </div>
                         </div>
                         <div
@@ -171,9 +171,9 @@
                                 <span class="material-symbols-outlined text-[#16804B] text-[18px]">verified</span>
                             </div>
                             <div>
-                                <div class="font-headline-sm font-bold text-[#16804B] font-data-tabular">Rp 29.587.500
+                                <div class="font-headline-sm font-bold text-[#16804B] font-data-tabular">Rp 0
                                 </div>
-                                <div class="text-[11px] text-secondary mt-0.5">3 pesanan lolos verifikasi DP produksi</div>
+                                <div class="text-[11px] text-secondary mt-0.5">0 pesanan sudah membayar DP</div>
                             </div>
                         </div>
                         <div
@@ -183,9 +183,9 @@
                                 <span class="material-symbols-outlined text-[#B86B00] text-[18px]">pending_actions</span>
                             </div>
                             <div>
-                                <div class="font-headline-sm font-bold text-[#B86B00] font-data-tabular">Rp 15.000.000
+                                <div class="font-headline-sm font-bold text-[#B86B00] font-data-tabular">Rp 0
                                 </div>
-                                <div class="text-[11px] text-secondary mt-0.5">Siap kirim &amp; jadwal tagih pelunasan
+                                <div class="text-[11px] text-secondary mt-0.5">0 order menunggu pelunasan
                                 </div>
                             </div>
                         </div>
@@ -196,8 +196,8 @@
                                 <span class="material-symbols-outlined text-error text-[18px]">error_outline</span>
                             </div>
                             <div>
-                                <div class="font-headline-sm font-bold text-error font-data-tabular">Rp 16.200.000</div>
-                                <div class="text-[11px] text-[#C62B2B] font-medium mt-0.5">1 order butuh follow-up transfer
+                                <div class="font-headline-sm font-bold text-error font-data-tabular">Rp 0</div>
+                                <div class="text-[11px] text-[#C62B2B] font-medium mt-0.5">0 order sudah berinvoice, belum bayar DP
                                     CS</div>
                             </div>
                         </div>
@@ -214,18 +214,18 @@
                                 class="cs-queue-filter is-active px-3.5 h-[40px] rounded-lg bg-[#830909] text-on-primary transition-colors shadow-sm font-label-md font-semibold shrink-0 flex items-center gap-2"
                                 data-cs-filter="all" type="button">
                                 <span class="material-symbols-outlined text-[18px]">tune</span>
-                                <span class="">Semua Antrean (6)</span>
+                                <span class="">Semua Antrean (0)</span>
                             </button>
                             <button
                                 class="cs-queue-filter px-3.5 h-[40px] rounded-lg bg-surface-container-lowest border border-[#D9DADB] text-on-surface hover:bg-surface-container-low font-label-md font-medium transition-colors shrink-0"
                                 data-cs-filter="verify" type="button">
-                                Perlu Verifikasi (4)
+                                Perlu Verifikasi (0)
                             </button>
                             <button
                                 class="cs-queue-filter inline-flex items-center gap-1.5 px-3.5 h-[40px] rounded-lg bg-surface-container-lowest border border-[#D9DADB] text-on-surface hover:bg-surface-container-low font-label-md font-medium transition-colors shrink-0"
                                 data-cs-filter="urgent" type="button">
                                 <span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
-                                Mendesak (2)
+                                Mendesak (0)
                             </button>
                         </div>
                         <div class="flex items-center gap-2.5">

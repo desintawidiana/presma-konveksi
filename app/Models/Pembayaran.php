@@ -18,6 +18,7 @@ class Pembayaran extends Model
         'tanggal_bayar',
         'metode',
         'keterangan',
+        'bukti_bayar',
         'dicatat_oleh',
     ];
 

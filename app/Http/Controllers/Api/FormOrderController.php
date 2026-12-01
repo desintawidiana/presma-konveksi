@@ -18,7 +18,22 @@ use Illuminate\Validation\Rule;
  */
 class FormOrderController extends Controller
 {
+    /** Form publik pelanggan (tanpa login): order masuk dengan sumber FORM_CUSTOMER. */
     public function store(Request $request, PesananService $service)
+    {
+        return $this->simpan($request, $service, 'FORM_CUSTOMER');
+    }
+
+    /**
+     * Form yang sama, dipakai CS dari panel (butuh login CS/Owner):
+     * order masuk dengan sumber CS. Validasi dan penyimpanan identik dengan form publik.
+     */
+    public function storeOlehCs(Request $request, PesananService $service)
+    {
+        return $this->simpan($request, $service, 'CS');
+    }
+
+    private function simpan(Request $request, PesananService $service, string $sumber)
     {
         $request->merge([
             'no_whatsapp' => NomorWhatsapp::normalisasi($request->input('no_whatsapp')),
@@ -47,7 +62,7 @@ class FormOrderController extends Controller
             ]
         );
 
-        $pesanan = $service->buat($pelanggan, $validated, 'FORM_CUSTOMER');
+        $pesanan = $service->buat($pelanggan, $validated, $sumber);
 
         return response()->json([
             'message' => 'Order berhasil dikirim. Simpan kode tracking Anda.',

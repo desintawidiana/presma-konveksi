@@ -7,11 +7,15 @@ use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\PelangganController;
 use App\Http\Controllers\Api\PembayaranController;
 use App\Http\Controllers\Api\PesananController;
+use App\Http\Controllers\Api\ProfilController;
 use App\Http\Controllers\Api\ProduksiController;
 use App\Http\Controllers\Api\TrackingController;
 use App\Http\Controllers\Api\WorkOrderController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\StokController;
+use App\Http\Controllers\Api\PembelianController;
+use App\Http\Controllers\Api\NotifikasiProduksiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,6 +40,12 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
     Route::get('/user', fn (Request $request) => $request->user());
     Route::get('/notifikasi', [LaporanController::class, 'notifikasi']);
 
+    // --- Profil milik sendiri (semua peran) ---
+    Route::get('/profil', [ProfilController::class, 'show']);
+    Route::put('/profil', [ProfilController::class, 'update']);
+    Route::put('/profil/kata-sandi', [ProfilController::class, 'ubahKataSandi'])
+        ->middleware('throttle:5,1');
+
     // --- Semua peran: referensi tahap produksi ---
     Route::get('/tahap-produksi', [ProduksiController::class, 'tahap']);
 
@@ -51,6 +61,17 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::post('/pesanan/{pesanan}/serah-terima', [PesananController::class, 'serahTerima']);
 
         Route::get('/dashboard/cs', [DashboardController::class, 'cs']);
+
+        // Buat order lewat wizard CS (sumber order = CS)
+        Route::post('/form-order-cs', [FormOrderController::class, 'storeOlehCs']);
+
+        // Daftar untuk halaman Invoice & Pembayaran dan Work Order
+        Route::get('/invoice', [InvoiceController::class, 'index']);
+        Route::get('/invoice-siap', [InvoiceController::class, 'siap']);
+        Route::get('/pembayaran', [PembayaranController::class, 'daftar']);
+        Route::get('/work-order', [WorkOrderController::class, 'index']);
+        Route::get('/work-order-siap', [WorkOrderController::class, 'siap']);
+        Route::delete('/work-order/{workOrder}', [WorkOrderController::class, 'destroy']);
 
         Route::get('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'show']);
         Route::post('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'store']);
@@ -69,11 +90,26 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::get('/pesanan/{pesanan}/riwayat-tahap', [ProduksiController::class, 'riwayatTahap']);
     });
 
-    // --- Produksi & Owner: antrian, ubah tahap, QC ---
+        // --- Produksi & Owner: antrian, ubah tahap, QC, stok, pembelian ---
     Route::middleware('peran:PRODUKSI,OWNER')->group(function () {
         Route::get('/antrian-produksi', [ProduksiController::class, 'antrian']);
         Route::post('/pesanan/{pesanan}/tahap', [ProduksiController::class, 'ubahTahap']);
         Route::post('/work-order/{workOrder}/qc', [ProduksiController::class, 'catatQc']);
+
+        Route::get('/stok', [StokController::class, 'index']);
+        Route::get('/stok/peringatan', [StokController::class, 'peringatan']);
+        Route::get('/stok/riwayat', [StokController::class, 'riwayat']);
+        Route::get('/pembelian', [PembelianController::class, 'index']);
+        Route::get('/pembelian/opsi', [PembelianController::class, 'opsi']);
+    });
+
+    // --- Produksi saja: mencatat stok, mengajukan pembelian ---
+    Route::middleware('peran:PRODUKSI')->group(function () {
+        Route::post('/stok/pemakaian', [StokController::class, 'pemakaian']);
+        Route::post('/stok/opname', [StokController::class, 'opname']);
+        Route::post('/pembelian', [PembelianController::class, 'store']);
+        Route::post('/pembelian/{id}/terima', [PembelianController::class, 'terima']);
+        Route::get('/notifikasi-produksi', [NotifikasiProduksiController::class, 'index']);
     });
 
     // --- Owner saja: koreksi/hapus pembayaran & laporan ---
@@ -82,5 +118,7 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::delete('/pembayaran/{pembayaran}', [PembayaranController::class, 'destroy']);
 
         Route::get('/laporan/{nama}', [LaporanController::class, 'tampil']);
+        Route::post('/pembelian/{id}/setujui', [PembelianController::class, 'setujui']);
+        Route::post('/pembelian/{id}/tolak', [PembelianController::class, 'tolak']);
     });
 });

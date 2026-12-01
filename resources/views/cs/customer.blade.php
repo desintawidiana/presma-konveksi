@@ -45,7 +45,7 @@
                     </div>
                     <div class="my-2">
                         <div class="flex items-baseline gap-2">
-                            <span class="font-display-lg text-display-lg font-bold text-on-surface">142</span>
+                            <span class="font-display-lg text-display-lg font-bold text-on-surface" data-cust-stat="total">0</span>
                             <span class="font-label-md text-label-md text-on-surface-variant font-medium">Kontak
                                 Terverifikasi</span>
                         </div>
@@ -67,9 +67,8 @@
                     </div>
                     <div class="my-2">
                         <div class="flex items-baseline gap-2">
-                            <span class="font-display-lg text-display-lg font-bold text-on-surface">28</span>
-                            <span class="font-label-md text-label-md text-on-surface-variant font-medium">Instansi
-                                SPK<br /></span>
+                            <span class="font-display-lg text-display-lg font-bold text-on-surface" data-cust-stat="active">0</span>
+                            <span class="font-label-md text-label-md text-on-surface-variant font-medium">Pelanggan<br /></span>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
@@ -88,11 +87,8 @@
                     </div>
                     <div class="my-2">
                         <div class="flex items-baseline gap-2">
-                            <span class="font-display-lg text-display-lg font-bold text-on-surface">64%</span>
-                            <span
-                                class="font-label-md text-label-md text-emerald-700 font-semibold inline-flex items-center gap-0.5">
-                                <span class="material-symbols-outlined text-[14px]">arrow_upward</span>+4.2%
-                            </span>
+                            <span class="font-display-lg text-display-lg font-bold text-on-surface" data-cust-stat="repeat">0%</span>
+                            <span class="font-label-md text-label-md text-on-surface-variant font-medium">Pelanggan order &gt; 1x</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
@@ -112,7 +108,7 @@
                     </div>
                     <div class="my-2">
                         <div class="flex items-baseline gap-2">
-                            <span class="font-display-lg text-display-lg font-bold text-on-surface">185</span>
+                            <span class="font-display-lg text-display-lg font-bold text-on-surface" data-cust-stat="avg">0</span>
                             <span class="font-label-md text-label-md text-on-surface-variant font-medium">Pcs / Batch</span>
                         </div>
                     </div>
@@ -164,22 +160,17 @@
                                 <button
                                     class="px-2.5 py-1 rounded-full bg-primary-container text-white font-label-sm text-[11px] font-semibold transition-all shadow-xs"
                                     data-filter="all">
-                                    Semua (142)
+                                    Semua (0)
                                 </button>
                                 <button
                                     class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-sm text-[11px] font-medium transition-all"
                                     data-filter="repeat">
-                                    Repeat Order &gt; 1x (91)
+                                    Repeat Order &gt; 1x (0)
                                 </button>
                                 <button
                                     class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-sm text-[11px] font-medium transition-all"
                                     data-filter="active">
-                                    Ada SPK Aktif (28)
-                                </button>
-                                <button
-                                    class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-sm text-[11px] font-medium transition-all"
-                                    data-filter="diy">
-                                    D.I. Yogyakarta (64)
+                                    Ada SPK Aktif (0)
                                 </button>
                             </div>
                         </div>
@@ -192,7 +183,7 @@
                                         <th class="py-3 px-4 font-semibold w-24">ID Pelanggan</th>
                                         <th class="py-3 px-4 font-semibold">Nama Pelanggan &amp; Instansi</th>
                                         <th class="py-3 px-4 font-semibold">Kontak WhatsApp</th>
-                                        <th class="py-3 px-4 font-semibold">Kota</th>
+                                        <th class="py-3 px-4 font-semibold">Sumber Informasi</th>
                                         <th class="py-3 px-4 font-semibold">Total Order</th>
                                         <th class="py-3 px-4 font-semibold">Order Terakhir</th>
                                         <th class="py-3 px-4 text-right font-semibold">Aksi</th>

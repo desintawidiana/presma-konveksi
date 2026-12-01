@@ -7,11 +7,11 @@
     const filter = document.getElementById('trackingFilter');
     const modal = document.getElementById('trackingDetailModal');
     const noResults = document.getElementById('trackingNoResults');
-    const stageNames = {
-        1: 'Intake & Form CS', 2: 'Pembuatan WO & Desain', 3: 'Cutting & Potong',
-        4: 'Bordir & Sablon', 5: 'Jahit & Perakitan', 6: 'QC & Finishing',
-        7: 'Pelunasan & Kasir', 8: 'Siap Ambil / Kirim'
-    };
+    // Nama tahap dibaca dari kolom papan (berasal dari tabel tahap_produksi).
+    const stageNames = {};
+    board.querySelectorAll('.tracking-column').forEach((column) => {
+        stageNames[column.dataset.stage] = column.querySelector('h3')?.textContent.trim() || '';
+    });
 
     const safe = (value) => String(value ?? '-').replace(/[&<>"']/g, (char) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
@@ -52,7 +52,7 @@
         if (order.wo?.url && order.wo.url !== '#') {
             wo.innerHTML = `<a href="${safe(order.wo.url)}" target="_blank" rel="noopener"><span class="material-symbols-outlined">attach_file</span>${safe(order.wo.label || 'Buka file WO')}</a>`;
         } else if (order.wo?.url === '#') {
-            wo.textContent = 'Contoh tautan WO. Ganti dengan URL file WO yang tersimpan di aplikasi.';
+            wo.textContent = 'Work Order sudah dibuat, tetapi berkasnya belum diunggah.';
         } else {
             wo.textContent = 'Belum ada file/link WO.';
         }
