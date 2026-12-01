@@ -1,0 +1,127 @@
+.owner-main .owner-metrics .owner-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid #e8e5e5;
+    border-radius: 14px;
+    background: #fff
+}
+
+.owner-main .owner-metrics .om-top,
+.owner-main .owner-metrics .om-value {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px
+}
+
+.owner-main .owner-metrics .om-top {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #59413e
+}
+
+.owner-main .owner-metrics .om-icon {
+    display: grid;
+    place-items: center;
+    background: #f5eeee;
+    color: #830909;
+    border-radius: 9px;
+    padding: 7px
+}
+
+.owner-main .owner-metrics .om-icon span {
+    font-size: 19px
+}
+
+.owner-main .owner-metrics .om-value strong {
+    font-size: 26px;
+    line-height: 1.2;
+    color: #231f20
+}
+
+.owner-main .owner-metrics .om-foot {
+    border-top: 1px solid #eee;
+    padding-top: 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #706767
+}
+
+.owner-main .owner-metrics .om-foot span {
+    font-size: 16px
+}
+
+.owner-main .owner-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+}
+
+@media(max-width:900px) {
+    .owner-main .owner-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:480px) {
+    .owner-main .owner-metrics {
+        grid-template-columns: 1fr
+    }
+}
+
+.finance-panel {
+    font-family: inherit
+}
+
+.finance-controls,
+.finance-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 14px 0
+}
+
+.finance-controls label {
+    font-size: 11px;
+}
+
+.finance-controls input,
+.finance-controls select {
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 10px;
+    border: 1px solid #d9dfe3;
+    border-radius: 8px;
+    background: white;
+    justify-content: flex-end;
+}
+
+.finance-legend {
+    font-size: 12px
+}
+
+.finance-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px
+}
+
+.finance-chart-scroll {
+    overflow-x: auto
+}
+
+.finance-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+    font: inherit;
+    font-size: 12px
+}

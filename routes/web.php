@@ -140,6 +140,7 @@ Route::get('/cs/tracking', function () {
     return view('tracking.index');
 })->middleware('auth')->name('cs.tracking');
 
+
 // ROLE PRODUKSI
 Route::middleware(['auth'])->group(function () {
 
@@ -223,25 +224,41 @@ Route::middleware(['auth', 'peran:PRODUKSI,OWNER'])->group(function () {
 Route::get('/produksi/tracking', function () { return redirect()->route('cs.tracking'); })->middleware(['auth', 'peran:PRODUKSI,OWNER'])->name('produksi.tracking');
 
 // Pastikan route cs.tracking yang sudah ada mengarah ke view Tracking yang sama dan middleware-nya mengizinkan CS, PRODUKSI, OWNER. Jika halaman Tracking memang publik untuk pelanggan, pertahankan route publik tersebut; jangan gandakan view/route.
-
+// ROLE OWNER
 Route::middleware(['auth', 'peran:OWNER'])
     ->prefix('owner')
     ->name('owner.')
     ->group(function () {
 
-        Route::view('/order', 'owner.order')->name('order');
-        Route::view('/produksi', 'owner.produksi')->name('produksi');
+        Route::view('/order', 'owner.order')
+            ->name('order');
 
-        // Tambahkan route tracking
-        Route::get('/tracking', fn () => redirect()->route('cs.tracking'))->name('tracking');
+        Route::view('/produksi', 'owner.produksi')
+            ->name('produksi');
 
-        Route::view('/inventaris', 'owner.inventaris')->name('inventaris');
-        Route::view('/keuangan', 'owner.keuangan')->name('keuangan');
-        Route::view('/laporan', 'owner.laporan')->name('laporan');
-        Route::view('/karyawan', 'owner.karyawan')->name('karyawan');
-        Route::view('/notifikasi', 'owner.notifikasi')->name('notifikasi');
-        Route::view('/profil', 'owner.profil')->name('profil');
+        // Menggunakan halaman Tracking yang sudah ada
+        // tanpa redirect ke route CS
+        Route::get('/tracking', function () {
+            return view('tracking.index');
+        })->name('tracking');
 
+        Route::view('/inventaris', 'owner.inventaris')
+            ->name('inventaris');
+
+        Route::view('/keuangan', 'owner.keuangan')
+            ->name('keuangan');
+
+        Route::view('/laporan', 'owner.laporan')
+            ->name('laporan');
+
+        Route::view('/karyawan', 'owner.karyawan')
+            ->name('karyawan');
+
+        Route::view('/notifikasi', 'owner.notifikasi')
+            ->name('notifikasi');
+
+        Route::view('/profil', 'owner.profil')
+            ->name('profil');
     });
 
     use Illuminate\Http\Request;

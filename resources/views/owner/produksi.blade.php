@@ -1,13 +1,15 @@
 @extends('layout.owner')
 @section('title','Monitoring Produksi | Owner')
 @section('content')
+@vite('resources/css/owner/produksi.css')
+
 <main class="owner-main" data-owner-table-page>
  <div class="owner-page-heading"><div><h1>Monitoring Produksi</h1><p>Pantau tahapan pekerjaan, PIC setiap proses, dan ketepatan deadline.</p></div><a href="{{ route('owner.tracking') }}" class="owner-btn-light"><span class="material-symbols-outlined">near_me</span>Lihat Tracking</a></div>
  <section class="owner-grid owner-metrics">
-  <article class="owner-card owner-metric"><div class="owner-metric-top">Work Order Aktif</div><strong>24</strong><small>Sudah ACC dan dikerjakan</small></article>
-  <article class="owner-card owner-metric"><div class="owner-metric-top">Tahap Jahit</div><strong>9</strong><small>Pesanan sedang dijahit</small></article>
-  <article class="owner-card owner-metric"><div class="owner-metric-top">Menunggu QC</div><strong>5</strong><small>Perlu pemeriksaan kualitas</small></article>
-  <article class="owner-card owner-metric"><div class="owner-metric-top">Mendekati Deadline</div><strong>3</strong><small>Deadline dalam 3 hari</small></article>
+  <article class="owner-card owner-metric"><div class="om-top"><span>Work Order Aktif</span><span class="om-icon"><span class="material-symbols-outlined">precision_manufacturing</span></span></div><div class="om-value"><strong>24</strong></div><div class="om-foot"><span class="material-symbols-outlined">info</span>Sudah ACC dan dikerjakan</div></article>
+  <article class="owner-card owner-metric"><div class="om-top"><span>Tahap Jahit</span><span class="om-icon"><span class="material-symbols-outlined">precision_manufacturing</span></span></div><div class="om-value"><strong>9</strong></div><div class="om-foot"><span class="material-symbols-outlined">info</span>Pesanan sedang dijahit</div></article>
+  <article class="owner-card owner-metric"><div class="om-top"><span>Menunggu QC</span><span class="om-icon"><span class="material-symbols-outlined">precision_manufacturing</span></span></div><div class="om-value"><strong>5</strong></div><div class="om-foot"><span class="material-symbols-outlined">info</span>Perlu pemeriksaan kualitas</div></article>
+  <article class="owner-card owner-metric"><div class="om-top"><span>Mendekati Deadline</span><span class="om-icon"><span class="material-symbols-outlined">precision_manufacturing</span></span></div><div class="om-value"><strong>3</strong></div><div class="om-foot"><span class="material-symbols-outlined">info</span>Deadline dalam 3 hari</div></article>
  </section>
  <section class="owner-card"><div class="owner-toolbar"><label class="owner-search"><span class="material-symbols-outlined">search</span><input id="owner-search" placeholder="Cari order, produk, atau PIC..."></label><div class="owner-filters" data-filters><button class="owner-filter active" data-filter="all">Semua</button><button class="owner-filter" data-filter="berjalan">Berjalan</button><button class="owner-filter" data-filter="qc">Menunggu QC</button><button class="owner-filter" data-filter="packing">Packing</button></div></div>
  <div class="owner-table-wrap"><table class="owner-table" id="owner-data-table"><thead><tr><th>Pesanan / WO</th><th>Produk</th><th>Tahap Saat Ini</th><th>PIC Tahap</th><th>Progres</th><th>Deadline</th><th>Status</th></tr></thead><tbody>
