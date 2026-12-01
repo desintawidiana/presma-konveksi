@@ -154,7 +154,7 @@
             }
         };
     </script>
-    @vite(['resources/css/app.css', 'resources/css/owner/owner.css', 'resources/css/cs/order.css', 'resources/js/app.js', 'resources/js/cs/order.js'])
+    @vite(['resources/css/app.css', 'resources/css/owner/owner.css', 'resources/css/cs/order.css', 'resources/js/app.js', 'resources/js/cs/order.js', 'resources/js/owner/owner.js'])
 </head>
 
 <body class="bg-surface font-body-md text-on-surface antialiased">

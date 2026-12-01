@@ -65,7 +65,10 @@ class PesananController extends Controller
     {
         return DB::table('v_order as o')
             ->leftJoin('work_order as w', 'w.pesanan_id', '=', 'o.no')
-            ->select('o.*', 'w.id as work_order_id', 'w.status_wo');
+            ->leftJoin('pesanan as ps', 'ps.id', '=', 'o.no')
+            ->leftJoin('pengguna as h', 'h.id', '=', 'ps.ditangani_oleh')
+            ->select('o.*', 'w.id as work_order_id', 'w.status_wo',
+                'ps.ditangani_oleh', 'h.nama as ditangani_oleh_nama');
     }
 
     /** Detail lengkap satu order (untuk halaman detail & cetak). */
