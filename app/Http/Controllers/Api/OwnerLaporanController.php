@@ -20,7 +20,7 @@ use Illuminate\Validation\Rule;
  *  - Uang diterima : semua pembayaran yang masuk (tabel pembayaran) = uang masuk di arus kas
  *  - Pengeluaran   : v_pengeluaran (pembelian DITERIMA + pengeluaran_lain)
  *  - Penjualan     : nilai order (jumlah x harga satuan) yang dikonfirmasi pada bulan itu,
- *                    dikelompokkan per CS yang mengonfirmasi (riwayat_perubahan)
+ *                    dikelompokkan per CS pemegang order (pesanan.ditangani_oleh, awalnya CS yang mengonfirmasi)
  */
 class OwnerLaporanController extends Controller
 {
@@ -158,7 +158,7 @@ class OwnerLaporanController extends Controller
         ]);
     }
 
-    /** Konfirmasi order terakhir per pesanan (siapa CS yang mengonfirmasi dan kapan). */
+    /** Konfirmasi order terakhir per pesanan (kapan dikonfirmasi) dan CS pemegangnya. */
     private function konfirmasi()
     {
         $terakhir = DB::table('riwayat_perubahan')->selectRaw('MAX(id) AS mid')
@@ -168,7 +168,9 @@ class OwnerLaporanController extends Controller
         return DB::table('riwayat_perubahan as r')
             ->joinSub($terakhir, 'm', 'm.mid', '=', 'r.id')
             ->join('v_order as o', 'o.no', '=', 'r.id_data')
-            ->leftJoin('pengguna as u', 'u.id', '=', 'r.diubah_oleh')
+            ->join('pesanan as ps', 'ps.id', '=', 'r.id_data')
+            // pemegang order (bisa dipindahkan Owner); jika kosong pakai pengonfirmasi
+            ->leftJoin('pengguna as u', fn ($j) => $j->whereRaw('u.id = COALESCE(ps.ditangani_oleh, r.diubah_oleh)'))
             ->where('o.status_order', '<>', 'BATAL');
     }
 
