@@ -21,6 +21,7 @@ const startDetail = () => {
 
     let o = null;          // data order dari API
     let daftarTahap = [];  // tahap produksi berurutan
+    let pengguna = null;   // pengguna yang sedang login
 
     // ---------- util tampilan ------------------------------------------------
     const nilai = (x) => (x === null || x === undefined || x === '' ? '<span class="text-secondary font-normal">—</span>' : esc(x));
@@ -64,6 +65,13 @@ const startDetail = () => {
 
     const terkunci = () => Boolean(o?.invoice); // harga & ukuran dikunci trigger setelah invoice
 
+    // Hanya CS pemegang order (yang memverifikasinya) atau Owner yang boleh mengubah order.
+    const bisaUbah = () => {
+        if (String(pengguna?.peran || '').split(',').includes('OWNER')) return true;
+        if (o?.ditangani_oleh === null || o?.ditangani_oleh === undefined) return o?.status_order !== 'DIKONFIRMASI';
+        return Number(o.ditangani_oleh) === Number(pengguna?.id);
+    };
+
     // ---------- render halaman ----------------------------------------------
     const render = () => {
         const p = o.pelanggan || {};
@@ -76,6 +84,12 @@ const startDetail = () => {
         const idxTahap = daftarTahap.findIndex((t) => t.nama === o.tahap_saat_ini);
 
         statusLine.textContent = `Status: ${o.alur_label} • Tahap produksi: ${o.tahap_saat_ini}. ${PETUNJUK[o.alur] || ''}`;
+        if (!bisaUbah()) {
+            statusLine.textContent += ` • Hanya lihat: order ini ditangani oleh ${o.ringkasan?.ditangani_oleh_nama || 'CS lain'}.`;
+            statusLine.style.color = '#9a3412';
+        } else {
+            statusLine.style.color = '';
+        }
 
         // Kepala + progres tahap produksi
         const chips = daftarTahap.map((t, i) => {
@@ -175,14 +189,14 @@ const startDetail = () => {
 
     const aturTombol = () => {
         const final = o.alur === 'completed' || o.alur === 'cancelled';
-        btnEdit.disabled = final;
-        btnRevisi.disabled = !o.pelanggan?.no_whatsapp;
+        btnEdit.disabled = final || !bisaUbah();
+        btnRevisi.disabled = !o.pelanggan?.no_whatsapp || !bisaUbah();
 
-        const bisaBatal = o.alur === 'verification' || (o.alur === 'payment' && Number(o.ringkasan_pembayaran?.dp || 0) <= 0);
+        const bisaBatal = bisaUbah() && (o.alur === 'verification' || (o.alur === 'payment' && Number(o.ringkasan_pembayaran?.dp || 0) <= 0));
         btnBatal.classList.toggle('hidden', !bisaBatal);
 
         const label = typeof AKSI_UTAMA[o.alur] === 'function' ? AKSI_UTAMA[o.alur]() : AKSI_UTAMA[o.alur];
-        btnNext.classList.toggle('hidden', !label);
+        btnNext.classList.toggle('hidden', !label || !bisaUbah());
         if (label) $('#csNextActionText').textContent = label;
     };
 
@@ -197,9 +211,10 @@ const startDetail = () => {
     const sibuk = (tombol, aktif, teks) => { tombol.disabled = aktif; if (aktif) { tombol.dataset.t = tombol.textContent; tombol.textContent = teks || 'Memproses…'; } else if (tombol.dataset.t) tombol.textContent = tombol.dataset.t; };
 
     const muat = async () => {
-        const [detail, tahap] = await Promise.all([api('/pesanan/' + id), api('/tahap-produksi')]);
+        const [detail, tahap, saya] = await Promise.all([api('/pesanan/' + id), api('/tahap-produksi'), api('/user')]);
         o = detail.data;
         daftarTahap = tahap.data;
+        pengguna = saya;
         render();
     };
 

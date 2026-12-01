@@ -42,14 +42,20 @@ class WorkOrderController extends Controller
      */
     public function siap()
     {
-        $data = DB::table('v_order as o')
+        $query = DB::table('v_order as o')
             ->join('invoice as i', 'i.pesanan_id', '=', 'o.no')
             ->leftJoin('work_order as w', 'w.pesanan_id', '=', 'o.no')
             ->whereNull('w.id')
             ->where('o.status_order', '<>', 'BATAL')
             ->where('o.total_dibayar', '>', 0)
-            ->orderBy('o.no')
-            ->get(['o.no as pesanan_id', 'o.kode_order', 'o.customer', 'o.instansi',
+            ->orderBy('o.no');
+
+        // CS hanya melihat tugas untuk order yang dipegangnya; Owner melihat semuanya.
+        if (!in_array('OWNER', explode(',', (string) Auth::user()->peran), true)) {
+            $query->join('pesanan as ps', 'ps.id', '=', 'o.no')->where('ps.ditangani_oleh', Auth::id());
+        }
+
+        $data = $query->get(['o.no as pesanan_id', 'o.kode_order', 'o.customer', 'o.instansi',
                    'o.jenis_order as jenis_produk', 'o.jumlah']);
 
         return response()->json(['message' => 'Order siap dibuatkan WO berhasil diambil', 'data' => $data]);

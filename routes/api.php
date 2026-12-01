@@ -16,6 +16,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\StokController;
 use App\Http\Controllers\Api\PembelianController;
 use App\Http\Controllers\Api\NotifikasiProduksiController;
+use App\Http\Controllers\Api\OwnerController;
+use App\Http\Controllers\Api\OwnerLaporanController;
+use App\Http\Controllers\Api\KaryawanController;
+use App\Http\Controllers\Api\OwnerOrderController;
+use App\Http\Middleware\PemegangOrder;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,11 +59,9 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::apiResource('pelanggan', PelangganController::class)
             ->only(['index', 'store', 'show', 'update', 'destroy']);
 
+        // Membaca order: semua CS boleh melihat semua order (ada label pemegang)
         Route::apiResource('pesanan', PesananController::class)
-            ->only(['index', 'show', 'store', 'update']);
-        Route::post('/pesanan/{pesanan}/konfirmasi', [PesananController::class, 'konfirmasi']);
-        Route::post('/pesanan/{pesanan}/batal', [PesananController::class, 'batal']);
-        Route::post('/pesanan/{pesanan}/serah-terima', [PesananController::class, 'serahTerima']);
+            ->only(['index', 'show', 'store']);
 
         Route::get('/dashboard/cs', [DashboardController::class, 'cs']);
 
@@ -71,17 +74,28 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::get('/pembayaran', [PembayaranController::class, 'daftar']);
         Route::get('/work-order', [WorkOrderController::class, 'index']);
         Route::get('/work-order-siap', [WorkOrderController::class, 'siap']);
-        Route::delete('/work-order/{workOrder}', [WorkOrderController::class, 'destroy']);
 
         Route::get('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'show']);
-        Route::post('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'store']);
-        Route::delete('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'destroy']);
-
         Route::get('/pesanan/{pesanan}/pembayaran', [PembayaranController::class, 'index']);
-        Route::post('/pesanan/{pesanan}/pembayaran', [PembayaranController::class, 'store']);
 
-        Route::post('/pesanan/{pesanan}/work-order', [WorkOrderController::class, 'store']);
-        Route::post('/work-order/{workOrder}/teruskan', [WorkOrderController::class, 'teruskan']);
+        // Mengubah order: hanya CS pemegang order (CS yang memverifikasinya) atau Owner.
+        // Order BARU boleh diambil CS mana pun lewat konfirmasi.
+        Route::middleware(PemegangOrder::class)->group(function () {
+            Route::match(['put', 'patch'], '/pesanan/{pesanan}', [PesananController::class, 'update'])
+                ->name('pesanan.update');
+            Route::post('/pesanan/{pesanan}/konfirmasi', [PesananController::class, 'konfirmasi']);
+            Route::post('/pesanan/{pesanan}/batal', [PesananController::class, 'batal']);
+            Route::post('/pesanan/{pesanan}/serah-terima', [PesananController::class, 'serahTerima']);
+
+            Route::post('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'store']);
+            Route::delete('/pesanan/{pesanan}/invoice', [InvoiceController::class, 'destroy']);
+
+            Route::post('/pesanan/{pesanan}/pembayaran', [PembayaranController::class, 'store']);
+
+            Route::post('/pesanan/{pesanan}/work-order', [WorkOrderController::class, 'store']);
+            Route::post('/work-order/{workOrder}/teruskan', [WorkOrderController::class, 'teruskan']);
+            Route::delete('/work-order/{workOrder}', [WorkOrderController::class, 'destroy']);
+        });
     });
 
     // --- CS, Owner & Produksi: lihat WO dan riwayat tahap ---
@@ -116,9 +130,21 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
     Route::middleware('peran:OWNER')->group(function () {
         Route::put('/pembayaran/{pembayaran}', [PembayaranController::class, 'update']);
         Route::delete('/pembayaran/{pembayaran}', [PembayaranController::class, 'destroy']);
-
         Route::get('/laporan/{nama}', [LaporanController::class, 'tampil']);
         Route::post('/pembelian/{id}/setujui', [PembelianController::class, 'setujui']);
         Route::post('/pembelian/{id}/tolak', [PembelianController::class, 'tolak']);
+        Route::get('/owner/dashboard', [OwnerController::class, 'dashboard']);
+        Route::get('/owner/produksi', [OwnerController::class, 'produksi']);
+        Route::put('/owner/target', [OwnerController::class, 'setTarget']);
+        Route::get('/owner/keuangan', [OwnerLaporanController::class, 'keuangan']);
+        Route::post('/owner/pengeluaran', [OwnerLaporanController::class, 'catatPengeluaran']);
+        Route::get('/owner/laporan', [OwnerLaporanController::class, 'laporan']);
+        Route::get('/owner/karyawan', [KaryawanController::class, 'index']);
+        Route::post('/owner/karyawan', [KaryawanController::class, 'store']);
+        Route::patch('/owner/karyawan/{id}/status', [KaryawanController::class, 'ubahStatus']);
+        Route::put('/owner/karyawan/{id}/kata-sandi', [KaryawanController::class, 'resetKataSandi']);
+        Route::delete('/owner/karyawan/{id}', [KaryawanController::class, 'hapus']);
+        Route::get('/owner/cs', [OwnerOrderController::class, 'daftarCs']);
+        Route::post('/owner/pesanan/{pesanan}/pindah', [OwnerOrderController::class, 'pindah']);
     });
 });

@@ -14,11 +14,24 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        // Cek kredensial dulu (tanpa syarat aktif) supaya pesan akun nonaktif hanya
+        // tampil untuk pemilik akun yang benar-benar memasukkan password yang benar.
         $authenticated = Auth::attempt([
             'username' => $credentials['identifier'],
             'password' => $credentials['password'],
-            'aktif' => 1,
         ]);
+
+        if ($authenticated && !(int) Auth::user()->aktif) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors([
+                    'identifier' => 'Akun telah dinonaktifkan. Hubungi Owner untuk mengaktifkannya kembali.',
+                ])
+                ->onlyInput('identifier');
+        }
 
         if (!$authenticated) {
             return back()

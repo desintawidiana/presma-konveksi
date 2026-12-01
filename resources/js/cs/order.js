@@ -20,6 +20,7 @@ const startCSOrder = () => {
     let orderPage = 1;
     let orderPageSize = 10;
     let orderFooter = null;
+    let saya = null; // pengguna yang sedang login (untuk aturan pemegang order)
 
     // ----- pemetaan alur kerja -> tab, kategori, tombol aksi -------------------
     const TAB_ALUR = {
@@ -39,6 +40,18 @@ const startCSOrder = () => {
         return 'other';
     };
     const SUMBER_ORDER = { FORM_CUSTOMER: 'Form Customer', CS: 'Dibuat CS' };
+
+    // ----- pemegang order: CS yang pertama memverifikasi order -----------------
+    const adalahOwner = () => String(saya?.peran || '').split(',').includes('OWNER');
+    // Order milik saya (atau belum ada pemegangnya) boleh diubah; milik CS lain hanya dilihat.
+    const milikSaya = (o) => {
+        if (adalahOwner()) return true;
+        if (o.ditangani_oleh === null || o.ditangani_oleh === undefined) return o.status_order !== 'DIKONFIRMASI';
+        return Number(o.ditangani_oleh) === Number(saya?.id);
+    };
+    const labelPemegang = (o) => o.ditangani_oleh_nama
+        ? 'Ditangani: ' + o.ditangani_oleh_nama
+        : (o.status_order === 'BARU' ? 'Belum diverifikasi' : '');
 
     const linkDetail = (id, aksi) =>
         detailUrl + '?id=' + encodeURIComponent(id) + (aksi ? '&action=next' : '');
@@ -63,12 +76,15 @@ const startCSOrder = () => {
                 <small class="block text-secondary">${Number(o.jumlah) || 0} pcs</small></td>
             <td class="py-3.5 px-4">${esc(SUMBER_ORDER[o.dibuat_dari] || o.dibuat_dari)}</td>
             <td class="py-3.5 px-4">${badge(o.alur_label, GAYA_ALUR[o.alur] || GAYA_ALUR.verification)}
-                <small class="block text-secondary mt-1">Tahap: ${esc(o.tahap_saat_ini)}</small></td>
+                <small class="block text-secondary mt-1">Tahap: ${esc(o.tahap_saat_ini)}</small>
+                <small class="block mt-1" style="${milikSaya(o) ? 'color:#59413e' : 'color:#9a3412;font-weight:600'}">${esc(labelPemegang(o))}</small></td>
             <td class="py-3.5 px-4">${badge(LABEL_BAYAR[bayar], GAYA_BAYAR[bayar])}</td>
             <td class="py-3.5 px-4 text-right font-semibold">${esc(rupiah(o.total_pembayaran))}</td>
             <td class="py-3.5 px-4 text-center"><div class="flex items-center justify-center gap-1.5 flex-wrap">
                 <a href="${linkDetail(o.no)}" class="${btn}" data-cs-action="detail">Detail</a>
-                ${aksi ? `<a href="${linkDetail(o.no, true)}" class="${btnUtama}" data-cs-action="next">${esc(aksi)}</a>` : ''}
+                ${aksi && milikSaya(o) ? `<a href="${linkDetail(o.no, true)}" class="${btnUtama}" data-cs-action="next">${esc(aksi)}</a>` : ''}
+                ${aksi && !milikSaya(o) ? `<span class="${btn}" style="opacity:.6;cursor:not-allowed" title="${esc('Order ini ditangani ' + (o.ditangani_oleh_nama || 'CS lain'))}">Hanya lihat</span>` : ''}
+                ${adalahOwner() && o.status_order === 'DIKONFIRMASI' ? `<button type="button" class="${btn}" data-cs-action="pindah" data-id="${esc(o.no)}">Pindahkan</button>` : ''}
             </div></td>
         </tr>`;
     };
@@ -127,12 +143,56 @@ const startCSOrder = () => {
     const muatData = async () => {
         tbody.innerHTML = barisPesan('Memuat data order…');
         try {
-            semuaOrder = (await api('/pesanan')).data;
+            const [daftar, pengguna] = await Promise.all([api('/pesanan'), api('/user')]);
+            saya = pengguna;
+            semuaOrder = daftar.data;
             render();
         } catch (e) {
             tbody.innerHTML = barisPesan(`${esc(e.message)} <button type="button" id="csOrderRetry" class="underline font-semibold">Coba lagi</button>`, 'text-error');
             tbody.querySelector('#csOrderRetry')?.addEventListener('click', muatData);
         }
+    };
+
+    // ----- Owner: pindahkan order ke CS lain -------------------------------------
+    const bukaPindah = async (o) => {
+        let daftar;
+        try { daftar = (await api('/owner/cs')).data; } catch (e) { toast(e.message, false); return; }
+        const lain = daftar.filter((c) => Number(c.id) !== Number(o.ditangani_oleh));
+        if (!lain.length) { toast('Tidak ada CS aktif lain sebagai tujuan.', false); return; }
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+        overlay.innerHTML = `
+            <div role="dialog" aria-modal="true" style="background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 40px rgba(0,0,0,.25)">
+                <h3 style="font-weight:700;font-size:16px;margin:0 0 4px">Pindahkan Order ${esc(o.kode_order)}</h3>
+                <p style="font-size:12px;color:#59413e;margin:0 0 12px">Saat ini ditangani: ${esc(o.ditangani_oleh_nama || '-')}. Setelah dipindahkan, hanya CS tujuan dan Owner yang bisa mengubah order ini.</p>
+                <label style="font-size:12px;font-weight:600">CS tujuan
+                    <select id="pindahCs" style="display:block;width:100%;margin-top:6px;padding:8px;border:1px solid #D9DADB;border-radius:8px">${lain.map((c) => `<option value="${esc(c.id)}">${esc(c.nama)}</option>`).join('')}</select>
+                </label>
+                <p id="pindahError" style="font-size:12px;color:#ba1a1a;margin:8px 0 0" hidden></p>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+                    <button type="button" data-pindah-batal style="padding:8px 14px;border:1px solid #D9DADB;border-radius:8px;font-weight:600">Batal</button>
+                    <button type="button" data-pindah-ok style="padding:8px 14px;border-radius:8px;background:#830909;color:#fff;font-weight:600">Pindahkan</button>
+                </div>
+            </div>`;
+        document.body.appendChild(overlay);
+        const tutup = () => overlay.remove();
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) tutup(); });
+        overlay.querySelector('[data-pindah-batal]').addEventListener('click', tutup);
+        overlay.querySelector('[data-pindah-ok]').addEventListener('click', async (e) => {
+            const tombol = e.currentTarget;
+            tombol.disabled = true;
+            try {
+                const hasil = await api(`/owner/pesanan/${o.no}/pindah`, { method: 'POST', body: { cs_id: Number(overlay.querySelector('#pindahCs').value) } });
+                tutup();
+                toast(hasil.message);
+                await muatData();
+            } catch (err) {
+                const el = overlay.querySelector('#pindahError');
+                el.textContent = err.message;
+                el.hidden = false;
+                tombol.disabled = false;
+            }
+        });
     };
 
     // ----- tab, pencarian, filter ---------------------------------------------
@@ -150,7 +210,13 @@ const startCSOrder = () => {
 
     // Klik baris = buka detail (tombol/tautan di dalam baris punya tujuannya sendiri).
     tbody.addEventListener('click', (e) => {
-        if (e.target.closest('a')) return;
+        const pindah = e.target.closest('button[data-cs-action="pindah"]');
+        if (pindah) {
+            const order = semuaOrder.find((x) => String(x.no) === pindah.dataset.id);
+            if (order) bukaPindah(order);
+            return;
+        }
+        if (e.target.closest('a, button')) return;
         const row = e.target.closest('tr[data-order-row]');
         if (row) window.location.assign(linkDetail(row.dataset.id));
     });

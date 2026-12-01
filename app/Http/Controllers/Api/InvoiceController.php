@@ -44,14 +44,20 @@ class InvoiceController extends Controller
      */
     public function siap()
     {
-        $orders = DB::table('v_order as o')
+        $query = DB::table('v_order as o')
             ->leftJoin('invoice as i', 'i.pesanan_id', '=', 'o.no')
             ->where('o.status_order', 'DIKONFIRMASI')
             ->whereNull('i.id')
             ->whereNotNull('o.harga_satuan')
             ->where('o.jumlah', '>', 0)
-            ->orderBy('o.no')
-            ->get(['o.no as pesanan_id', 'o.kode_order', 'o.customer', 'o.instansi',
+            ->orderBy('o.no');
+
+        // CS hanya melihat tugas untuk order yang dipegangnya; Owner melihat semuanya.
+        if (!in_array('OWNER', explode(',', (string) Auth::user()->peran), true)) {
+            $query->join('pesanan as ps', 'ps.id', '=', 'o.no')->where('ps.ditangani_oleh', Auth::id());
+        }
+
+        $orders = $query->get(['o.no as pesanan_id', 'o.kode_order', 'o.customer', 'o.instansi',
                    'o.jenis_order', 'o.bahan', 'o.jumlah', 'o.harga_satuan']);
 
         $ukuran = DB::table('ukuran_pesanan')
