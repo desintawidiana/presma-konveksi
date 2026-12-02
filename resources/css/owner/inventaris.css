@@ -1,0 +1,65 @@
+﻿
+.owner-main .owner-metrics .owner-metric{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #e8e5e5;border-radius:14px;background:#fff}
+.owner-main .owner-metrics .om-top,.owner-main .owner-metrics .om-value{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.owner-main .owner-metrics .om-top{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#59413e}
+.owner-main .owner-metrics .om-icon{display:grid;place-items:center;background:#f5eeee;color:#830909;border-radius:9px;padding:7px}
+.owner-main .owner-metrics .om-icon span{font-size:19px}
+.owner-main .owner-metrics .om-value strong{font-size:26px;line-height:1.2;color:#231f20}
+.owner-main .owner-metrics .om-foot{border-top:1px solid #eee;padding-top:9px;display:flex;align-items:center;gap:6px;font-size:12px;color:#706767}
+.owner-main .owner-metrics .om-foot span{font-size:16px}
+.owner-main .owner-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.owner-main .owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.owner-main .owner-metrics{grid-template-columns:1fr}}
+/* Rapikan pagination seluruh tabel */
+#inventory-pagination,
+#purchase-pagination,
+#history-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    font-size: 12px;
+}
+
+/* Jumlah data dan pilihan tampilkan */
+#inventory-pagination label,
+#purchase-pagination label,
+#history-pagination label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Dropdown jumlah data */
+#inventory-pagination select,
+#purchase-pagination select,
+#history-pagination select {
+    padding: 5px 8px;
+    border: 1px solid #d9dfe3;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* Tombol halaman tetap di sebelah kanan */
+#inventory-pagination > span:last-child,
+#purchase-pagination > span:last-child,
+#history-pagination > span:last-child {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 600px) {
+    #inventory-pagination,
+    #purchase-pagination,
+    #history-pagination {
+        gap: 10px;
+    }
+}

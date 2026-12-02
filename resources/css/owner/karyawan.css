@@ -1,0 +1,211 @@
+
+    .employee-heading-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .employee-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .employee-action-icon {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e0dada;
+        border-radius: 8px;
+        background: #fff;
+        color: #665858;
+        cursor: pointer;
+    }
+
+    .employee-action-icon svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .employee-action-icon:hover {
+        background: #f8eaea;
+        border-color: #870e12;
+        color: #870e12;
+    }
+
+    .employee-action-icon.employee-delete {
+        color: #a31515;
+    }
+
+    .employee-action-icon.employee-delete:hover {
+        background: #fff0f0;
+        border-color: #a31515;
+    }
+
+    .employee-action-icon:focus-visible,
+    .employee-modal button:focus-visible {
+        outline: 2px solid #870e12;
+        outline-offset: 2px;
+    }
+
+    .employee-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .employee-table-wrap table {
+        width: 100%;
+        min-width: 760px;
+    }
+
+    .employee-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .employee-status.is-active {
+        background: #e0f4e7;
+        color: #176b38;
+    }
+
+    .employee-status.is-inactive {
+        background: #fce4e4;
+        color: #9a2020;
+    }
+
+    .employee-modal {
+        position: fixed;
+        inset: 0;
+        width: min(520px, calc(100vw - 28px));
+        max-height: 88dvh;
+        margin: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 16px;
+        background: #fff;
+        color: #231f20;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+    }
+
+    .employee-modal::backdrop {
+        background: rgba(0, 0, 0, .48);
+    }
+
+    .employee-modal-header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 18px 20px;
+        background: #fff;
+        border-bottom: 1px solid #eee;
+    }
+
+    .employee-modal-header h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .employee-modal-header button {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        background: #f3f4f4;
+        cursor: pointer;
+    }
+
+    .employee-modal-body {
+        padding: 20px;
+    }
+
+    .employee-modal-body .owner-field {
+        margin-bottom: 14px;
+    }
+
+    .employee-modal-body .owner-field label {
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .employee-modal-body input,
+    .employee-modal-body select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .employee-password-wrap {
+        position: relative;
+    }
+
+    .employee-password-wrap input {
+        padding-right: 44px;
+    }
+
+    .employee-password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        transform: translateY(-50%);
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #665858;
+        cursor: pointer;
+    }
+
+    .employee-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .employee-form-error {
+        color: #a31515;
+        font-size: 13px;
+        margin: 8px 0;
+    }
+
+    .employee-demo-note {
+        font-size: 12px;
+        color: #665858;
+    }
+
+    @media (max-width: 600px) {
+        .employee-modal-body {
+            padding: 14px;
+        }
+
+        .employee-modal-header {
+            padding: 14px;
+        }
+
+        .employee-modal-footer {
+            flex-wrap: wrap;
+        }
+    }

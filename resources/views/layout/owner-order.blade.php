@@ -163,6 +163,6 @@
         @include('owner.partials.header')
         @yield('content')
     </div>
-    <div class="cs-backdrop" id="cs-backdrop" hidden></div>
+    <div class="owner-backdrop" id="owner-backdrop" hidden></div>
 </body>
 </html>

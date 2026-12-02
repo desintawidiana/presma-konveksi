@@ -1,0 +1,533 @@
+
+.owner-main .owner-metrics .owner-metric{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #e8e5e5;border-radius:14px;background:#fff}
+.owner-main .owner-metrics .om-top,.owner-main .owner-metrics .om-value{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.owner-main .owner-metrics .om-top{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#59413e}
+.owner-main .owner-metrics .om-icon{display:grid;place-items:center;background:#f5eeee;color:#830909;border-radius:9px;padding:7px}
+.owner-main .owner-metrics .om-icon span{font-size:19px}
+.owner-main .owner-metrics .om-value strong{font-size:26px;line-height:1.2;color:#231f20}
+.owner-main .owner-metrics .om-foot{border-top:1px solid #eee;padding-top:9px;display:flex;align-items:center;gap:6px;font-size:12px;color:#706767}
+.owner-main .owner-metrics .om-foot span{font-size:16px}
+.owner-main .owner-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+
+
+@media(max-width:900px){.owner-main .owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.owner-main .owner-metrics{grid-template-columns:1fr}}
+/* Rapikan pagination seluruh tabel */
+#inventory-pagination,
+#purchase-pagination,
+#history-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    font-size: 12px;
+}
+
+/* Jumlah data dan pilihan tampilkan */
+#inventory-pagination label,
+#purchase-pagination label,
+#history-pagination label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Dropdown jumlah data */
+#inventory-pagination select,
+#purchase-pagination select,
+#history-pagination select {
+    padding: 5px 8px;
+    border: 1px solid #d9dfe3;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* Tombol halaman tetap di sebelah kanan */
+#inventory-pagination > span:last-child,
+#purchase-pagination > span:last-child,
+#history-pagination > span:last-child {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 600px) {
+    #inventory-pagination,
+    #purchase-pagination,
+    #history-pagination {
+        gap: 10px;
+    }
+}
+
+.report-controls{padding:16px;margin-bottom:12px}.report-controls .owner-toolbar{margin-top:12px}
+#tabs{display:flex;gap:8px;flex-wrap:wrap}#tabs button{border:0;border-radius:20px;padding:7px 12px;cursor:pointer}#tabs button.active{background:#830909;color:white}
+#month{border:1px solid #d9dfe3;border-radius:7px;padding:7px;background:white}
+#pagination{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px}#pagination span:last-child{margin-left:auto}
+#pagination select,#pagination button{border:1px solid #d9dfe3;border-radius:7px;background:white;padding:6px}
+#body button{border:1px solid #d9dfe3;border-radius:7px;background:white;padding:6px 10px}
+#detail{border:1px solid #e8e5e5;border-radius:14px;max-width:650px;width:90%;max-height:85vh;overflow:auto}
+
+#pagination>span:first-child{margin-right:auto}#pagination button:disabled{opacity:.45;cursor:not-allowed}#detail{padding:24px}#detail::backdrop{background:#231f2080}#detailBody p{overflow-wrap:anywhere}#body button:hover,#pagination button:hover:not(:disabled){border-color:#830909;color:#830909}
+
+#detail{padding:28px;position:relative;width:min(650px,90vw);box-sizing:border-box}
+.detail-close{position:absolute;right:16px;top:12px;border:0;background:#f1f2f2;border-radius:50%;width:34px;height:34px;font-size:24px;cursor:pointer;color:#830909}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.detail-item{background:#f7f8f8;border:1px solid #e5e7e9;border-radius:10px;padding:12px;display:grid;gap:5px}
+.detail-item small{color:#667085}.detail-item strong{overflow-wrap:anywhere}
+.detail-stage{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+@media(max-width:480px){.detail-grid{grid-template-columns:1fr}}
+/* Toolbar laporan: pencarian kiri, filter kanan */
+.report-controls{display:flex;flex-direction:column;gap:12px;padding:16px}
+.report-controls .owner-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.report-controls .owner-search{flex:1;min-width:240px}
+.report-controls #tabs{display:flex;gap:8px;flex-wrap:wrap}
+.report-controls #tabs button{border:0;border-radius:22px;padding:10px 16px;background:#f0f1f2;cursor:pointer}
+.report-controls #tabs button.active{background:#830909;color:white}
+.report-controls #export{background:#830909;color:white;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+@media(max-width:700px){.report-controls .owner-toolbar{align-items:stretch}.report-controls .owner-search{flex-basis:100%}}
+
+.owner-main .report-controls{background:#fff;border:1px solid #d9dada;border-radius:12px;padding:14px;gap:14px}
+.owner-main .report-controls .owner-toolbar{display:flex;align-items:center;gap:10px;margin:0;flex-wrap:wrap}
+.owner-main .report-controls .owner-search{height:38px;max-width:410px;flex:1 1 240px;min-width:0;border:1px solid #d9dada;border-radius:7px;background:#f8f8f8}
+.owner-main .report-controls #month{margin-left:auto;height:36px;border:1px solid #d9dada;border-radius:7px;padding:0 10px;background:#f8f8f8}
+.owner-main .report-controls #export{min-height:36px;background:#830909;color:white;border:0;border-radius:7px;padding:0 14px;font-size:12px;font-weight:600}
+.owner-main .report-controls #tabs{display:flex;gap:7px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #e1e3e3}
+.owner-main .report-controls #tabs button{border:0;border-radius:20px;padding:8px 13px;background:#f0f1f2;color:#292323;font-size:12px;cursor:pointer}
+.owner-main .report-controls #tabs button.active{background:#830909;color:#fff}
+.owner-main .owner-table-wrap{overflow-x:auto;width:100%}
+.owner-main .owner-table{border-collapse:collapse;width:100%;font-size:12px}
+.owner-main .owner-table th{background:#f8f9f9;color:#635d5e;font-size:10px;font-weight:600;padding:11px 12px;text-align:left;white-space:nowrap}
+.owner-main .owner-table td{padding:11px 12px;border-bottom:1px solid #e1e3e3;vertical-align:middle}
+.owner-main #pagination{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #e1e3e3}
+.owner-main #pagination button{border:1px solid #d9dada;border-radius:6px;background:white;color:#830909}
+@media(max-width:700px){.owner-main .report-controls #month{margin-left:0}.owner-main .report-controls .owner-search{max-width:none;flex-basis:100%}}
+/* Owner report: scoped layout */
+.owner-main{padding:24px;background:#f8f9f9;color:#191c1c;font-family:Inter,Arial,sans-serif}
+.owner-main .report-controls .owner-toolbar{display:grid;grid-template-columns:minmax(220px,410px) 1fr auto auto;gap:12px}
+.owner-main .report-controls .owner-search{width:100%;display:flex;align-items:center;gap:8px;padding:0 10px}
+.owner-main .owner-search input{border:0;background:transparent;outline:0;width:100%;min-width:0;font:12px Inter,Arial}
+.owner-main .owner-search .material-symbols-outlined{font-size:17px;color:#635d5e}
+.owner-main .report-controls #month{margin:0;box-sizing:border-box}
+.owner-main #pagination{justify-content:flex-start;flex-wrap:wrap}
+.owner-main #pagination .page-actions{margin-left:auto;display:flex;align-items:center;gap:7px}
+.owner-main .owner-table th{color:#635d5e;background:#f8f9f9}
+.owner-main .owner-table td{white-space:nowrap}
+.owner-main .owner-table td button{border:1px solid #d9dada;border-radius:6px;background:#fff;color:#830909;padding:6px 10px;cursor:pointer}
+.owner-main #detail{padding:0;border:1px solid #d9dada;border-radius:14px;width:min(650px,92vw);max-height:85vh;overflow:auto}
+#detailBody{padding:24px}.detail-close{position:sticky;float:right;top:12px;margin:12px 12px -46px 0;z-index:2}
+@media(max-width:850px){.owner-main .report-controls .owner-toolbar{grid-template-columns:1fr 1fr}.owner-main .owner-search{grid-column:1/-1}}
+
+
+/* Laporan Owner: beri ruang untuk header workspace dan samakan toolbar */
+.owner-main{min-width:0;box-sizing:border-box}
+.owner-main .owner-page-heading{margin:0 0 18px;position:relative;z-index:1}
+.owner-main .owner-page-heading h1{margin:0 0 6px;font-size:21px;line-height:1.35;font-weight:700}
+.owner-main .owner-page-heading p{margin:0;font-size:13px;color:#635d5e}
+.owner-main .report-controls .owner-toolbar{display:flex!important;align-items:center;gap:12px;margin:0 0 12px}
+.owner-main .owner-search{width:min(410px,48%)!important;height:38px;border:1px solid #d9dada;border-radius:7px;background:#f8f8f8;display:flex;align-items:center}
+.owner-main .report-controls #month{margin-left:auto;height:36px}
+.owner-main #export{height:36px;white-space:nowrap}
+.owner-main #tabs{border-top:1px solid #e1e3e3;padding-top:10px}
+.owner-main .owner-card{border:1px solid #d9dada;border-radius:12px;background:#fff;overflow:hidden}
+.owner-main .owner-table th,.owner-main .owner-table td{padding:10px 12px;font-size:12px}
+.owner-main .owner-table th{font-size:10px;font-weight:600}
+@media(max-width:850px){.owner-main .report-controls .owner-toolbar{flex-wrap:wrap}.owner-main .owner-search{width:100%!important}.owner-main .report-controls #month{margin-left:0}}
+
+/* Laporan: toolbar dan hierarki judul */
+.report-controls .owner-toolbar{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;flex-wrap:wrap}
+.report-controls .owner-search{order:-1;margin-right:auto;flex:0 1 360px}
+.report-actions{display:flex;gap:8px}
+#tabs{margin-top:12px}
+#heading{font-size:18px;font-weight:700;color:#231f20;line-height:1.3}
+#heading::after{content:"Rekap operasional berdasarkan periode terpilih";display:block;font-size:12px;font-weight:400;color:#706767;margin-top:5px}
+@media(max-width:700px){.report-controls .owner-search{flex:1 1 100%}.report-actions{margin-left:0}}
+
+.owner-main .report-controls{gap:10px}
+.owner-main .report-controls .owner-toolbar{display:flex!important;align-items:center;gap:10px;margin:0}
+.owner-main .report-controls .owner-search{margin-right:auto}
+.owner-main .report-controls #tabs{border:0!important;padding:0!important;margin:0!important}
+.owner-main .owner-page-heading h1{font-size:20px;line-height:1.3;color:#231f20}
+.owner-main .owner-page-heading p{font-size:12px;color:#706767}
+.owner-main #heading::after{display:none!important}
+@media(max-width:700px){.owner-main .report-controls .owner-search{flex:1 1 100%}}
+
+/* Identitas bagian laporan */
+.owner-main .report-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border-bottom:1px solid #e8e5e5;background:#fff}
+.owner-main .report-kicker{display:block;color:#830909;font-size:10px;font-weight:700;letter-spacing:.08em;margin-bottom:5px}
+.owner-main .report-section-heading h2{margin:0;font-size:18px;line-height:1.3;color:#231f20;font-weight:700}
+.owner-main .report-section-heading p{margin:5px 0 0;font-size:12px;color:#706767;line-height:1.5}
+.owner-main .report-heading-icon{display:grid;place-items:center;background:#f5eeee;color:#830909;border-radius:9px;padding:9px;font-size:22px}
+
+/* Heading mengikuti pola halaman Owner */
+.owner-main .owner-page-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 20px;gap:16px}
+.owner-main .owner-page-heading h1{margin:0 0 6px;font-size:24px;line-height:1.3;font-weight:700;color:#231f20}
+.owner-main .owner-page-heading p{margin:0;font-size:13px;line-height:1.5;color:#706767}
+
+
+/* Memperbaiki posisi judul agar tidak tertutup header workspace */
+.owner-main.owner-report-page > .owner-page-heading {
+    position: relative !important;
+    display: flex;
+    width: 100%;
+    margin-top: 50px !important;
+    margin-bottom: 30px !important;
+    padding-top: 30px !important;
+    z-index: 5;
+    clear: both;
+}
+
+.owner-main.owner-report-page > .owner-page-heading h1 {
+    position: relative;
+    margin: 0 0 6px !important;
+    padding: 0;
+    line-height: 1.5;
+    color: #231f20;
+}
+
+.owner-main.owner-report-page > .owner-page-heading p {
+    margin: 0 !important;
+    line-height: 1.5;
+}
+.owner-main #pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid #e1e3e3;
+    font-size: 12px;
+    color: #706767;
+}
+.owner-main #pagination > span:first-child {
+    margin-right: 0;
+}
+.owner-main #pagination label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    white-space: nowrap;
+}
+.owner-main #pagination .page-actions {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.owner-main #pagination button {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid #e1e3e3;
+    border-radius: 9px;
+    background: #fff;
+    color: #830909;
+    cursor: pointer;
+}
+.owner-main #pagination button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+@media (max-width: 600px) {
+    .owner-main #pagination {
+        gap: 10px;
+    }
+}
+
+
+/* =========================================================
+   LAPORAN OWNER - TAB NAVIGATION (REFERENSI GAMBAR 1)
+========================================================= */
+.owner-main .report-controls #tabs {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid #dfe2e2;
+    background: #f1f2f2;
+}
+
+.owner-main .report-controls #tabs button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex: 0 0 auto;
+    min-height: 47px;
+    padding: 0 18px;
+    margin: 0;
+    border: 0;
+    border-radius: 9px 9px 0 0;
+    background: transparent;
+    color: #555b60;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.owner-main .report-controls #tabs button:hover {
+    background: #f8f9f9;
+    color: #830909;
+}
+
+.owner-main .report-controls #tabs button.active {
+    background: #fff;
+    color: #830909;
+    font-weight: 700;
+    border-bottom: 2px solid #830909;
+    border-radius: 9px 9px 0 0;
+}
+
+.owner-main .report-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 25px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 20px;
+    background: #e8e9e9;
+    color: #62686b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.owner-main .report-controls #tabs button.active .report-tab-count {
+    background: #f9e6e6;
+    color: #830909;
+}
+
+/* =========================================================
+   LAPORAN OWNER - PAGINATION (REFERENSI GAMBAR 2)
+========================================================= */
+.owner-main #pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 68px;
+    padding: 12px 18px;
+    border-top: 1px solid #e1e3e3;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+}
+
+.owner-main .report-pagination-info {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    color: #777e82;
+    font-size: 12px;
+}
+
+.owner-main .report-pagination-info > span {
+    white-space: nowrap;
+}
+
+.owner-main .report-pagination-info label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.owner-main .report-pagination-info select {
+    height: 34px;
+    min-width: 55px;
+    padding: 0 9px;
+    border: 1px solid #d9dfe3;
+    border-radius: 7px;
+    background: #fff;
+    color: #231f20;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.owner-main #pagination .page-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-left: auto;
+}
+
+.owner-main #pagination .page-actions button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #d9dfe3;
+    border-radius: 9px;
+    background: #fff;
+    color: #830909;
+    cursor: pointer;
+}
+
+.owner-main #pagination .page-actions button:hover:not(:disabled) {
+    border-color: #830909;
+    background: #fffafa;
+}
+
+.owner-main #pagination .page-actions button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.owner-main #pagination .page-actions button .material-symbols-outlined {
+    font-size: 19px;
+}
+
+.owner-main #pagination .report-page-number {
+    min-width: 34px;
+    text-align: center;
+    color: #565d61;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .owner-main .report-controls #tabs button {
+        padding: 0 12px;
+        font-size: 12px;
+    }
+
+    .owner-main #pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .owner-main .report-pagination-info {
+        width: 100%;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .owner-main #pagination .page-actions {
+        margin-left: auto;
+    }
+}
+
+
+/* =========================================================
+   FINAL OVERRIDE: TAB PUTIH TANPA BUBBLE / TANPA AREA ABU-ABU
+========================================================= */
+/* FINAL OVERRIDE: TAB PUTIH TANPA BUBBLE / TANPA AREA ABU-ABU */
+.owner-main.owner-report-page {
+    position: relative;
+    display: block;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding-top: 22px;
+}
+
+.owner-main.owner-report-page > .owner-page-heading {
+    position: relative;
+    display: flex;
+    margin-top: 8px;
+    margin-bottom: 18px;
+    z-index: 1;
+}
+
+.owner-main.owner-report-page .report-controls {
+    background: #fff;
+}
+
+.owner-main.owner-report-page .report-controls #tabs {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid #eceeee;
+    border-bottom: 1px solid #e1e4e4;
+    background: #fff;
+}
+
+.owner-main.owner-report-page .report-controls #tabs button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex: 0 0 auto;
+    min-height: 51px;
+    padding: 0 20px;
+    margin: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: #fff;
+    color: #555b60;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.owner-main.owner-report-page .report-controls #tabs button.active {
+    background: #fff;
+    color: #830909;
+    font-weight: 700;
+    border-bottom: 2px solid #830909;
+}
+
+.owner-main.owner-report-page .report-controls #tabs .report-tab-count {
+    display: inline;
+    min-width: 0;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #777e82;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.owner-main.owner-report-page .report-controls #tabs button.active .report-tab-count {
+    background: transparent;
+    color: #830909;
+}
+
+.owner-main.owner-report-page .report-controls .owner-toolbar {
+    margin-top: 0;
+    padding: 0 2px 12px;
+    border-bottom: 1px solid #eceeee;
+}
+
+@media (max-width: 600px) {
+    .owner-main.owner-report-page {
+        padding-top: 16px;
+    }
+
+    .owner-main.owner-report-page .report-controls #tabs button {
+        padding: 0 14px;
+        font-size: 12px;
+    }
+}

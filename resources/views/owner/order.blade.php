@@ -277,15 +277,7 @@
             </div>
             <div class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none" id="toast-container"></div>
         </div>
-        <script>
-            // Simple interactive dropdown / trigger simulation for CS quick action dots
-            document.querySelectorAll('button[title="Opsi Cepat"], button[title="Reset Filter"]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    console.log('Action menu triggered for operational item');
-                });
-            });
-        </script>
+        @vite('resources/js/owner/order.js')
 
         <!-- Modal input order, frontend preview only -->
         <div id="csOrderCreateModal" class="cs-order-overlay hidden" role="dialog" aria-modal="true"

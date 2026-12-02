@@ -20,6 +20,19 @@ export default defineConfig({
                 'resources/css/cs/order.css',
                 'resources/js/cs/order.js',
 
+                // Halaman Owner (dimuat per halaman lewat @vite di view-nya)
+                'resources/css/owner/inventaris.css',
+                'resources/js/owner/inventaris.js',
+                'resources/css/owner/karyawan.css',
+                'resources/js/owner/karyawan.js',
+                'resources/css/owner/keuangan.css',
+                'resources/js/owner/keuangan.js',
+                'resources/css/owner/laporan.css',
+                'resources/js/owner/laporan.js',
+                'resources/css/owner/produksi.css',
+                'resources/css/owner/profil.css',
+                'resources/js/owner/order.js',
+
                 // Layout Produksi (layout/produksi.blade.php)
                 'resources/css/produksi/produksi.css',
                 'resources/js/produksi/produksi.js',

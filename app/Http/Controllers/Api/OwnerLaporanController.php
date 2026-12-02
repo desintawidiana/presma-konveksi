@@ -108,7 +108,7 @@ class OwnerLaporanController extends Controller
         $penjualan = $this->konfirmasi()
             ->whereRaw("DATE_FORMAT(r.waktu, '%Y-%m') = ?", [$bulan])
             ->get(['r.waktu', 'o.no', 'o.kode_order', 'o.customer', 'o.instansi', 'o.jenis_order', 'o.jumlah',
-                'o.total_pembayaran', 'u.nama as cs']);
+                'o.total_pembayaran', 'o.kekurangan', 'u.nama as cs']);
 
         $perCs = $penjualan->groupBy(fn ($p) => $p->cs ?? 'Tidak diketahui')->map(fn (Collection $g, $nama) => [
             'nama' => $nama,
@@ -185,6 +185,12 @@ class OwnerLaporanController extends Controller
             'jumlah' => $this->angka($p->jumlah) . ' pcs',
             'nilai' => (float) $p->total_pembayaran,
             'arus' => 'Nonkeuangan', // nilai order; uang masuk dicatat pada baris Keuangan
+            'kode_order' => $p->kode_order,
+            'customer' => $p->customer,
+            'instansi' => $p->instansi,
+            'produk' => $p->jenis_order,
+            'pcs' => (int) $p->jumlah,
+            'piutang' => (float) $p->kekurangan,
         ]);
     }
 
@@ -269,6 +275,12 @@ class OwnerLaporanController extends Controller
                 'jumlah' => $this->angka($r->jumlah) . ' pcs',
                 'nilai' => 0.0,
                 'arus' => 'Nonkeuangan',
+                'kode_order' => $r->kode_order,
+                'customer' => $r->customer,
+                'produk' => $r->jenis_order,
+                'pcs' => (int) $r->jumlah,
+                'tahap_sebelumnya' => $r->tahap_sebelumnya,
+                'tahap_baru' => $r->tahap_baru,
             ]);
     }
 
