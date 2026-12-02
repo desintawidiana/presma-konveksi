@@ -1,3 +1,11 @@
+// Script halaman Produksi dipisah dari Blade agar view hanya berisi markup.
+import './layout.js';
+import './header.js';
+import './stok.js';
+import './pembelian.js';
+import './notifikasi.js';
+import './profil.js';
+
 (() => {
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const stages = ['Order Diterima','Persiapan/Pembelian Bahan','Cutting','Jahit/Bordir/Sablon','Finishing','QC','Packing','Selesai'];

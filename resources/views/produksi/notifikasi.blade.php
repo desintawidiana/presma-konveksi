@@ -14,15 +14,5 @@
         </div>
     </section>
 </main>
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
- const key='presma_produksi_notifications_read_v1',read=new Set(JSON.parse(localStorage.getItem(key)||'[]'));
- const urgent=JSON.parse(localStorage.getItem('presma_produksi_stock_alerts_v1')||'[]');
- const stockItem=document.querySelector('[data-notification="stock-005"]');
- if(stockItem){if(!urgent.length){stockItem.remove();}else{stockItem.querySelector('p').textContent=urgent.map(x=>`${x.name} ${x.status.toLowerCase()} (${x.qty} ${x.unit})`).join('; ')+'.';}}
- const update=()=>{document.querySelectorAll('[data-notification]').forEach(item=>{const done=read.has(item.dataset.notification);item.classList.toggle('unread',!done);const btn=item.querySelector('[data-read]');if(btn){btn.hidden=done;}});const n=document.querySelectorAll('[data-notification].unread').length;document.getElementById('notification-unread-count').textContent=`${n} belum dibaca`;};
- document.querySelectorAll('[data-read]').forEach(btn=>btn.addEventListener('click',()=>{read.add(btn.closest('[data-notification]').dataset.notification);localStorage.setItem(key,JSON.stringify([...read]));update();}));
- document.getElementById('mark-all-read').addEventListener('click',()=>{document.querySelectorAll('[data-notification]').forEach(x=>read.add(x.dataset.notification));localStorage.setItem(key,JSON.stringify([...read]));update();});update();
-});
-</script>
+
 @endsection
