@@ -34,14 +34,13 @@
                                 class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center"><span
                                     class="material-symbols-outlined text-[18px]">inbox</span></span></div>
                         <div class="flex items-baseline justify-between gap-2 mt-1"><span
-                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">28</span><span
-                                class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm text-label-sm font-semibold">+6
-                                hari ini</span></div>
+                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">–</span><span
+                                class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm text-label-sm font-semibold">…</span></div>
                     </div>
                     <div
                         class="border-t border-surface-variant pt-2.5 mt-3 flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
                         <span class="material-symbols-outlined text-[15px] text-primary">calendar_today</span><span
-                            class="">Periode aktif Oktober 2024</span>
+                            class="">Periode {{ now()->translatedFormat('F Y') }}</span>
                     </div>
                 </div>
                 <div
@@ -53,7 +52,7 @@
                                 class="p-1.5 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center"><span
                                     class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span></span></div>
                         <div class="flex items-baseline justify-between gap-2 mt-1"><span
-                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">6</span><span
+                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">–</span><span
                                 class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold flex items-center gap-1"><span
                                     class="material-symbols-outlined text-[13px]">warning</span>Langkah Intake</span></div>
                     </div>
@@ -73,7 +72,7 @@
                                     class="material-symbols-outlined text-[18px]">precision_manufacturing</span></span>
                         </div>
                         <div class="flex items-baseline justify-between gap-2 mt-1"><span
-                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">18</span><span
+                                class="cs-order-kpi-number text-[28px] font-bold text-on-surface tracking-tight leading-none">–</span><span
                                 class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">SPK
                                 Aktif</span></div>
                     </div>
@@ -92,7 +91,7 @@
                                 class="p-1.5 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center"><span
                                     class="material-symbols-outlined text-[18px]">local_shipping</span></span></div>
                         <div class="flex items-baseline justify-between gap-2 mt-1"><span
-                                class="cs-order-kpi-number text-[28px] font-bold text-emerald-700 tracking-tight leading-none">4</span><span
+                                class="cs-order-kpi-number text-[28px] font-bold text-emerald-700 tracking-tight leading-none">–</span><span
                                 class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-label-sm text-label-sm font-semibold">Pelunasan
                                 100%</span></div>
                     </div>
@@ -139,16 +138,16 @@
                     class="flex items-center gap-1 px-4 pt-2 bg-surface-container-low border-b border-[#D9DADB] overflow-x-auto">
                     <button type="button" data-cs-tab="all" class="cs-order-tab"><span class="">Semua
                             Order</span><span
-                            class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-mono text-label-sm font-semibold">28</span></button><button
+                            class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-mono text-label-sm font-semibold" data-cs-tab-count>–</span></button><button
                         type="button" data-cs-tab="verification" class="cs-order-tab"><span class="">Perlu
                             Verifikasi</span><span
-                            class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-label-sm font-semibold">6</span></button><button
+                            class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-label-sm font-semibold" data-cs-tab-count>–</span></button><button
                         type="button" data-cs-tab="production" class="cs-order-tab"><span class="">Produksi
                             Berjalan</span><span
-                            class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-mono text-label-sm font-semibold">18</span></button><button
+                            class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-mono text-label-sm font-semibold" data-cs-tab-count>–</span></button><button
                         type="button" data-cs-tab="ready" class="cs-order-tab"><span class="">Siap
                             Kirim</span><span
-                            class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono text-label-sm font-semibold">4</span></button>
+                            class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono text-label-sm font-semibold" data-cs-tab-count>–</span></button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[1250px] text-left border-collapse text-body-sm" id="csOrderTable">

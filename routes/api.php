@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\StokController;
 use App\Http\Controllers\Api\PembelianController;
+use App\Http\Controllers\Api\InventarisController;
 use App\Http\Controllers\Api\NotifikasiProduksiController;
 use App\Http\Controllers\Api\OwnerController;
 use App\Http\Controllers\Api\OwnerLaporanController;
@@ -148,6 +149,14 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::patch('/owner/karyawan/{id}/status', [KaryawanController::class, 'ubahStatus']);
         Route::put('/owner/karyawan/{id}/kata-sandi', [KaryawanController::class, 'resetKataSandi']);
         Route::delete('/owner/karyawan/{id}', [KaryawanController::class, 'hapus']);
+
+        Route::get('/owner/inventaris', [InventarisController::class, 'index']);
+        Route::post('/owner/inventaris/bahan', [InventarisController::class, 'simpanBahan']);
+        Route::put('/owner/inventaris/bahan/{id}', [InventarisController::class, 'ubahBahan']);
+        Route::delete('/owner/inventaris/bahan/{id}', [InventarisController::class, 'nonaktifkanBahan']);
+        Route::post('/owner/inventaris/aset', [InventarisController::class, 'simpanAset']);
+        Route::put('/owner/inventaris/aset/{id}', [InventarisController::class, 'ubahAset']);
+        Route::delete('/owner/inventaris/aset/{id}', [InventarisController::class, 'nonaktifkanAset']);
 
         Route::get('/owner/cs', [OwnerOrderController::class, 'daftarCs']);
         Route::post('/owner/pesanan/{pesanan}/pindah', [OwnerOrderController::class, 'pindah']);

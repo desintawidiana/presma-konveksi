@@ -6,7 +6,7 @@
    <a href="{{ route('dashboard.owner') }}" class="{{ request()->routeIs('dashboard.owner') ? 'active' : '' }}"><span class="material-symbols-outlined">grid_view</span><span>Dashboard</span></a>
    <a href="{{ route('owner.order') }}" class="{{ request()->routeIs('owner.order') ? 'active' : '' }}"><span class="material-symbols-outlined">shopping_bag</span><span>Order Management</span></a>
    <a href="{{ route('owner.produksi') }}" class="{{ request()->routeIs('owner.produksi') ? 'active' : '' }}"><span class="material-symbols-outlined">precision_manufacturing</span><span>Monitoring Produksi</span></a>
-   <a href="{{ route('owner.tracking') }}" class="{{ request()->routeIs('owner.tracking') ? 'active' : '' }}"><span class="material-symbols-outlined">route</span><span>Tracking Pesanan</span></a>
+   <a href="{{ route('owner.tracking') }}" class="{{ request()->routeIs('owner.tracking', 'cs.tracking', 'tracking.index') ? 'active' : '' }}"><span class="material-symbols-outlined">route</span><span>Tracking Pesanan</span></a>
    <a href="{{ route('owner.inventaris') }}" class="{{ request()->routeIs('owner.inventaris') ? 'active' : '' }}"><span class="material-symbols-outlined">inventory_2</span><span>Inventaris & Aset</span></a>
    <a href="{{ route('owner.keuangan') }}" class="{{ request()->routeIs('owner.keuangan') ? 'active' : '' }}"><span class="material-symbols-outlined">payments</span><span>Keuangan</span></a>
    <a href="{{ route('owner.laporan') }}" class="{{ request()->routeIs('owner.laporan') ? 'active' : '' }}"><span class="material-symbols-outlined">analytics</span><span>Laporan & Analitik</span></a>
