@@ -1,17 +1,6 @@
 @import './auth/login.css';
 
 
-@import './cs/dashboard.css';
-@import './cs/customer.css';
-@import './cs/order.css';
-@import './cs/order-detail.css';
-@import './cs/work-order.css';
-@import './cs/invoice-pembayaran.css';
-@import './tracking.css';
-@import './cs/notification.css';
-@import './cs/profile.css';
-
-@import './produksi/produksi.css';
 
 
 /* ==========================================================
@@ -112,13 +101,6 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed !important; }
 .cs-wo-file-link.is-unavailable small {
     color: #9A9696;
     font-size: 10px;
-}
-
-@media (max-width: 900px) {
-    .cs-shell,
-    body.sidebar-collapsed .cs-shell {
-        margin-left: 0;
-    }
 }
 
 

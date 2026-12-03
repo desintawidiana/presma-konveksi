@@ -1,0 +1,367 @@
+
+/* ==========================================================
+   CUSTOMER SERVICE — GLOBAL WORKSPACE LAYOUT
+   Mengikuti pola sidebar dan workspace Owner.
+========================================================== */
+
+/* DESKTOP: SIDEBAR TERBUKA */
+.cs-sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 256px;
+    z-index: 60;
+}
+
+.cs-shell {
+    position: relative;
+    display: block;
+    width: calc(100% - 256px) !important;
+    max-width: calc(100% - 256px) !important;
+    min-width: 0 !important;
+    min-height: 100vh;
+    margin-left: 256px !important;
+    padding: 0;
+    box-sizing: border-box;
+    transition: width .25s ease, margin-left .25s ease;
+}
+
+/* HEADER DESKTOP */
+.cs-header {
+    position: fixed !important;
+    top: 0;
+    left: 256px !important;
+    right: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    z-index: 120;
+    transition: left .25s ease;
+    box-sizing: border-box;
+}
+
+/* DESKTOP: SIDEBAR COLLAPSED */
+.cs-sidebar.collapsed ~ .cs-shell,
+body.sidebar-collapsed .cs-shell {
+    width: calc(100% - 76px) !important;
+    max-width: calc(100% - 76px) !important;
+    margin-left: 76px !important;
+}
+
+.cs-sidebar.collapsed ~ .cs-shell .cs-header,
+body.sidebar-collapsed .cs-shell .cs-header {
+    left: 76px !important;
+}
+
+/* KONTEN SEMUA HALAMAN */
+.cs-shell > .cs-main,
+.cs-shell > main,
+.cs-shell > section {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.cs-shell,
+.cs-main {
+    min-width: 0;
+}
+
+.cs-main {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* HEADER COMPONENT */
+.cs-header nav {
+    min-width: 0;
+}
+
+.cs-header-actions {
+    flex: 0 0 auto;
+}
+
+.cs-menu-toggle {
+    display: none;
+}
+
+/* BACKDROP */
+.cs-backdrop[hidden] {
+    display: none !important;
+}
+
+.cs-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(18, 18, 18, .42);
+    border: 0;
+    padding: 0;
+}
+
+/* ==========================================================
+   TABLET & MOBILE — MAX 900 PX
+========================================================== */
+
+@media (max-width: 900px) {
+
+    /* Workspace memenuhi viewport */
+    .cs-shell,
+    .cs-sidebar.collapsed ~ .cs-shell,
+    body.sidebar-collapsed .cs-shell {
+        position: relative;
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+    }
+
+    /* Header kembali ke sisi kiri viewport */
+    .cs-header,
+    .cs-sidebar.collapsed ~ .cs-shell .cs-header,
+    body.sidebar-collapsed .cs-shell .cs-header {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 60px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        z-index: 120 !important;
+    }
+
+    /* Sidebar berubah menjadi drawer */
+    .cs-sidebar,
+    .cs-sidebar.collapsed {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: min(82vw, 280px) !important;
+        max-width: 280px !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        transform: translateX(-105%) !important;
+        transition: transform .25s ease !important;
+        z-index: 200 !important;
+        background: #fff !important;
+        box-shadow: 8px 0 28px rgba(0, 0, 0, .12);
+    }
+
+    /* Drawer terbuka */
+    .cs-sidebar.mobile-open,
+    .cs-sidebar.is-open {
+        transform: translateX(0) !important;
+        width: min(82vw, 280px) !important;
+        max-width: 280px !important;
+    }
+
+    /* Jangan warisi tampilan ikon-only desktop */
+    .cs-sidebar.collapsed .cs-brand-text,
+    .cs-sidebar.collapsed .cs-sidebar-label,
+    .cs-sidebar.collapsed .cs-section-label,
+    .cs-sidebar.mobile-open .cs-brand-text,
+    .cs-sidebar.mobile-open .cs-sidebar-label,
+    .cs-sidebar.mobile-open .cs-section-label {
+        display: initial !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    .cs-sidebar.collapsed .cs-sidebar-header,
+    .cs-sidebar.mobile-open .cs-sidebar-header {
+        justify-content: space-between !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+
+    .cs-sidebar.collapsed #cs-sidebar-brand,
+    .cs-sidebar.mobile-open #cs-sidebar-brand {
+        justify-content: flex-start !important;
+    }
+
+    .cs-sidebar.collapsed .cs-sidebar-nav,
+    .cs-sidebar.mobile-open .cs-sidebar-nav {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    .cs-sidebar.collapsed .cs-nav-link,
+    .cs-sidebar.mobile-open .cs-nav-link {
+        justify-content: flex-start !important;
+        min-height: 42px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+
+    .cs-sidebar.collapsed #cs-sidebar-toggle {
+        position: static !important;
+        width: 32px !important;
+        height: 32px !important;
+    }
+
+    .cs-sidebar.collapsed #cs-sidebar-toggle span {
+        transform: none !important;
+    }
+
+    /* Tombol hamburger */
+    .cs-menu-toggle {
+        display: inline-flex !important;
+        flex: 0 0 36px;
+        width: 36px !important;
+        height: 36px !important;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #830909;
+    }
+
+    /* Breadcrumb */
+    .cs-header nav[aria-label="Breadcrumb"] {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        gap: 5px !important;
+        white-space: nowrap;
+        font-size: 11px !important;
+    }
+
+    .cs-header nav[aria-label="Breadcrumb"] a,
+    .cs-header nav[aria-label="Breadcrumb"] > span:not([aria-current]) {
+        display: none;
+    }
+
+    .cs-header nav[aria-label="Breadcrumb"] [aria-current="page"] {
+        display: block;
+        min-width: 0;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Header actions */
+    .cs-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px !important;
+    }
+
+    .cs-header-actions [data-user-name],
+    .cs-header-actions .cs-profile-role {
+        display: none;
+    }
+
+    /* Dropdown */
+    .cs-header-dropdown {
+        position: fixed !important;
+        top: 66px !important;
+        right: 8px !important;
+        left: auto !important;
+        width: min(320px, calc(100vw - 16px)) !important;
+        max-width: calc(100vw - 16px);
+        max-height: min(70dvh, 520px);
+        overflow-y: auto;
+        z-index: 330 !important;
+    }
+
+    /* Konten tidak tertutup header */
+    .cs-main {
+        padding-top: 76px !important;
+    }
+
+    body.cs-mobile-menu-open {
+        overflow: hidden;
+    }
+
+    .cs-backdrop:not([hidden]) {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 190 !important;
+        background: rgba(17, 24, 39, .42) !important;
+    }
+}
+
+/* ==========================================================
+   HP
+========================================================== */
+
+@media (max-width: 640px) {
+
+    .cs-main {
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+
+    .cs-main h1 {
+        font-size: 21px !important;
+        line-height: 1.3 !important;
+    }
+
+    .cs-main h2 {
+        font-size: 17px !important;
+    }
+
+    .cs-main .overflow-x-auto,
+    .cs-main .table-responsive {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .cs-main table {
+        min-width: 620px;
+    }
+
+    .cs-main .grid {
+        min-width: 0;
+    }
+
+    .cs-main :is(input, select, textarea) {
+        max-width: 100%;
+    }
+}
+
+/* HP kecil */
+@media (max-width: 380px) {
+
+    .cs-header {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    .cs-header-actions {
+        gap: 3px !important;
+    }
+
+    .cs-header-actions [data-user-initials] {
+        width: 30px !important;
+        height: 30px !important;
+    }
+
+    .cs-main {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .cs-shell,
+    .cs-header,
+    .cs-sidebar {
+        transition: none !important;
+    }
+}

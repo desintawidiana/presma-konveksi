@@ -1,0 +1,192 @@
+/* ==========================================================
+   CS MOBILE FIXES — dropdown header + dashboard actions
+   Scoped only to Customer Service. Owner/Produksi unaffected.
+   ========================================================== */
+
+.cs-header {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.cs-header > nav,
+.cs-header > div {
+  min-width: 0;
+}
+
+/* Keep dropdowns above the page and prevent viewport clipping. */
+.cs-header .cs-header-dropdown {
+  z-index: 90;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 640px) {
+  .cs-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: 56px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+  }
+
+  .cs-header #cs-menu-toggle {
+    display: inline-flex !important;
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Breadcrumb: show only the active page, avoiding collisions. */
+  .cs-header > nav[aria-label="Breadcrumb"] {
+    flex: 1 1 auto !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    gap: 4px !important;
+    font-size: 11px !important;
+  }
+
+  .cs-header > nav[aria-label="Breadcrumb"] > a,
+  .cs-header > nav[aria-label="Breadcrumb"] > span:not([aria-current="page"]) {
+    display: none !important;
+  }
+
+  .cs-header > nav[aria-label="Breadcrumb"] > span[aria-current="page"] {
+    display: block !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .cs-header > .flex.items-center.gap-4 {
+    flex: 0 0 auto !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+  }
+
+  .cs-header > .flex.items-center.gap-4 > .relative:first-child > button {
+    width: 34px !important;
+    height: 36px !important;
+  }
+
+  /* Keep avatar visible, hide long name/role copy on narrow phones. */
+  .cs-header > .flex.items-center.gap-4 > .relative:last-child > button {
+    gap: 4px !important;
+    padding: 2px 3px !important;
+  }
+
+  .cs-header [data-user-name],
+  .cs-header [data-user-name] + span,
+  .cs-header > .flex.items-center.gap-4 > .relative:last-child .flex.flex-col {
+    display: none !important;
+  }
+
+  .cs-header .cs-header-dropdown {
+    position: fixed !important;
+    top: 62px !important;
+    right: 8px !important;
+    left: auto !important;
+    width: min(360px, calc(100vw - 16px)) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 78px) !important;
+    margin: 0 !important;
+    transform: none !important;
+    border-radius: 12px !important;
+    z-index: 100 !important;
+  }
+
+  /* Dashboard heading and action buttons: no squeezed text. */
+  .cs-dashboard-page > div > div {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    padding-top: 16px !important;
+  }
+
+  .cs-dashboard-page > div > div > div:first-child > div:first-child {
+    gap: 14px !important;
+  }
+
+  .cs-dashboard-page > div > div > div:first-child > div:first-child > div:last-child {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+
+  .cs-dashboard-page > div > div > div:first-child > div:first-child > div:last-child > button,
+  .cs-dashboard-page > div > div > div:first-child > div:first-child > div:last-child > a {
+    box-sizing: border-box !important;
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    height: auto !important;
+    padding: 8px 9px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    text-align: center !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .cs-dashboard-page > div > div > div:first-child > div:first-child > div:last-child > button span,
+  .cs-dashboard-page > div > div > div:first-child > div:first-child > div:last-child > a span {
+    min-width: 0 !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+  }
+
+  .cs-dashboard-page > div > div > div:first-child > div:first-child > div:last-child .material-symbols-outlined {
+    flex: 0 0 auto !important;
+    font-size: 17px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .cs-dashboard-page > div > div > div:first-child > div:first-child > div:last-child {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cs-header > .flex.items-center.gap-4 {
+    gap: 4px !important;
+  }
+}
+
+
+/* V6 — Header menus stay clickable above Work Order drawer and overlay. */
+.cs-header { position: fixed !important; z-index: 300 !important; isolation: isolate; }
+.cs-header .cs-header-dropdown { z-index: 330 !important; pointer-events: auto !important; }
+.cs-header .cs-header-dropdown.hidden { display: none !important; }
+.cs-header .cs-header-dropdown:not(.hidden) { display: block !important; }
+
+/* Customer action buttons use the same 44px control height as Order. */
+.cs-customer-page .cs-customer-header-actions {
+  display: flex; align-items: center; gap: 8px;
+}
+.cs-customer-page .cs-customer-header-actions .cs-order-header-btn {
+  box-sizing: border-box; min-height: 44px; height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 0 14px; line-height: 1.2; white-space: normal;
+}
+@media (max-width: 640px) {
+  .cs-customer-page .cs-customer-header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cs-customer-page .cs-customer-header-actions .cs-order-header-btn { width: 100%; min-width: 0; height: auto; min-height: 52px; padding: 8px 10px; text-align: center; }
+  .cs-customer-page .cs-customer-header-actions .cs-order-header-btn span:last-child { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .cs-customer-page .cs-customer-header-actions { grid-template-columns: 1fr; }
+  .cs-customer-page .cs-customer-header-actions .cs-order-header-btn { min-height: 44px; }
+}
