@@ -218,56 +218,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (feedback) feedback.textContent = 'Pengaturan demo tersimpan di browser.';
   });
 
-  // Status notifikasi
-  const notifKey = 'presma-owner-notif-read';
-  let read = new Set();
-
-  try {
-      read = new Set(JSON.parse(localStorage.getItem(notifKey) || '[]'));
-  } catch {
-      read = new Set();
-  }
-
-  const renderNotifs = () => {
-      document.querySelectorAll('[data-notif]').forEach((notification) => {
-          const done = read.has(notification.dataset.notif);
-          notification.classList.toggle('unread', !done);
-
-          const button = notification.querySelector('[data-read]');
-          if (button) button.hidden = done;
-      });
-
-      const counter = document.getElementById('owner-unread-count');
-      if (counter) {
-          counter.textContent =
-              `${document.querySelectorAll('[data-notif].unread').length} belum dibaca`;
-      }
-  };
-
-  const saveNotifs = () => {
-      localStorage.setItem(notifKey, JSON.stringify([...read]));
-      renderNotifs();
-  };
-
-  document.querySelectorAll('[data-read]').forEach((button) => {
-      button.addEventListener('click', () => {
-          const notification = button.closest('[data-notif]');
-          if (notification) {
-              read.add(notification.dataset.notif);
-              saveNotifs();
-          }
-      });
-  });
-
-  document.getElementById('owner-mark-all-read')?.addEventListener('click', () => {
-      document.querySelectorAll('[data-notif]').forEach((notification) => {
-          read.add(notification.dataset.notif);
-      });
-      saveNotifs();
-  });
-
-  renderNotifs();
-
   // Ekspor laporan CSV demo
   document.getElementById('owner-report-export')?.addEventListener('click', () => {
       const rows = [

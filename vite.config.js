@@ -33,6 +33,10 @@ export default defineConfig({
                 'resources/css/owner/profil.css',
                 'resources/js/owner/order.js',
 
+                // Notifikasi (lonceng header + halaman) untuk semua peran
+                'resources/css/notifikasi.css',
+                'resources/js/notifikasi.js',
+
                 // Layout Produksi (layout/produksi.blade.php)
                 'resources/css/produksi/produksi.css',
                 'resources/js/produksi/produksi.js',

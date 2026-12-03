@@ -3,7 +3,6 @@
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FormOrderController;
 use App\Http\Controllers\Api\InvoiceController;
-use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\PelangganController;
 use App\Http\Controllers\Api\PembayaranController;
 use App\Http\Controllers\Api\PesananController;
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\StokController;
 use App\Http\Controllers\Api\PembelianController;
 use App\Http\Controllers\Api\InventarisController;
-use App\Http\Controllers\Api\NotifikasiProduksiController;
+use App\Http\Controllers\Api\NotifikasiController;
 use App\Http\Controllers\Api\OwnerController;
 use App\Http\Controllers\Api\OwnerLaporanController;
 use App\Http\Controllers\Api\KaryawanController;
@@ -44,7 +43,8 @@ Route::get('/tracking/{kode}', [TrackingController::class, 'show'])
 Route::middleware(['web', 'auth', 'db.user'])->group(function () {
 
     Route::get('/user', fn (Request $request) => $request->user());
-    Route::get('/notifikasi', [LaporanController::class, 'notifikasi']);
+    Route::get('/notifikasi', [NotifikasiController::class, 'index']);
+    Route::post('/notifikasi/dibaca', [NotifikasiController::class, 'tandaiDibaca']);
 
     // --- Profil milik sendiri (semua peran) ---
     Route::get('/profil', [ProfilController::class, 'show']);
@@ -124,15 +124,13 @@ Route::middleware(['web', 'auth', 'db.user'])->group(function () {
         Route::post('/stok/opname', [StokController::class, 'opname']);
         Route::post('/pembelian', [PembelianController::class, 'store']);
         Route::post('/pembelian/{id}/terima', [PembelianController::class, 'terima']);
-        Route::get('/notifikasi-produksi', [NotifikasiProduksiController::class, 'index']);
     });
 
-    // --- Owner saja: koreksi/hapus pembayaran & laporan ---
+    // --- Owner saja: koreksi/hapus pembayaran ---
     Route::middleware('peran:OWNER')->group(function () {
         Route::put('/pembayaran/{pembayaran}', [PembayaranController::class, 'update']);
         Route::delete('/pembayaran/{pembayaran}', [PembayaranController::class, 'destroy']);
 
-        Route::get('/laporan/{nama}', [LaporanController::class, 'tampil']);
         Route::post('/pembelian/{id}/setujui', [PembelianController::class, 'setujui']);
         Route::post('/pembelian/{id}/tolak', [PembelianController::class, 'tolak']);
         

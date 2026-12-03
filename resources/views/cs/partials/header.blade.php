@@ -1,3 +1,4 @@
+@vite(['resources/css/notifikasi.css', 'resources/js/notifikasi.js'])
 <header
     class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg cs-header">
 
@@ -34,68 +35,22 @@
     <!-- Header Actions -->
     <div class="flex items-center gap-4 shrink-0">
 
-        <!-- NOTIFIKASI -->
-        <div class="relative">
-            <button type="button" onclick="toggleCsMenu('cs-notification-menu')"
+        <!-- NOTIFIKASI (data dari /api/notifikasi, diisi resources/js/notifikasi.js) -->
+        <div class="relative" data-nf-bell="CS">
+            <button type="button" onclick="toggleCsMenu('cs-notification-menu')" aria-label="Notifikasi"
                 class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-surface-container-high text-secondary hover:text-on-surface transition-colors">
-
-                <span class="material-symbols-outlined text-[20px]">
-                    notifications
-                </span>
-
-                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container"></span>
+                <span class="material-symbols-outlined text-[20px]">notifications</span>
+                <span class="nf-badge" data-nf-badge></span>
             </button>
 
-            <!-- Dropdown Notifikasi -->
             <div id="cs-notification-menu"
                 class="cs-header-dropdown hidden absolute right-0 top-12 w-80 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden">
-
-                <div class="flex justify-between items-center px-4 py-3 border-b">
-                    <strong class="text-sm text-gray-800">Notifikasi</strong>
-                    <span class="text-xs text-primary font-semibold">3 Baru</span>
+                <div class="nf-dd-head">
+                    <strong>Notifikasi</strong>
+                    <span class="nf-dd-count" data-nf-count></span>
                 </div>
-
-                <div class="max-h-80 overflow-y-auto">
-
-                    <div class="flex gap-3 p-4 border-b bg-purple-50/50">
-                        <span class="material-symbols-outlined text-primary">shopping_bag</span>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Pesanan Baru</p>
-                            <p class="text-xs text-gray-500 mt-1">
-                                Ada pesanan baru yang perlu diperiksa.
-                            </p>
-                            <span class="text-[11px] text-gray-400">5 menit yang lalu</span>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-3 p-4 border-b bg-purple-50/50">
-                        <span class="material-symbols-outlined text-primary">payments</span>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Pembayaran Dikonfirmasi</p>
-                            <p class="text-xs text-gray-500 mt-1">
-                                Pelanggan telah melakukan pembayaran.
-                            </p>
-                            <span class="text-[11px] text-gray-400">20 menit yang lalu</span>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-3 p-4 bg-purple-50/50">
-                        <span class="material-symbols-outlined text-primary">precision_manufacturing</span>
-                        <div>
-                            <p class="text-sm font-semibold text-gray-800">Update Produksi</p>
-                            <p class="text-xs text-gray-500 mt-1">
-                                Terdapat perubahan tahapan pengerjaan.
-                            </p>
-                            <span class="text-[11px] text-gray-400">1 jam yang lalu</span>
-                        </div>
-                    </div>
-
-                </div>
-
-                <a href="{{ route('cs.notification') }}"
-                    class="block text-center text-xs font-semibold text-primary py-3 hover:bg-gray-50">
-                    Lihat semua notifikasi
-                </a>
+                <div class="nf-dd-list" data-nf-list><p class="nf-dd-empty">Memuat...</p></div>
+                <a href="{{ route('cs.notification') }}" class="nf-dd-foot">Lihat semua notifikasi</a>
             </div>
         </div>
 
