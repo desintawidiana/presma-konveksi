@@ -9,6 +9,7 @@ import './cs/work-order.js';
 import './cs/invoice-pembayaran.js';
 import './tracking.js';
 import './cs/profile.js';
+import './cs/salin-tautan.js';
 
 import './produksi/produksi.js';
 

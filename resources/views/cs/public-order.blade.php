@@ -1212,7 +1212,7 @@
                             class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary text-white hover:bg-primary-hover text-[11px] font-bold transition"
                             aria-label="Salin kode tracking">
                             <span class="material-symbols-outlined text-sm">content_copy</span>
-                            <span id="copyTrackingCodeLabel"></span>
+                            <span id="copyTrackingCodeLabel">Salin</span>
                         </button>
                     </div>
                 </div>
@@ -1239,7 +1239,7 @@
                 <a id="modalTrackPageLink"
                     class="w-full h-11 rounded-xl bg-white border border-primary/40 hover:bg-primary-tint text-primary font-bold text-xs flex items-center justify-center gap-2 transition"
                     href="{{ route('order.cek') }}">Cek Status Pesanan di Website</a>
-                <button type="button" onclick="window.print()"
+                <button type="button" onclick="cetakBukti()"
                     class="w-full h-11 rounded-xl bg-white border border-outline-variant hover:border-primary hover:bg-surface text-on-surface font-semibold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-sm">
                     <span class="material-symbols-outlined text-base text-primary">print</span>
                     <span class="">Cetak / Unduh Bukti Formulir (.PDF)</span>
@@ -1812,6 +1812,120 @@
                 }
             };
         })();
+    </script>
+
+    <script>
+        // Tombol salin kode tracking pada kotak "Pesanan Berhasil Dikirim".
+        window.copyTrackingCode = async function () {
+            const kode = (document.getElementById('modalTrackingCode')?.textContent || '').trim();
+            const label = document.getElementById('copyTrackingCodeLabel');
+            if (!kode || kode === '-') return;
+
+            const tampil = (teks) => {
+                if (!label) return;
+                label.textContent = teks;
+                setTimeout(() => { label.textContent = 'Salin'; }, 2000);
+            };
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(kode);
+                } else {
+                    // Cadangan untuk alamat yang bukan HTTPS (selain localhost).
+                    const area = document.createElement('textarea');
+                    area.value = kode;
+                    area.style.position = 'fixed';
+                    area.style.opacity = '0';
+                    document.body.appendChild(area);
+                    area.select();
+                    const berhasil = document.execCommand('copy');
+                    area.remove();
+                    if (!berhasil) throw new Error('Gagal menyalin');
+                }
+                tampil('Tersalin');
+            } catch (err) {
+                window.prompt('Salin kode tracking ini secara manual:', kode);
+            }
+        };
+
+        // Cetak / unduh bukti pengajuan: dibuat khusus satu lembar, bukan mencetak seluruh halaman.
+        window.cetakBukti = function () {
+            const ambil = (id) => (document.getElementById(id)?.textContent || '-').trim();
+            const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+
+            const kodeOrder = ambil('modalOrderCode');
+            const tracking = ambil('modalTrackingCode');
+            const jumlah = ambil('modalQty');
+            const produk = ambil('modalProduct');
+            const tautan = document.getElementById('modalTrackPageLink')?.href || '';
+            const waktu = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+
+            const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Bukti Pengajuan Pesanan ${esc(kodeOrder)}</title>
+<style>
+    @@page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #191c1c; font-size: 13px; line-height: 1.5; margin: 0; }
+    .kop { border-bottom: 3px solid #830909; padding-bottom: 10px; margin-bottom: 18px; }
+    .kop strong { font-size: 20px; color: #830909; letter-spacing: .5px; }
+    .kop span { display: block; font-size: 11px; color: #625b5b; }
+    h1 { font-size: 17px; margin: 0 0 4px; }
+    .sub { color: #625b5b; margin: 0 0 16px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    td { padding: 9px 10px; border: 1px solid #d9dddd; vertical-align: top; }
+    td:first-child { width: 36%; background: #f6f8f8; color: #625b5b; }
+    .kode { font-family: "Courier New", monospace; font-weight: bold; word-break: break-all; }
+    .catatan { border: 1px solid #d9dddd; padding: 10px 12px; font-size: 12px; color: #444; }
+    .catatan p { margin: 0 0 6px; }
+    .tautan { word-break: break-all; color: #830909; }
+    .kaki { margin-top: 22px; font-size: 11px; color: #766d6d; text-align: center; }
+</style>
+</head>
+<body>
+    <div class="kop">
+        <strong>PRESMA KONVEKSI</strong>
+        <span>Spesialis Korsa, PDH, Jaket, Kaos &amp; Merchandise &middot; Hotline +62 851-7715-4445</span>
+    </div>
+    <h1>Bukti Pengajuan Pesanan</h1>
+    <p class="sub">Dicetak pada ${esc(waktu)}</p>
+    <table>
+        <tr><td>Nomor Pengajuan</td><td class="kode">${esc(kodeOrder)}</td></tr>
+        <tr><td>Kode Tracking</td><td class="kode">${esc(tracking)}</td></tr>
+        <tr><td>Produk</td><td>${esc(produk)}</td></tr>
+        <tr><td>Jumlah</td><td>${esc(jumlah)}</td></tr>
+        <tr><td>Status</td><td>Menunggu verifikasi CS (1&times;24 jam kerja via WhatsApp)</td></tr>
+    </table>
+    <div class="catatan">
+        <p><strong>Cara memantau pesanan</strong></p>
+        <p>Simpan kode tracking di atas, lalu cek status pesanan kapan saja melalui:</p>
+        <p class="tautan">${esc(tautan)}</p>
+    </div>
+    <p class="kaki">Dokumen ini dibuat otomatis oleh sistem Presma Konveksi sebagai bukti pengajuan pesanan.</p>
+</body>
+</html>`;
+
+            const bingkai = document.createElement('iframe');
+            bingkai.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+            document.body.appendChild(bingkai);
+
+            const dok = bingkai.contentWindow.document;
+            dok.open();
+            dok.write(html);
+            dok.close();
+
+            const hapus = () => { if (bingkai.parentNode) bingkai.remove(); };
+            bingkai.contentWindow.onafterprint = hapus;
+            setTimeout(() => {
+                bingkai.contentWindow.focus();
+                bingkai.contentWindow.print();
+            }, 300);
+            setTimeout(hapus, 120000);
+        };
     </script>
 </body>
 

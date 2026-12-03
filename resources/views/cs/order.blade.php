@@ -17,6 +17,12 @@
                         class="cs-order-header-btn inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-title-sm text-title-sm font-medium border border-[#D9DADB] transition-colors shadow-sm"><span
                             class="material-symbols-outlined text-[18px] text-emerald-700">file_download</span><span
                             class="">Export Data (.CSV)</span></button>
+                    <button type="button" data-salin-tautan="{{ route('order.form') }}"
+                        title="Salin tautan form agar pelanggan bisa mengisi pesanannya sendiri"
+                        class="cs-order-header-btn inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-title-sm text-title-sm font-medium border border-[#D9DADB] transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">link</span>
+                        <span>Salin Tautan Form Pelanggan</span>
+                    </button>
                     <a href="{{ route('cs.order.baru') }}" id="csOrderNewBtn"
                         class="cs-order-header-btn inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-[#830909] hover:bg-[#A10B0B] text-white font-title-sm text-title-sm font-semibold transition-all shadow-sm">
                         <span class="material-symbols-outlined text-[18px]">add_circle</span>

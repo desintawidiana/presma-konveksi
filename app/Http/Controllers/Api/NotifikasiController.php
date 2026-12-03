@@ -228,7 +228,7 @@ class NotifikasiController extends Controller
 
         return match ($peran) {
             'PRODUKSI' => $pesanan
-                ? [route('produksi.proses', [], false), 'Buka Produksi']
+                ? [route('produksi.proses', [], false) . '?id=' . $ref, 'Buka Produksi']
                 : [route('produksi.stok', [], false), 'Lihat Stok'],
             'OWNER' => $pesanan
                 ? [route('cs.order.detail', [], false) . '?id=' . $ref, 'Lihat Pesanan']
