@@ -1,13 +1,18 @@
-@vite(['resources/css/notifikasi.css', 'resources/js/notifikasi.js'])
-<header
-    class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg cs-header">
 
-    <button aria-expanded="false" aria-label="Buka navigasi Customer Service" class="cs-menu-toggle" id="cs-menu-toggle"
+@vite(['resources/css/notifikasi.css', 'resources/js/notifikasi.js'])
+
+<header
+    class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-[120] flex items-center justify-between px-space-lg cs-header">
+
+    <button aria-expanded="false"
+        aria-label="Buka navigasi Customer Service"
+        class="cs-menu-toggle"
+        id="cs-menu-toggle"
         type="button">
         <span class="material-symbols-outlined">menu</span>
     </button>
 
-    <!-- Breadcrumb: nama modul dan halaman aktif -->
+    <!-- Breadcrumb -->
     @php
         $csCurrentPage = match (true) {
             request()->routeIs('dashboard.cs', 'cs.preview') => 'Dashboard',
@@ -24,84 +29,138 @@
             default => trim($__env->yieldContent('title')) ?: 'Customer Service',
         };
     @endphp
-    <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-2 text-[12px] sm:text-[13px]">
-        <a href="{{ route('dashboard.cs') }}" class="whitespace-nowrap text-secondary transition-colors hover:text-[#830909]">Presma Operations</a>
-        <span class="material-symbols-outlined text-[15px] text-[#A39A9A]" aria-hidden="true">chevron_right</span>
-        <span class="whitespace-nowrap text-secondary">Customer Service</span>
-        <span class="material-symbols-outlined text-[15px] text-[#A39A9A]" aria-hidden="true">chevron_right</span>
-        <span class="truncate font-semibold text-on-surface" aria-current="page">{{ $csCurrentPage }}</span>
+
+    <nav aria-label="Breadcrumb"
+        class="flex min-w-0 items-center gap-2 text-[12px] sm:text-[13px]">
+
+        <span class="whitespace-nowrap text-secondary">
+            Customer Service
+        </span>
+
+        <span class="material-symbols-outlined text-[15px] text-[#A39A9A]"
+            aria-hidden="true">
+            chevron_right
+        </span>
+
+        <span class="truncate font-semibold text-on-surface" aria-current="page">
+            {{ $csCurrentPage }}
+        </span>
     </nav>
 
     <!-- Header Actions -->
     <div class="flex items-center gap-4 shrink-0">
 
-        <!-- NOTIFIKASI (data dari /api/notifikasi, diisi resources/js/notifikasi.js) -->
+        <!-- NOTIFIKASI -->
         <div class="relative" data-nf-bell="CS">
-            <button type="button" onclick="toggleCsMenu('cs-notification-menu')" aria-label="Notifikasi"
-                class="relative flex items-center justify-center w-9 h-9 rounded-lg hover:bg-surface-container-high text-secondary hover:text-on-surface transition-colors">
-                <span class="material-symbols-outlined text-[20px]">notifications</span>
+
+            <button
+                type="button"
+                aria-label="Buka notifikasi"
+                aria-controls="cs-notification-menu"
+                aria-expanded="false"
+                onclick="event.stopPropagation(); const menu=document.getElementById('cs-notification-menu'); document.querySelectorAll('.cs-header-dropdown').forEach(el=>{if(el!==menu)el.classList.add('hidden')}); menu?.classList.toggle('hidden'); this.setAttribute('aria-expanded', String(!menu?.classList.contains('hidden')));"
+                class="relative z-[1] flex items-center justify-center w-9 h-9 rounded-lg hover:bg-surface-container-high text-secondary hover:text-on-surface transition-colors">
+
+                <span class="material-symbols-outlined text-[20px]">
+                    notifications
+                </span>
+
                 <span class="nf-badge" data-nf-badge></span>
             </button>
 
+            <!-- Dropdown Notifikasi -->
             <div id="cs-notification-menu"
                 class="cs-header-dropdown hidden absolute right-0 top-12 w-80 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden">
+
                 <div class="nf-dd-head">
                     <strong>Notifikasi</strong>
                     <span class="nf-dd-count" data-nf-count></span>
                 </div>
-                <div class="nf-dd-list" data-nf-list><p class="nf-dd-empty">Memuat...</p></div>
-                <a href="{{ route('cs.notification') }}" class="nf-dd-foot">Lihat semua notifikasi</a>
+
+                <div class="nf-dd-list" data-nf-list>
+                    <p class="nf-dd-empty">Memuat...</p>
+                </div>
+
+                <a href="{{ route('cs.notification') }}" class="nf-dd-foot">
+                    Lihat semua notifikasi
+                </a>
             </div>
         </div>
 
         <!-- PROFIL CS -->
-        <div class="relative">
+        @php
+            $csUserName = auth()->user()->nama ?? 'Customer Service';
+            $csUserLogin = auth()->user()->username ?? '-';
+        @endphp
 
-            <button type="button" onclick="toggleCsMenu('cs-profile-menu')"
-                class="flex items-center gap-2.5 pl-1.5 pr-2.5 py-1 rounded-full hover:bg-surface-container-high transition-colors cursor-pointer select-none">
+        <div class="cs-dropdown-wrap">
 
-                <div
-                    class="w-8 h-8 rounded-full bg-primary-container text-on-primary font-bold text-label-sm flex items-center justify-center shrink-0 tracking-wider shadow-sm" data-user-initials>
-                    {{ strtoupper(mb_substr(auth()->user()->nama ?? 'CS', 0, 2)) }}
-                </div>
+            <button
+                type="button"
+                class="cs-profile-toggle"
+                id="cs-profile-toggle"
+                aria-expanded="false"
+                aria-controls="cs-profile-menu"
+                onclick="event.stopPropagation(); const menu=document.getElementById('cs-profile-menu'); const isOpen=!menu.classList.contains('hidden'); document.querySelectorAll('.cs-header-dropdown, .cs-profile-dropdown').forEach(el=>el.classList.add('hidden')); menu.classList.toggle('hidden', isOpen); this.setAttribute('aria-expanded', String(!isOpen));">
 
-                <div class="flex flex-col text-left leading-tight">
-                    <span class="font-title-sm text-title-sm text-on-surface font-semibold" data-user-name>
-                        {{ auth()->user()->nama ?? 'Pengguna' }}
-                    </span>
-                    <span class="font-label-sm text-label-sm text-secondary">
-                        Customer Service
-                    </span>
-                </div>
+                <span class="cs-avatar">
+                    {{ strtoupper(substr($csUserName, 0, 2)) }}
+                </span>
 
-                <span class="material-symbols-outlined text-secondary text-[18px] ml-0.5">
+                <span class="cs-profile-copy">
+                    <b>{{ $csUserName }}</b>
+                    <small>Customer Service</small>
+                </span>
+
+                <span class="material-symbols-outlined">
                     arrow_drop_down
                 </span>
             </button>
 
             <!-- Dropdown Profil -->
-            <div id="cs-profile-menu"
-                class="cs-header-dropdown hidden absolute right-0 top-12 w-56 bg-white rounded-xl shadow-xl border border-gray-100 p-2">
+            <div class="cs-dropdown cs-profile-dropdown hidden"
+                id="cs-profile-menu">
 
-                <a href="{{ route('cs.profile') }}"
-                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50">
-                    <span class="material-symbols-outlined text-lg">person</span>
+                <div class="cs-dropdown-user">
+                    <b>{{ $csUserName }}</b>
+                    <small>{{ $csUserLogin }}</small>
+                </div>
+
+                <a href="{{ route('cs.profile') }}">
+                    <span class="material-symbols-outlined">
+                        account_circle
+                    </span>
                     Profil Saya
                 </a>
 
-                <div class="border-t my-2"></div>
-
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit"
-                        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-500 hover:bg-red-50">
-                        <span class="material-symbols-outlined text-lg">logout</span>
-                        Keluar
+
+                    <button type="submit">
+                        <span class="material-symbols-outlined">
+                            logout
+                        </span>
+                        Keluar Akun
                     </button>
                 </form>
-
             </div>
         </div>
-
     </div>
 </header>
+
+<script>
+    // Menutup dropdown ketika pengguna klik di luar header
+    document.addEventListener('click', function () {
+        document.querySelectorAll(
+            '.cs-header-dropdown, .cs-profile-dropdown'
+        ).forEach(function (menu) {
+            menu.classList.add('hidden');
+        });
+
+        document.querySelectorAll(
+            '#cs-profile-toggle, [aria-controls="cs-notification-menu"]'
+        ).forEach(function (button) {
+            button.setAttribute('aria-expanded', 'false');
+        });
+    });
+</script>

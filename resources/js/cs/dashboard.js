@@ -2,43 +2,9 @@
 import { api, esc, rupiah, tanggal, waLink, badge, GAYA_ALUR, toast } from './api.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-    // ----- menu samping (mobile) ------------------------------------------------
-    const sidebar = document.getElementById('cs-sidebar');
-    const toggle = document.getElementById('cs-menu-toggle');
-    const backdrop = document.getElementById('cs-backdrop');
-    const closeMenu = () => {
-        sidebar?.classList.remove('is-open');
-        if (backdrop) backdrop.hidden = true;
-        toggle?.setAttribute('aria-expanded', 'false');
-    };
-    toggle?.addEventListener('click', () => {
-        const open = sidebar?.classList.toggle('is-open') ?? false;
-        if (backdrop) backdrop.hidden = !open;
-        toggle.setAttribute('aria-expanded', String(open));
-    });
-    backdrop?.addEventListener('click', closeMenu);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-    document.querySelectorAll('.cs-sidebar a[href="#"]').forEach((l) => l.addEventListener('click', (e) => e.preventDefault()));
+    // Navigasi global CS dikelola oleh resources/js/cs/cs.js.
 
     // ----- hanya jalan di halaman dashboard (ada tabel #csDashRows) --------------
-   // ----- SIDEBAR COLLAPSE DESKTOP -----
-const sidebarToggle = document.getElementById('cs-sidebar-toggle');
-
-sidebarToggle?.addEventListener('click', () => {
-    if (window.innerWidth <= 900) return;
-
-    document.body.classList.toggle('cs-sidebar-collapsed');
-
-    const isCollapsed = document.body.classList.contains('cs-sidebar-collapsed');
-
-    sidebarToggle.title = isCollapsed ? 'Buka sidebar' : 'Tutup sidebar';
-    sidebarToggle.setAttribute(
-        'aria-label',
-        isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'
-    );
-});
-
-// ----- hanya jalan di halaman dashboard -----
 const rowsEl = document.getElementById('csDashRows');
 if (!rowsEl) return;
 

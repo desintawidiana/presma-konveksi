@@ -916,3 +916,59 @@
     min-width: 230px;
     max-width: none;
 }
+
+/* Alur pesanan bergeser: tombol panah + seret */
+.tracking-board-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tracking-board-nav {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.tracking-board-nav button {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d9dadb;
+    border-radius: 8px;
+    background: #fff;
+    color: #830909;
+    cursor: pointer;
+    transition: background-color .18s ease, opacity .18s ease;
+}
+
+.tracking-board-nav button:hover:not(:disabled) {
+    background: #f7e7e7;
+}
+
+.tracking-board-nav button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.tracking-board-nav .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.tracking-board {
+    cursor: grab;
+}
+
+.tracking-board.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+}
+
+@media (max-width: 560px) {
+    .tracking-board-controls {
+        align-self: stretch;
+        justify-content: space-between;
+    }
+}

@@ -29,6 +29,44 @@ document.addEventListener('DOMContentLoaded', () => {
         return isNaN(x) ? esc(d) : x.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
     };
 
+    // Pemetaan tahap produksi -> bahan yang dipakai di tahap itu (sama dengan halaman Inventaris).
+    // kata: null berarti semua bahan tampil di tahap tersebut.
+    const TAHAP_BAHAN = [
+        { nama: 'Persiapan/Pembelian Bahan', kata: null },
+        { nama: 'Cutting', kata: ['kain'] },
+        { nama: 'Jahit/Bordir/Sablon', kata: ['kain', 'benang', 'aksesori', 'resleting', 'kancing', 'label', 'tinta'] },
+        { nama: 'Finishing', kata: ['benang', 'aksesori', 'label', 'kancing'] },
+        { nama: 'QC', kata: ['plastik'] },
+        { nama: 'Packing', kata: ['packing', 'plastik', 'kardus', 'box', 'lakban'] }
+    ];
+    const KATEGORI_PEMBELIAN = ['PRODUKSI', 'VENDOR']; // kategori yang menampilkan detail pembelian bahan
+    const MAKS_FOTO = 5 * 1024 * 1024;
+    let daftarBahan = null; // dimuat sekali dari /api/owner/inventaris
+
+    const bahanCocokTahap = (b, tahap) => {
+        const t = TAHAP_BAHAN.find(x => x.nama === tahap);
+        if (!t || !t.kata) return true;
+        const teks = `${b.jenis_bahan || ''} ${b.nama || ''}`.toLowerCase();
+        return t.kata.some(k => teks.includes(k));
+    };
+
+    // Alamat foto bukti: jalur relatif dari database dilayani lewat /storage.
+    const urlBukti = path => {
+        if (!path) return '';
+        const p = String(path);
+        if (/^(https?:)?\/\//.test(p) || p.startsWith('/')) return p;
+        return '/storage/' + p.replace(/^storage\//, '');
+    };
+    const sel = t => t.bukti || t.bukti_bayar || t.bukti_url || t.struk || '';
+    const buktiHtml = t => {
+        const u = urlBukti(sel(t));
+        if (!u) return '<span class="finance-proof-empty">—</span>';
+        const pdf = /\.pdf($|\?)/i.test(u);
+        return `<a class="finance-proof" href="${esc(u)}" target="_blank" rel="noopener" title="Lihat bukti">${pdf
+            ? '<span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>'
+            : `<img src="${esc(u)}" alt="Bukti ${esc(t.keterangan)}" loading="lazy">`}</a>`;
+    };
+
     const hariIni = new Date().toLocaleDateString('en-CA');
     const p = $('finance-period'), r = $('finance-range'), svg = $('finance-chart');
     p.value = hariIni.slice(0, 7);
@@ -86,12 +124,16 @@ document.addEventListener('DOMContentLoaded', () => {
         $('k-rows').innerHTML = j.transaksi.map(t => {
             const tanda = t.state === 'masuk' ? '+ ' : t.state === 'keluar' ? '− ' : '';
             const warna = t.state === 'masuk' ? 'color:#247342;font-weight:700' : t.state === 'keluar' ? 'color:#a31b1b;font-weight:700' : '';
-            return `<tr data-state="${esc(t.state)}"><td>${tgl(t.tanggal)}</td><td><strong>${esc(t.keterangan)}</strong></td><td>${esc(t.referensi)}</td><td>${esc(t.kategori)}</td><td>${esc(t.metode)}</td><td style="${warna}">${tanda}${rupiah(t.jumlah)}</td><td><span class="owner-badge ${warnaStatus(t.status)}">${esc(t.status)}</span></td></tr>`;
-        }).join('') || '<tr><td colspan="7">Belum ada transaksi tercatat.</td></tr>';
+            return `<tr data-state="${esc(t.state)}"><td>${tgl(t.tanggal)}</td><td><strong>${esc(t.keterangan)}</strong></td><td>${esc(t.referensi)}</td><td>${esc(t.kategori)}</td><td>${esc(t.metode)}</td><td style="${warna}">${tanda}${rupiah(t.jumlah)}</td><td class="finance-proof-cell">${buktiHtml(t)}</td><td><span class="owner-badge ${warnaStatus(t.status)}">${esc(t.status)}</span></td></tr>`;
+        }).join('') || '<tr><td colspan="8">Belum ada transaksi tercatat.</td></tr>';
         $('owner-table-count').textContent = `Menampilkan ${j.transaksi.length} transaksi`;
 
-        $('finance-kategori').innerHTML = j.kategori
-            .map(k => `<option value="${esc(k)}">${esc(k.charAt(0) + k.slice(1).toLowerCase())}</option>`).join('');
+        const labelKategori = { PRODUKSI: 'Pembelian Bahan', VENDOR: 'Vendor', OPERASIONAL: 'Operasional (bensin/ongkos)', GAJI: 'Tenaga Bantuan', LAINNYA: 'Lainnya' };
+        const daftarKategori = Array.isArray(j.kategori) && j.kategori.length ? j.kategori : Object.keys(labelKategori);
+        const kategoriAktif = $('finance-kategori').value;
+        $('finance-kategori').innerHTML = daftarKategori
+            .map(k => `<option value="${esc(k)}">${esc(labelKategori[k] || k)}</option>`).join('');
+        if (daftarKategori.includes(kategoriAktif)) $('finance-kategori').value = kategoriAktif;
     };
 
     const muat = async () => {
@@ -101,35 +143,175 @@ document.addEventListener('DOMContentLoaded', () => {
     p.onchange = () => muat().catch(e => pesan(e.message, false));
     r.onchange = p.onchange;
 
+    // ----- form catat pengeluaran -----
+    const form = $('finance-form');
+    const msg = $('finance-modal-msg');
+    const fileInput = $('finance-bukti');
+    const preview = $('finance-preview');
+    const previewImg = $('finance-preview-img');
+    let previewUrl = '';
+
+    const hapusFoto = () => {
+        fileInput.value = '';
+        preview.hidden = true;
+        if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = ''; }
+        previewImg.removeAttribute('src');
+    };
+    fileInput.addEventListener('change', () => {
+        const f = fileInput.files[0];
+        if (!f) { hapusFoto(); return; }
+        if (!f.type.startsWith('image/')) { hapusFoto(); tampilPesan('File harus berupa gambar (JPG atau PNG).'); return; }
+        if (f.size > MAKS_FOTO) { hapusFoto(); tampilPesan('Ukuran foto maksimal 5 MB.'); return; }
+        tampilPesan('');
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(f);
+        previewImg.src = previewUrl;
+        preview.hidden = false;
+    });
+    $('finance-preview-clear').addEventListener('click', hapusFoto);
+
+    function tampilPesan(t, ok = false) {
+        msg.textContent = t;
+        msg.style.color = ok ? '#27633b' : '#b42318';
+    }
+
+    // Tahap produksi -> daftar bahan yang sesuai (+ pilihan bahan lain).
+    const isiTahap = () => {
+        $('finance-tahap').innerHTML = '<option value="">Semua tahap</option>'
+            + TAHAP_BAHAN.map(t => `<option value="${esc(t.nama)}">${esc(t.nama)}</option>`).join('');
+    };
+    const isiBahan = () => {
+        const tahap = $('finance-tahap').value;
+        const bahan = (daftarBahan || []).filter(b => !tahap || bahanCocokTahap(b, tahap));
+        $('finance-bahan').innerHTML = '<option value="">Pilih bahan</option>'
+            + bahan.map(b => {
+                const nama = [b.nama, b.warna].filter(Boolean).join(' ');
+                return `<option value="${esc(b.nama)}" data-satuan="${esc(b.satuan)}">${esc(nama)}</option>`;
+            }).join('')
+            + '<option value="__lain">Bahan lain (ketik manual)…</option>';
+        aturBahanLain();
+    };
+    const aturBahanLain = () => {
+        const lain = $('finance-bahan').value === '__lain';
+        $('finance-bahan-lain-wrap').hidden = !lain;
+        if (!lain) $('finance-bahan-lain').value = '';
+        const opt = $('finance-bahan').selectedOptions[0];
+        if (opt?.dataset.satuan) $('finance-satuan').value = opt.dataset.satuan;
+    };
+    const aturPembelian = () => {
+        $('finance-purchase').hidden = !KATEGORI_PEMBELIAN.includes($('finance-kategori').value);
+    };
+    $('finance-tahap').addEventListener('change', isiBahan);
+    $('finance-bahan').addEventListener('change', aturBahanLain);
+    $('finance-kategori').addEventListener('change', aturPembelian);
+
+    // Daftar bahan dan supplier dimuat sekali; bila gagal, pembelian tetap bisa dicatat dengan bahan manual.
+    const muatPilihan = async () => {
+        if (daftarBahan) return;
+        try {
+            const inv = await api('/api/owner/inventaris');
+            daftarBahan = Array.isArray(inv.bahan) ? inv.bahan : [];
+        } catch (e) {
+            daftarBahan = [];
+        }
+        try {
+            const opsi = await api('/api/pembelian/opsi');
+            $('finance-supplier-list').innerHTML = (opsi.supplier || [])
+                .map(s => `<option value="${esc(s.nama)}"></option>`).join('');
+        } catch (e) { /* supplier boleh diketik manual */ }
+        isiBahan();
+    };
+
     document.querySelector('[data-open-modal="finance-modal"]').addEventListener('click', () => {
-        $('finance-form').elements.tanggal.value = hariIni;
-        $('finance-modal-msg').textContent = '';
+        form.reset();
+        hapusFoto();
+        form.elements.tanggal.value = hariIni;
+        tampilPesan('');
+        isiTahap();
+        isiBahan();
+        aturPembelian();
+        muatPilihan();
     });
 
-    $('finance-form').addEventListener('submit', async e => {
+    // Rincian pembelian digabung ke keterangan agar tetap tersimpan di database tanpa mengubah struktur tabel.
+    const susunKeterangan = d => {
+        const bagian = [d.keterangan.trim()];
+        if (KATEGORI_PEMBELIAN.includes(d.kategori)) {
+            const nama = d.bahan === '__lain' ? (d.bahan_lain || '').trim() : d.bahan;
+            if (nama) bagian.push(`Bahan: ${nama}${d.qty ? ` (${d.qty} ${d.satuan})` : ''}`);
+            if (d.tahap) bagian.push(`Tahap: ${d.tahap}`);
+            if (d.supplier?.trim()) bagian.push(`Supplier: ${d.supplier.trim()}`);
+        }
+        if (d.metode) bagian.push(`Bayar: ${d.metode}`);
+        return bagian.join(' | ').slice(0, 255);
+    };
+
+    form.addEventListener('submit', async e => {
         e.preventDefault();
-        const form = e.currentTarget, btn = form.querySelector('button[type=submit]');
+        const btn = $('finance-submit');
         const d = Object.fromEntries(new FormData(form));
+        if (!d.tanggal || !d.kategori || !(Number(d.jumlah) > 0) || !(d.keterangan || '').trim()) {
+            tampilPesan('Tanggal, kategori, total, dan keterangan wajib diisi.');
+            return;
+        }
+        if (d.bahan === '__lain' && !(d.bahan_lain || '').trim()) {
+            tampilPesan('Isi nama bahan lain atau pilih bahan dari daftar.');
+            return;
+        }
+        const keterangan = susunKeterangan(d);
+        const foto = fileInput.files[0];
+
         btn.disabled = true;
         try {
-            await api('/api/owner/pengeluaran', {
-                method: 'POST',
-                body: JSON.stringify({ tanggal: d.tanggal, kategori: d.kategori, jumlah: Number(d.jumlah), keterangan: d.keterangan.trim() })
-            });
+            if (foto) {
+                // Dengan foto: kirim sebagai multipart (field "bukti").
+                const fd = new FormData();
+                fd.append('tanggal', d.tanggal);
+                fd.append('kategori', d.kategori);
+                fd.append('jumlah', String(Number(d.jumlah)));
+                fd.append('keterangan', keterangan);
+                if (d.metode) fd.append('metode', d.metode);
+                if (d.supplier) fd.append('supplier', d.supplier.trim());
+                fd.append('bukti', foto);
+                const r = await fetch('/api/owner/pengeluaran', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: fd
+                });
+                const j = await r.json().catch(() => ({}));
+                if (!r.ok) {
+                    const first = j.errors ? Object.values(j.errors)[0]?.[0] : null;
+                    throw new Error(first || j.message || `Permintaan gagal (${r.status})`);
+                }
+            } else {
+                await api('/api/owner/pengeluaran', {
+                    method: 'POST',
+                    body: JSON.stringify({ tanggal: d.tanggal, kategori: d.kategori, jumlah: Number(d.jumlah), keterangan })
+                });
+            }
             form.reset();
+            hapusFoto();
             $('finance-modal').classList.remove('open');
             await muat();
             pesan('Pengeluaran tersimpan dan sudah masuk ke laporan.', true);
         } catch (err) {
-            const m = $('finance-modal-msg');
-            m.textContent = err.message;
-            m.style.color = '#b42318';
+            tampilPesan(err.message);
         } finally {
             btn.disabled = false;
         }
     });
 
+    // Foto bukti yang gagal dimuat diganti ikon agar tabel tetap rapi.
+    $('k-rows').addEventListener('error', ev => {
+        const img = ev.target;
+        if (img.tagName !== 'IMG') return;
+        img.replaceWith(Object.assign(document.createElement('span'), {
+            className: 'material-symbols-outlined', textContent: 'broken_image', title: 'Foto tidak dapat dimuat'
+        }));
+    }, true);
+
     muat().catch(err => {
-        $('k-rows').innerHTML = `<tr><td colspan="7">Gagal memuat data: ${esc(err.message)}</td></tr>`;
+        $('k-rows').innerHTML = `<tr><td colspan="8">Gagal memuat data: ${esc(err.message)}</td></tr>`;
     });
 });

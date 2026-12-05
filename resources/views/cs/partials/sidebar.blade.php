@@ -1,4 +1,3 @@
-
 <aside
     id="cs-sidebar"
     class="cs-sidebar fixed left-0 top-0 z-50 flex h-full w-64 select-none flex-col justify-between bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
@@ -127,47 +126,6 @@
         </nav>
     </div>
 
-    {{-- BAGIAN BAWAH SIDEBAR --}}
-    <div class="cs-sidebar-footer flex flex-col gap-3 bg-surface-container-low p-4">
-
-        {{-- STATUS WORKSPACE --}}
-        <div class="cs-status-box flex items-center justify-between rounded-lg bg-surface-container-lowest px-3 py-2 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-
-            <div class="flex items-center gap-2">
-                <span class="h-2 w-2 shrink-0 animate-pulse rounded-full bg-primary-container"></span>
-
-                <span class="cs-sidebar-label text-xs font-medium text-secondary">
-                    CS Workspace
-                </span>
-            </div>
-
-            <span class="cs-sidebar-label text-xs font-semibold text-primary-container">
-                Aktif
-            </span>
-
-        </div>
-
-        {{-- LOGOUT --}}
-        <div class="border-t border-[#D9DADB] pt-2">
-
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-
-                <button
-                    type="submit"
-                    class="cs-logout-button flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-error transition-colors hover:bg-[#F7E7E7] hover:text-[#830909]">
-
-                    <span class="cs-sidebar-label">Keluar Akun</span>
-
-                    <span class="material-symbols-outlined text-xl">
-                        logout
-                    </span>
-
-                </button>
-            </form>
-
-        </div>
-    </div>
 
 </aside>
 
@@ -274,23 +232,6 @@
         padding-right: 0;
     }
 
-    .cs-sidebar.collapsed .cs-sidebar-footer {
-        padding-left: 8px;
-        padding-right: 8px;
-    }
-
-    .cs-sidebar.collapsed .cs-status-box {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-    }
-
-    .cs-sidebar.collapsed .cs-logout-button {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-    }
-
     /* TOOLTIP MENU SAAT COLLAPSE */
     .cs-sidebar.collapsed .cs-nav-link {
         position: relative;
@@ -355,36 +296,3 @@
         }
     }
 </style>
-
-
-{{-- JAVASCRIPT SIDEBAR --}}
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    const sidebar = document.getElementById('cs-sidebar');
-    const toggleButton = document.getElementById('cs-sidebar-toggle');
-
-    if (!sidebar || !toggleButton) return;
-
-    toggleButton.addEventListener('click', function () {
-
-        const isCollapsed = sidebar.classList.toggle('collapsed');
-
-        document.body.classList.toggle(
-            'sidebar-collapsed',
-            isCollapsed
-        );
-
-        toggleButton.title = isCollapsed
-            ? 'Buka sidebar'
-            : 'Tutup sidebar';
-
-        toggleButton.setAttribute(
-            'aria-label',
-            isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'
-        );
-
-    });
-
-});
-</script>

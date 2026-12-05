@@ -13,7 +13,7 @@
                         masuk dari formulir web pelanggan, lengkapi rincian spesifikasi, input kalkulasi harga satuan, dan
                         delegasikan data pola ke divisi desainer.</p>
                 </div>
-                <div class="flex items-center gap-space-sm self-start md:self-auto"><button
+                <div class="cs-order-header-actions cs-actions-stack self-start md:self-auto"><button
                         class="cs-order-header-btn inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-title-sm text-title-sm font-medium border border-[#D9DADB] transition-colors shadow-sm"><span
                             class="material-symbols-outlined text-[18px] text-emerald-700">file_download</span><span
                             class="">Export Data (.CSV)</span></button>
@@ -31,7 +31,7 @@
                 </div>
             </div>
             <!-- Operational Stat Cards / Queue Pulse -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+            <div class="cs-order-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
                 <div
                     class="bg-surface-container-lowest p-4 rounded-2xl border border-[#D9DADB] flex flex-col justify-between shadow-sm h-full">
                     <div class="flex flex-col gap-2">
@@ -105,7 +105,7 @@
                     <div
                         class="border-t border-surface-variant pt-2.5 mt-3 flex items-center gap-1.5 text-on-surface-variant font-body-sm text-body-sm">
                         <span class="material-symbols-outlined text-[15px] text-emerald-700">check_circle</span><span
-                            class="">Quality Check lolos &amp; siap ekspedisi</span>
+                            class="">Quality Check lolos</span>
                     </div>
                 </div>
             </div>
@@ -174,18 +174,6 @@
                         </thead>
                         <tbody class="divide-y divide-[#D9DADB] bg-surface-container-lowest"></tbody>
                     </table>
-                </div>
-                <div
-                    class="p-4 border-t border-[#D9DADB] flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface-container-lowest">
-                    <span data-cs-summary class="font-body-sm text-body-sm text-on-surface-variant">Menampilkan 0 dari 0 order</span>
-                    <div class="flex items-center gap-1.5"><button
-                            class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-title-sm text-title-sm disabled:opacity-50 cursor-not-allowed"
-                            disabled="">Sebelumnya</button><button
-                            class="w-8 h-8 rounded-lg bg-[#830909] text-on-primary font-title-sm text-title-sm font-bold shadow-sm">1</button><button
-                            class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors">2</button><button
-                            class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors">3</button><button
-                            class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors">Berikutnya</button>
-                    </div>
                 </div>
             </div>
             <!-- Operational Flow Reference Card (CS Quick Guide) -->

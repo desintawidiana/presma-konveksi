@@ -168,18 +168,6 @@
                         <tbody class="divide-y divide-[#D9DADB] bg-surface-container-lowest"></tbody>
                     </table>
                 </div>
-                <div
-                    class="p-4 border-t border-[#D9DADB] flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface-container-lowest">
-                    <span data-cs-summary class="font-body-sm text-body-sm text-on-surface-variant">Menampilkan 0 dari 0 order</span>
-                    <div class="flex items-center gap-1.5"><button
-                            class="px-3 py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-title-sm text-title-sm disabled:opacity-50 cursor-not-allowed"
-                            disabled="">Sebelumnya</button><button
-                            class="w-8 h-8 rounded-lg bg-[#830909] text-on-primary font-title-sm text-title-sm font-bold shadow-sm">1</button><button
-                            class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors">2</button><button
-                            class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors">3</button><button
-                            class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors">Berikutnya</button>
-                    </div>
-                </div>
             </div>
             <!-- Operational Flow Reference Card (CS Quick Guide) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">

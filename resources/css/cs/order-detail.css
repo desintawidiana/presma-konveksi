@@ -721,3 +721,22 @@
 .cs-edit-flags { display: flex; flex-wrap: wrap; gap: 8px 16px; grid-column: 1 / -1; padding: 10px 12px; border: 1px solid #e1e3e3; border-radius: 10px; }
 .cs-edit-flags legend { padding: 0 6px; font-size: 12px; font-weight: 700; }
 .cs-edit-flags label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+
+
+/* === HARMONISASI DETAIL ORDER: panel, teks, kontrol, dan modal === */
+.cs-order-detail-page { font-family:Inter,Arial,sans-serif; color:#191c1c; }
+.cs-order-detail-page .cs-detail-generic { gap:18px; }
+.cs-order-detail-page :is(.cs-detail-generic-head,.cs-detail-info-grid article,.cs-detail-generic-card,.cs-detail-preview-box,.cs-detail-notice) { border:1px solid #d9dada; border-radius:12px; box-shadow:0 1px 2px #00000008; }
+.cs-order-detail-page .cs-detail-generic-head { padding:18px; }
+.cs-order-detail-page .cs-detail-generic-head h1 { font-size:20px; line-height:1.35; }
+.cs-order-detail-page .cs-detail-generic-head p { font-size:12px; line-height:1.5; color:#635d5e; }
+.cs-order-detail-page .cs-detail-info-grid { gap:12px; }
+.cs-order-detail-page .cs-detail-info-grid article,.cs-order-detail-page .cs-detail-generic-card { padding:14px 15px; }
+.cs-order-detail-page .cs-detail-info-grid small { font-size:10px; margin-bottom:6px; }
+.cs-order-detail-page .cs-detail-info-grid strong { font-size:13px; line-height:1.45; }
+.cs-order-detail-page .cs-detail-generic-card h2 { font-size:14px; line-height:1.4; }
+.cs-order-detail-page .cs-detail-generic-card p { font-size:12px; line-height:1.6; }
+.cs-order-detail-page :is(button,a) { font-family:inherit; }
+.cs-order-detail-page .cs-detail-action-button { min-height:36px; padding:8px 12px; border-radius:7px; font-size:12px; font-weight:600; }
+.cs-order-detail-page .material-symbols-outlined { vertical-align:middle; }
+@media(max-width:640px){.cs-order-detail-page .cs-detail-generic-head{padding:14px}.cs-order-detail-page .cs-detail-info-grid{gap:10px}}

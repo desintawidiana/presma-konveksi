@@ -36,10 +36,48 @@ document.addEventListener('DOMContentLoaded', () => {
     const state = { data: [], siap: [], halaman: 1, ukuranHalaman: 10, aktif: null };
 
     /* ---------- Drawer & modal ---------- */
-    const bukaDrawer = () => { overlay.hidden = false; drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; };
-    const tutupDrawer = () => { drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true'); overlay.hidden = true; document.body.style.overflow = ''; };
-    const bukaDetail = () => { modal.hidden = false; document.body.style.overflow = 'hidden'; };
-    const tutupDetail = () => { modal.hidden = true; document.body.style.overflow = ''; state.aktif = null; };
+const body = document.body;
+
+const perbaruiScroll = () => {
+    const terkunci =
+        drawer.classList.contains('is-open') ||
+        !modal.hidden;
+
+    body.style.overflow = terkunci ? 'hidden' : '';
+};
+
+const bukaDrawer = () => {
+    overlay.hidden = false;
+    drawer.classList.add('is-open');
+    drawer.setAttribute('aria-hidden', 'false');
+
+    // Sembunyikan header saat drawer Tambah WO terbuka
+    body.classList.add('wo-drawer-open');
+
+    perbaruiScroll();
+};
+
+const tutupDrawer = () => {
+    drawer.classList.remove('is-open');
+    drawer.setAttribute('aria-hidden', 'true');
+    overlay.hidden = true;
+
+    // Tampilkan kembali header
+    body.classList.remove('wo-drawer-open');
+
+    perbaruiScroll();
+};
+
+const bukaDetail = () => {
+    modal.hidden = false;
+    perbaruiScroll();
+};
+
+const tutupDetail = () => {
+    modal.hidden = true;
+    state.aktif = null;
+    perbaruiScroll();
+};
 
     $('wo-open-upload')?.addEventListener('click', () => { isiPilihanOrder(); bukaDrawer(); });
     ['wo-close-upload', 'wo-cancel-upload'].forEach((id) => $(id)?.addEventListener('click', tutupDrawer));

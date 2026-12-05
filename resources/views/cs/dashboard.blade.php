@@ -19,7 +19,7 @@
                                 </span></div>
                             <div class="flex flex-wrap items-center gap-2"></div>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0 self-start sm:self-center"><button aria-disabled="true"
+                        <div class="cs-actions-stack shrink-0 self-start sm:self-center"><button aria-disabled="true"
                                 class="inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-surface-container-lowest border border-[#D9DADB] text-on-surface hover:bg-surface-container-low transition-colors shadow-sm font-title-sm font-medium cs-disabled-action"
                                 disabled="disabled" title="Fitur ini akan dihubungkan setelah modul backend siap"
                                 type="button"><span
@@ -141,7 +141,7 @@
                                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                             </div>
                             <div>
-                                <h2 class="font-title-sm text-on-surface font-bold leading-tight">Ringkasan Status Tagihan
+                                <h2 class="font-title-sm text-on-surface font-bold leading-tight">Ringkasan Tagihan
                                     &amp; Pembayaran Pelanggan</h2>
                             </div>
                         </div>

@@ -57,12 +57,12 @@
     @endif
     <!-- Desktop Top Header Bar -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-outline-variant/60 shadow-sm">
-        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto min-h-20 px-4 sm:px-6 py-3 md:h-20 md:py-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-3">
             <!-- Logo & Identity -->
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-white border border-primary/15 flex items-center justify-center shadow-sm shrink-0"
+            <div class="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white border border-primary/15 flex items-center justify-center shadow-sm shrink-0"
                     aria-label="Presma Konveksi">
-                    <img src="{{ asset('images/logo.png') }}" alt="Logo Presma" class="w-10 h-10 object-contain"
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo Presma" class="w-9 h-9 sm:w-10 sm:h-10 object-contain"
                         onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
                     <svg style="display:none" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
                         <g fill="none" stroke="#830909" stroke-width="3" stroke-linecap="round">
@@ -71,36 +71,33 @@
                         </g>
                     </svg>
                 </div>
-                <div class="flex flex-col">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <strong class="text-sm md:text-base font-extrabold tracking-tight text-primary">PRESMA
-                            KONVEKSI</strong>
-                        <span
-                            class="px-2 py-0.5 text-xs font-semibold rounded-full bg-primary-tint text-primary">Official
-                            Order</span>
+                <div class="flex min-w-0 flex-col">
+                    <div class="flex min-w-0 items-center gap-2 flex-wrap">
+                        <strong class="text-xs sm:text-sm md:text-base font-extrabold tracking-tight text-primary">PRESMA KONVEKSI</strong>
+                        <span class="px-2 py-0.5 text-[10px] sm:text-xs font-semibold rounded-full bg-primary-tint text-primary">Official Order</span>
                     </div>
-                    <span class="text-xs text-secondary">Garment, Korsa, PDH, Jaket &amp; Konveksi Profesional</span>
+                    <span class="text-[10px] sm:text-xs text-secondary leading-snug">Garment, Korsa, PDH, Jaket &amp; Konveksi Profesional</span>
                 </div>
             </div>
+
             <!-- Navigation & Hotline Info -->
-            <div class="flex items-center gap-6">
-                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-secondary"><a
-                        href="{{ route('order.cek') }}" class="hover:text-primary font-semibold">Cek
-                        Pesanan</a>
-
-
-
+            <div class="flex w-full md:w-auto items-center justify-between md:justify-end gap-2 sm:gap-3 md:gap-6">
+                <!-- Link ini sengaja ditampilkan pada mobile, karena navigasi desktop sebelumnya hidden di bawah md -->
+                <a href="{{ route('order.cek') }}"
+                    class="inline-flex md:hidden shrink-0 items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary-tint px-3 py-2 text-xs font-bold text-primary hover:bg-primary/10 transition-colors">
+                    <span class="material-symbols-outlined text-base">search</span>
+                    Cek Pesanan
+                </a>
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-secondary">
+                    <a href="{{ route('order.cek') }}" class="hover:text-primary font-semibold">Cek Pesanan</a>
                 </nav>
                 <div class="h-6 w-px bg-outline-variant hidden md:block"></div>
-                <a class="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-green-50 text-green-800 border border-green-200/80 hover:bg-green-100 hover:border-green-300 transition shadow-sm group"
-                    href="https://wa.me/6285177154445" target="_blank">
-                    <span
-                        class="material-symbols-outlined text-green-700 text-xl group-hover:scale-110 transition-transform">support_agent</span>
-                    <div class="flex flex-col text-left">
-                        <span
-                            class="text-[10px] font-semibold uppercase tracking-wider text-green-700 leading-none">Hotline
-                            CS Presma</span>
-                        <span class="text-xs font-bold text-green-950 font-mono tracking-tight">+62 851-7715-4445</span>
+                <a class="inline-flex min-w-0 items-center gap-2 sm:gap-2.5 rounded-xl border border-green-200/80 bg-green-50 px-2.5 sm:px-4 py-2 text-green-800 shadow-sm transition hover:bg-green-100 hover:border-green-300 group"
+                    href="https://wa.me/6285177154445" target="_blank" rel="noopener noreferrer">
+                    <span class="material-symbols-outlined shrink-0 text-green-700 text-lg sm:text-xl group-hover:scale-110 transition-transform">support_agent</span>
+                    <div class="flex min-w-0 flex-col text-left">
+                        <span class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-green-700 leading-none">Hotline CS Presma</span>
+                        <span class="text-[10px] sm:text-xs font-bold text-green-950 font-mono tracking-tight whitespace-nowrap">+62 851-7715-4445</span>
                     </div>
                 </a>
             </div>

@@ -1,5 +1,6 @@
 @vite(['resources/css/notifikasi.css', 'resources/js/notifikasi.js'])
 <header class="produksi-header fixed top-0 left-64 right-0 z-40 flex h-16 items-center justify-between bg-white/95 px-6 shadow-sm">
+ <button type="button" id="produksi-mobile-menu" class="produksi-mobile-menu" aria-label="Buka menu navigasi" aria-expanded="false"><span class="material-symbols-outlined">menu</span></button>
  @php
   $prodCurrentPage = match (true) {
    request()->routeIs('dashboard.produksi') => 'Dashboard',
@@ -26,7 +27,7 @@
   </div>
   <span class="h-7 w-px bg-gray-200"></span>
   <div class="relative">
-   <button type="button" onclick="toggleProduksiMenu('prod-profile-menu')" class="flex cursor-pointer select-none items-center gap-2.5 rounded-full px-2 py-1.5 transition-colors hover:bg-gray-100">
+   <button type="button" onclick="toggleProduksiMenu('prod-profile-menu')" class="produksi-header-profile flex cursor-pointer select-none items-center gap-2 rounded-full px-1.5 py-1 transition-colors hover:bg-gray-100" aria-label="Menu profil Produksi">
     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#830909] text-xs font-bold tracking-wider text-white">{{ strtoupper(substr($prodUserName,0,2)) }}</span>
     <span class="flex flex-col text-left leading-tight"><b class="text-xs font-semibold text-gray-800">{{ $prodUserName }}</b><small class="text-[10px] text-gray-500">Kepala Produksi</small></span>
     <span class="material-symbols-outlined text-[18px] text-secondary">arrow_drop_down</span>
@@ -39,7 +40,3 @@
   </div>
  </div>
 </header>
-<script>
-function toggleProduksiMenu(id){const target=document.getElementById(id);document.querySelectorAll('.prod-header-dropdown').forEach(el=>{if(el!==target)el.classList.add('hidden')});target?.classList.toggle('hidden')}
-document.addEventListener('click',e=>{if(!e.target.closest('.produksi-header'))document.querySelectorAll('.prod-header-dropdown').forEach(el=>el.classList.add('hidden'))});
-</script>

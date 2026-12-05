@@ -76,7 +76,15 @@
                 <button type="button" class="owner-filter" data-filter="aset">Aset Tetap</button>
                 <button type="button" class="owner-filter" data-filter="low">Perlu Perhatian</button>
             </div>
+
+            <div class="owner-stage-filter">
+                <label for="stage-filter">Kategori penggunaan</label>
+                <select id="stage-filter" aria-describedby="stage-hint">
+                    <option value="all">Semua tahap</option>
+                </select>
+            </div>
         </div>
+        <p class="owner-stage-hint" id="stage-hint" hidden></p>
 
         <div class="owner-table-wrap">
             <table class="owner-table">
@@ -84,7 +92,8 @@
                     <tr>
                         <th>Kode</th>
                         <th>Nama Inventaris</th>
-                        <th>Kategori</th>
+                        <th>Jenis Bahan</th>
+                        <th>Penggunaan</th>
                         <th>Jumlah</th>
                         <th>Minimum</th>
                         <th>Lokasi</th>
@@ -119,6 +128,7 @@
                         <th>No. Pengajuan</th>
                         <th>Bahan</th>
                         <th>Jumlah</th>
+                        <th>Penggunaan</th>
                         <th>Supplier</th>
                         <th>Pengaju</th>
                         <th>Alasan</th>
@@ -212,6 +222,16 @@
                 </div>
 
                 <div class="owner-field" data-for="bahan">
+                    <label for="f-kategori-penggunaan">Kategori penggunaan</label>
+                    <select name="kategori_penggunaan" id="f-kategori-penggunaan" required>
+                        <option value="UMUM">Umum / Persediaan</option>
+                        <option value="CUTTING">Cutting</option><option value="JAHIT">Jahit</option>
+                        <option value="BORDIR">Bordir</option><option value="SABLON">Sablon</option>
+                        <option value="FINISHING">Finishing</option><option value="PACKING">Packing</option>
+                    </select>
+                </div>
+
+                <div class="owner-field" data-for="bahan">
                     <label for="f-jenis">Kategori</label>
                     <input name="jenis_bahan" id="f-jenis" list="f-jenis-list" maxlength="50" placeholder="Kain, Aksesori, Packing...">
                     <datalist id="f-jenis-list">
@@ -219,6 +239,7 @@
                         <option value="Aksesori"></option>
                         <option value="Packing"></option>
                         <option value="Benang"></option>
+                        <option value="Plastik"></option>
                         <option value="Lainnya"></option>
                     </datalist>
                 </div>

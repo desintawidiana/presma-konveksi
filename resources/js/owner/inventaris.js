@@ -41,6 +41,22 @@ document.addEventListener('DOMContentLoaded', function () {
     let loading = true;
     let loadError = '';
 
+    // Pemetaan tahap produksi -> bahan yang dipakai di tahap itu.
+    // Bahan dicocokkan lewat kata kunci pada kategori + nama bahan. Ubah daftar ini bila ada bahan baru.
+    // kata: null berarti semua bahan tampil di tahap tersebut.
+    const TAHAP_BAHAN = [
+        { nama: 'Semua kategori', kode: 'all' }, { nama: 'Umum / Persediaan', kode: 'UMUM' },
+        { nama: 'Cutting', kode: 'CUTTING' }, { nama: 'Jahit', kode: 'JAHIT' },
+        { nama: 'Bordir', kode: 'BORDIR' }, { nama: 'Sablon', kode: 'SABLON' },
+        { nama: 'Finishing', kode: 'FINISHING' }, { nama: 'Packing', kode: 'PACKING' }
+    ];
+    let tahapDipilih = 'all';
+
+    const bahanCocokTahap = (b, tahap) => {
+        const t = TAHAP_BAHAN.find(x => x.nama === tahap || x.kode === tahap);
+        return !t || t.kode === 'all' || String(b.kategori_penggunaan || 'UMUM').toUpperCase() === t.kode;
+    };
+
     const pages = {
         inventory: { page: 1, size: 10 },
         purchase: { page: 1, size: 10 },
@@ -132,21 +148,35 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderInventory() {
         const filtered = items.filter(item => {
-            const cocok = `${item.kode} ${item.nama} ${item.kategori}`.toLowerCase().includes(search);
+            const cocok = `${item.kode} ${item.nama} ${item.kategori} ${item.raw?.kategori_penggunaan || ""}`.toLowerCase().includes(search);
 
             const dipilih = filter === 'all'
                 || (filter === 'bahan' && item.tipe === 'bahan')
                 || (filter === 'aset' && item.tipe === 'aset')
                 || (filter === 'low' && item.perhatian);
 
-            return cocok && dipilih;
+            // Filter tahap produksi: hanya bahan yang dipakai di tahap itu (aset tidak ikut).
+            const sesuaiTahap = tahapDipilih === 'all'
+                || (item.tipe === 'bahan' && bahanCocokTahap(item.raw, tahapDipilih));
+
+            return cocok && dipilih && sesuaiTahap;
         });
+
+        const hint = $('stage-hint');
+        if (hint) {
+            const t = TAHAP_BAHAN.find(x => x.nama === tahapDipilih);
+            hint.hidden = tahapDipilih === 'all';
+            hint.textContent = t
+                ? `Menampilkan bahan dengan kategori penggunaan ${t.nama} (${filtered.length} bahan).`
+                : '';
+        }
 
         paginate('inventory', filtered, item => `
             <tr>
                 <td class="owner-code">${esc(item.kode)}</td>
                 <td><strong>${esc(item.nama)}</strong></td>
                 <td>${esc(item.kategori)}</td>
+                <td>${esc(item.tipe === 'bahan' ? (item.raw.kategori_penggunaan || 'UMUM') : '—')}</td>
                 <td>${esc(item.jumlah)}</td>
                 <td>${esc(item.minimum)}</td>
                 <td>${esc(item.lokasi)}</td>
@@ -163,7 +193,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <span class="material-symbols-outlined" style="font-size:18px">delete</span>
                     </button>
                 </td>
-            </tr>`, 9);
+            </tr>`, 10);
 
         const r = data.ringkasan;
         $('metric-material').textContent = r.jenis_bahan ?? 0;
@@ -184,6 +214,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <td class="owner-code">${esc(p.kode)}</td>
                 <td><strong>${esc(p.bahan || '-')}</strong></td>
                 <td>${esc(p.jumlah || '-')}</td>
+                <td>${esc(p.kategori_penggunaan || 'UMUM')}</td>
                 <td>${esc(p.supplier || '-')}</td>
                 <td>${esc(p.pengaju || '-')}</td>
                 <td>${esc(p.keterangan || '—')}</td>
@@ -193,7 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <button type="button" class="owner-btn-light" data-reject="${p.id}">Tolak</button>
                 ` : '—'}</td>
             </tr>`;
-        }, 8);
+        }, 9);
     }
 
     function renderHistory() {
@@ -269,6 +300,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (item.tipe === 'bahan') {
                 $('f-warna').value = r.warna || '';
                 $('f-jenis').value = r.jenis_bahan || '';
+                $('f-kategori-penggunaan').value = r.kategori_penggunaan || 'UMUM';
                 $('f-satuan').value = r.satuan;
                 $('f-satuan').disabled = true; // satuan tidak diubah agar riwayat stok tetap konsisten
                 $('f-jumlah').value = r.stok;
@@ -308,6 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const dasar = {
                 nama: f.nama.trim(),
                 jenis_bahan: (f.jenis_bahan || '').trim() || null,
+                kategori_penggunaan: f.kategori_penggunaan || 'UMUM',
                 warna: (f.warna || '').trim(),
                 stok_minimum: Number(f.stok_minimum),
                 lokasi: (f.lokasi || '').trim(),
@@ -357,6 +390,18 @@ document.addEventListener('DOMContentLoaded', function () {
         pages.inventory.page = 1;
         renderInventory();
     });
+
+    // Filter inventaris berdasarkan kategori penggunaan bahan.
+    const stageSelect = $('stage-filter');
+    if (stageSelect) {
+        stageSelect.innerHTML = '<option value="all">Semua tahap</option>'
+            + TAHAP_BAHAN.map(t => `<option value="${esc(t.nama)}">${esc(t.nama)}</option>`).join('');
+        stageSelect.addEventListener('change', () => {
+            tahapDipilih = stageSelect.value;
+            pages.inventory.page = 1;
+            renderInventory();
+        });
+    }
 
     document.querySelectorAll('[data-filter]').forEach(btn => {
         btn.addEventListener('click', () => {

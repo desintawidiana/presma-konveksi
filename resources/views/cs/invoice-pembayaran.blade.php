@@ -25,7 +25,6 @@
             {{-- Judul halaman --}}
             <section class="invoice-heading">
                 <div>
-                    <span class="invoice-crumb">Customer Service / Invoice &amp; Pembayaran</span>
                     <h1>Invoice &amp; Payments</h1>
                     <p>Input harga per item, terbitkan invoice, lalu pantau DP dan pelunasan setiap pesanan.</p>
                 </div>
@@ -129,8 +128,6 @@
                         <span>Ubah kata kunci atau filter status untuk melihat data lain.</span>
                     </div>
                 </div>
-                <div class="invoice-table-footer"><span id="invoice-visible-count"></span><span>Data pada halaman ini masih
-                        berupa demo dan belum tersimpan ke database.</span></div>
             </section>
 
             {{-- Riwayat pembayaran --}}

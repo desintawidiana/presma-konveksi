@@ -1,6 +1,5 @@
 import './bootstrap';
 import './auth/login.js';
-
 import './cs/dashboard.js';
 import './cs/customer.js';
 import './cs/order.js';
@@ -10,34 +9,8 @@ import './cs/invoice-pembayaran.js';
 import './tracking.js';
 import './cs/profile.js';
 import './cs/salin-tautan.js';
-
 import './produksi/produksi.js';
 
-// Dropdown Header CS
-window.toggleCsMenu = function (menuId) {
-    const selectedMenu = document.getElementById(menuId);
-
-    if (!selectedMenu) return;
-
-    document.querySelectorAll('.cs-header-dropdown').forEach(menu => {
-        if (menu !== selectedMenu) {
-            menu.classList.add('hidden');
-        }
-    });
-
-    selectedMenu.classList.toggle('hidden');
-};
-
-document.addEventListener('click', function (event) {
-    if (
-        !event.target.closest('.cs-header-dropdown') &&
-        !event.target.closest('.cs-header button')
-    ) {
-        document.querySelectorAll('.cs-header-dropdown').forEach(menu => {
-            menu.classList.add('hidden');
-        });
-    }
-});
 
 // ==========================================================
 // SHARED PAGINATION — applies to remaining data tables.

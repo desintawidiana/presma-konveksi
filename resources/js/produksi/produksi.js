@@ -1,3 +1,11 @@
+// Script halaman Produksi dipisah dari Blade agar view hanya berisi markup.
+import './layout.js';
+import './header.js';
+import './stok.js';
+import './pembelian.js';
+import './notifikasi.js';
+import './profil.js';
+
 (() => {
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const stages = ['Order Diterima','Persiapan/Pembelian Bahan','Cutting','Jahit/Bordir/Sablon','Finishing','QC','Packing','Selesai'];
@@ -62,7 +70,6 @@
       document.getElementById('order-revision').innerHTML=`${data.filter(x=>x.tahap_saat_ini==='QC').length}<small> Order</small>`;
       document.getElementById('order-ready').innerHTML=`${data.filter(x=>['Packing','Selesai'].includes(x.tahap_saat_ini)).length}<small> Order</small>`;
       document.getElementById('order-qty').textContent=`Total Qty: ${data.reduce((a,x)=>a+Number(x.jumlah||0),0).toLocaleString('id-ID')} pcs`;
-      document.getElementById('order-pagination-info').textContent=`Menampilkan ${filtered.length} dari ${data.length} Work Order database`;
     };
     const load=async()=>{tbody.innerHTML='<tr><td colspan="9" class="produksi-empty">Memuat antrean database...</td></tr>';try{data=await getQueue();render();}catch(e){showError(tbody,e.message);}};
     search?.addEventListener('input',render);

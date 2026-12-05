@@ -63,3 +63,50 @@
         gap: 10px;
     }
 }
+
+/* Filter tahap produksi */
+.owner-stage-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.owner-stage-filter label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #625b5b;
+    white-space: nowrap;
+}
+
+.owner-stage-filter select {
+    height: 36px;
+    min-width: 190px;
+    padding: 0 10px;
+    border: 1px solid #dfe3e3;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.owner-stage-hint {
+    margin: 0;
+    padding: 8px 15px;
+    border-bottom: 1px solid #eceeee;
+    background: #fbf6f6;
+    color: #830909;
+    font-size: 11px;
+}
+
+@media (max-width: 760px) {
+    .owner-stage-filter {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .owner-stage-filter select {
+        flex: 1;
+        min-width: 0;
+    }
+}

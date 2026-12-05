@@ -16,15 +16,15 @@
                     <p class="font-body-md text-body-md text-on-surface-variant mt-0.5">Database kontak pemesan, instansi,
                         dan riwayat pesanan garmen konveksi (non-login account model).</p>
                 </div>
-                <div class="flex items-center gap-space-sm self-start md:self-auto">
+                <div class="cs-customer-header-actions flex items-center gap-space-sm self-start md:self-auto">
                     <button
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-container transition-colors"
+                        class="cs-order-header-btn inline-flex items-center justify-center gap-2 px-3.5 h-[44px] rounded-lg bg-surface-container-lowest text-on-surface font-title-sm text-title-sm shadow-sm hover:bg-surface-container transition-colors border border-[#D9DADB]"
                         id="customerExport">
                         <span class="material-symbols-outlined text-[18px] text-on-surface-variant">download</span>
                         <span class="">Export Kontak (CSV)</span>
                     </button>
                     <button
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#830909] text-white font-title-sm text-title-sm font-medium shadow-sm hover:bg-[#6b0707] transition-all cursor-pointer"
+                        class="cs-order-header-btn inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-[#830909] text-white font-title-sm text-title-sm font-semibold shadow-sm hover:bg-[#6b0707] transition-all cursor-pointer"
                         id="customerOpenModal" type="button"><span
                             class="material-symbols-outlined text-[18px]">person_add</span><span class="">Entri Kontak
                             Baru</span></button>

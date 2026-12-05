@@ -41,8 +41,17 @@
                 <div>
                     <h2>Alur Pesanan</h2>
                     <p>Setiap stasiun dapat berisi beberapa order atau kosong.</p>
-                </div><span class="tracking-scroll-hint"><span class="material-symbols-outlined">swipe</span> Geser
-                    menyamping</span>
+                </div>
+                <div class="tracking-board-controls">
+                    <span class="tracking-scroll-hint"><span class="material-symbols-outlined">swipe</span> Geser
+                        menyamping</span>
+                    <div class="tracking-board-nav">
+                        <button type="button" id="trackingPrev" aria-label="Geser ke tahap sebelumnya" disabled><span
+                                class="material-symbols-outlined">chevron_left</span></button>
+                        <button type="button" id="trackingNext" aria-label="Geser ke tahap berikutnya"><span
+                                class="material-symbols-outlined">chevron_right</span></button>
+                    </div>
+                </div>
             </div>
             <div class="tracking-board" id="trackingBoard">
                 @foreach ($stages as $stage)

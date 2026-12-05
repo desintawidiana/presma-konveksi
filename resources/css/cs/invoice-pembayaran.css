@@ -2070,3 +2070,25 @@ input[type="number"]::-webkit-inner-spin-button {
     background: #F8E6E6;
     color: #830909;
 }
+
+
+/* === HARMONISASI INVOICE & PEMBAYARAN: Stat Card mengikuti WO === */
+.cs-invoice-page { font-family:Inter,Arial,sans-serif; color:#191c1c; padding:22px 24px 30px !important; }
+.cs-invoice-stack { gap:18px; }
+.invoice-kpis { gap:12px !important; }
+.invoice-kpi { min-height:132px; padding:14px 15px 12px !important; border:1px solid #d9dada !important; border-radius:12px !important; box-shadow:0 1px 2px #00000008 !important; display:flex; flex-direction:column; justify-content:space-between; }
+.invoice-kpi-top { font-size:9px !important; line-height:1.35; font-weight:700 !important; letter-spacing:.045em; text-transform:uppercase; color:#635d5e !important; }
+.invoice-kpi-icon { width:25px !important; height:25px !important; border-radius:6px !important; }
+.invoice-kpi-icon .material-symbols-outlined { font-size:15px !important; }
+.invoice-kpi>strong { font-size:34px !important; line-height:1.1 !important; font-weight:700 !important; letter-spacing:-.03em; margin:6px 0 8px; }
+.invoice-kpi>small { font-size:10px !important; }
+.cs-invoice-page :is(.invoice-panel,.invoice-modal,.invoice-modal-card) { border-radius:12px; }
+.cs-invoice-page :is(button,a) { font-family:inherit; }
+@media(max-width:640px){.cs-invoice-page{padding:16px !important}.invoice-kpis{gap:10px !important}.invoice-kpi{min-height:122px;padding:12px !important}.invoice-kpi>strong{font-size:30px !important}}
+
+
+/* PATCH 04 KOREKSI — ruang konten di bawah fixed CS header; tidak menyentuh modal/drawer */
+.cs-invoice-page { padding-top: 88px !important; }
+@media (max-width: 767px) {
+  .cs-invoice-page { padding-top: 72px !important; }
+}

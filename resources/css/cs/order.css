@@ -459,3 +459,59 @@
     justify-content: center !important;
     text-align: center !important;
 }
+
+
+/* === HARMONISASI HALAMAN MANAJEMEN ORDER: mengikuti skala WO === */
+.cs-order-page { font-family:Inter,Arial,sans-serif; color:#191c1c; }
+.cs-order-page .cs-order-main-stack { gap:18px; }
+.cs-order-page :is(.cs-order-kpi-grid > div,.cs-order-kpi-card) { border:1px solid #d9dada; border-radius:12px; background:#fff; box-shadow:0 1px 2px #00000008; padding:14px 15px 12px; }
+.cs-order-page .cs-order-kpi-number { font-size:34px !important; line-height:1.1 !important; font-weight:700 !important; letter-spacing:-.03em !important; }
+.cs-order-page :is(.cs-order-kpi-grid,.grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-4) { gap:12px !important; }
+.cs-order-page :is(.cs-order-kpi-grid > div > div:first-child,.cs-order-kpi-grid > div > div:first-child > div) { gap:8px; }
+.cs-order-page :is(.cs-order-kpi-grid .material-symbols-outlined) { font-size:15px !important; }
+.cs-order-page :is(.cs-order-kpi-grid .rounded-full) { font-size:9px !important; padding:3px 7px !important; }
+.cs-order-page :is(.cs-order-modal,.cs-order-overlay .bg-white) { border-radius:12px; }
+.cs-order-page :is(button,a) { font-family:inherit; }
+@media(max-width:640px){.cs-order-page .cs-order-main-stack{gap:14px}.cs-order-page .cs-order-kpi-number{font-size:30px !important}}
+
+/* === BUTTON HEADER ORDER: ukuran lebih ringkas === */
+.cs-order-page .cs-order-header-actions {
+    gap: 8px !important;
+}
+.cs-order-page .cs-order-header-actions .cs-order-header-btn {
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    gap: 6px !important;
+    white-space: nowrap;
+}
+.cs-order-page .cs-order-header-actions .cs-order-header-btn .material-symbols-outlined {
+    font-size: 16px !important;
+}
+@media (max-width: 640px) {
+    .cs-order-page .cs-order-header-actions {
+        align-self: stretch !important;
+        width: 100%;
+    }
+    .cs-order-page .cs-order-header-actions .cs-order-header-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+
+/* PATCH 09 — Turunkan konten agar berada di bawah fixed header CS */
+.cs-order-page {
+  margin-top: 64px !important;
+  padding-top: 24px !important;
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .cs-order-page { margin-top: 60px !important; }
+}
+@media (max-width: 640px) {
+  .cs-order-page { margin-top: 56px !important; padding-top: 24px !important; }
+}

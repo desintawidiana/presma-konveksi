@@ -304,3 +304,228 @@
  .produksi-shell{margin-left:76px!important;width:calc(100% - 76px)!important}
  .produksi-header{left:76px!important}
 }
+
+
+/* RESPONSIVE MOBILE/TABLET — pola off-canvas mengikuti role Owner */
+.produksi-mobile-menu{display:none;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border:0;border-radius:9px;background:transparent;color:#830909}
+.produksi-mobile-menu:hover{background:#f7e7e7}
+.produksi-sidebar-backdrop{display:none}
+@media(max-width:760px){
+ .produksi-mobile-menu{display:inline-flex}
+ .produksi-header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;height:64px!important;padding:0 12px!important;gap:8px!important;z-index:1000!important;box-sizing:border-box}
+ .produksi-header>nav{flex:1;min-width:0;font-size:11px!important}
+ .produksi-header>div{gap:5px!important}
+ .produksi-header>div>span.h-7{display:none}
+ .produksi-header-profile>span:nth-child(2){display:none!important}
+ .produksi-sidebar,.produksi-sidebar.is-collapsed{position:fixed!important;inset:0 auto 0 0!important;width:min(280px,85vw)!important;max-width:85vw!important;height:100dvh!important;transform:translateX(-105%)!important;visibility:hidden;pointer-events:none;z-index:1101!important;overflow-y:auto!important;box-shadow:0 12px 40px #0002!important;transition:transform .24s ease,visibility .24s ease!important}
+ .produksi-sidebar.mobile-open{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
+ .produksi-sidebar .cs-sidebar-header{justify-content:space-between!important;padding:0 12px!important}
+ .produksi-sidebar .cs-sidebar-header>div,.produksi-sidebar .produksi-nav-label,.produksi-sidebar .produksi-nav a>span:not(.material-symbols-outlined),.produksi-sidebar .produksi-workspace-status,.produksi-sidebar .produksi-user>div:last-child,.produksi-sidebar .produksi-logout>span:last-child{display:initial!important}
+ .produksi-sidebar .cs-sidebar-header #produksi-sidebar-toggle{display:none!important}
+ .produksi-sidebar .produksi-nav{padding:0 8px!important}
+ .produksi-sidebar .produksi-nav a{justify-content:flex-start!important;padding:0 12px!important}
+ .produksi-sidebar .produksi-sidebar-bottom{padding:12px!important}
+ .produksi-sidebar .produksi-user{justify-content:flex-start!important}
+ .produksi-sidebar .produksi-logout{justify-content:flex-start!important;padding:0 12px!important}
+ .produksi-sidebar-backdrop.is-visible{display:block;position:fixed;inset:0;background:rgba(20,18,18,.42);z-index:1100;border:0}
+ body.produksi-menu-open{overflow:hidden}
+ .produksi-shell,.produksi-shell.sidebar-is-collapsed{margin-left:0!important;width:100%!important;min-width:0!important}
+ .produksi-main{padding:82px 14px 24px!important;width:100%;min-width:0}
+ .produksi-page-heading{align-items:flex-start!important;flex-direction:column!important;gap:12px!important;margin-bottom:16px!important}
+ .produksi-page-heading h1{font-size:21px!important;line-height:1.25!important}
+ .produksi-page-heading p{font-size:12px!important;line-height:1.5}
+ .produksi-page-heading>.produksi-btn-primary,.produksi-page-heading>button{width:100%;justify-content:center}
+ .produksi-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:15px!important}
+ .produksi-metric{padding:12px!important;min-width:0}
+ .produksi-metric>div{font-size:10px!important;align-items:flex-start}
+ .produksi-metric strong{font-size:24px!important;line-height:1.2!important}
+ .produksi-metric p{font-size:10px!important;line-height:1.4}
+ .produksi-panel-heading{padding:15px!important;align-items:flex-start!important}
+ .produksi-panel-heading h2{font-size:15px!important}
+ .produksi-panel-heading p{font-size:10px!important;line-height:1.4}
+ .produksi-toolbar{padding:12px!important;gap:10px!important}
+ .produksi-search{min-width:0!important;max-width:none!important;width:100%}
+ .produksi-filter{width:100%;padding-bottom:3px}
+ .produksi-table-wrap{overflow:visible!important}
+ .produksi-table,.produksi-table thead,.produksi-table tbody,.produksi-table tr,.produksi-table td{display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box}
+ .produksi-table{border:0!important;table-layout:auto!important}
+ .produksi-table thead{display:none!important}
+ .produksi-table tbody{padding:10px!important;display:grid!important;gap:10px!important}
+ .produksi-table tbody tr{border:1px solid #e6e9e9!important;border-radius:11px!important;background:#fff!important;padding:8px 12px!important;box-shadow:0 1px 3px #1920200a}
+ .produksi-table tbody tr:hover{background:#fff!important}
+ .produksi-table tbody td{display:grid!important;grid-template-columns:minmax(92px,38%) minmax(0,1fr);gap:10px!important;padding:8px 0!important;border-bottom:1px solid #f0f1f1!important;font-size:11px!important;overflow-wrap:anywhere}
+ .produksi-table tbody td:last-child{border-bottom:0!important}
+ .produksi-table tbody td:before{content:attr(data-label);font-size:9px;font-weight:700;color:#786f6f;text-transform:uppercase;letter-spacing:.025em;line-height:1.4}
+ .produksi-table tbody td[colspan]{display:block!important;text-align:center!important;padding:18px 8px!important}
+ .produksi-table tbody td[colspan]:before{content:none}
+ .produksi-table .produksi-row-action{min-width:0!important;width:100%;max-width:150px}
+ .produksi-panel-footer{align-items:flex-start!important;flex-direction:column!important;padding:12px!important;font-size:10px!important}
+ .produksi-table-caption{padding:12px!important;gap:6px!important;font-size:10px!important}
+ .produksi-table-caption strong:last-child{margin-left:0!important}
+ .produksi-alert{align-items:flex-start!important;flex-wrap:wrap!important;padding:12px!important;font-size:11px!important}
+ .produksi-alert a{margin-left:30px}
+ .produksi-info-grid,.produksi-detail-grid{grid-template-columns:1fr!important}
+ .produksi-spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .produksi-work-actions,.produksi-form-actions{flex-direction:column!important;align-items:stretch!important}
+ .produksi-work-actions>* ,.produksi-form-actions>*{width:100%!important}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .produksi-main{padding:22px 18px}
+ .produksi-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .produksi-sidebar{width:230px}
+ .produksi-shell{margin-left:230px;width:calc(100% - 230px)}
+ .produksi-header{left:230px!important;padding:0 18px}
+}
+@media(max-width:420px){
+ .produksi-main{padding-left:11px!important;padding-right:11px!important}
+ .produksi-metric{padding:10px!important}
+ .produksi-metric strong{font-size:21px!important}
+ .produksi-header-profile .rounded-full{width:30px!important;height:30px!important}
+ .produksi-spec-grid{grid-template-columns:1fr!important}
+}
+
+
+/* PATCH V2: mobile sidebar alignment and content spacing */
+@media (max-width: 760px) {
+    /* Keep the sidebar brand row laid out horizontally, not as inline text. */
+    .produksi-sidebar .cs-sidebar-header > div {
+        display: flex !important;
+        align-items: center !important;
+        min-width: 0 !important;
+        gap: 10px !important;
+    }
+
+    .produksi-sidebar .cs-sidebar-header .produksi-logo-wrap {
+        flex: 0 0 34px !important;
+    }
+
+    .produksi-sidebar .cs-sidebar-header .produksi-brand-title,
+    .produksi-sidebar .cs-sidebar-header .produksi-brand-subtitle {
+        display: block !important;
+    }
+
+    /* Header occupies the full mobile viewport; page starts directly below it. */
+    .produksi-main {
+        padding: 16px 14px 24px !important;
+        margin-top: 64px !important;
+    }
+
+    .produksi-page-heading {
+        margin-top: 0 !important;
+    }
+}
+
+@media (max-width: 420px) {
+    .produksi-main {
+        padding: 14px 11px 22px !important;
+        margin-top: 64px !important;
+    }
+
+    .produksi-sidebar,
+    .produksi-sidebar.mobile-open {
+        width: min(300px, 88vw) !important;
+        max-width: 88vw !important;
+    }
+}
+
+
+/* PATCH V3: dropdown tidak terpotong dan identitas profil tetap terlihat di mobile */
+@media (max-width: 760px) {
+    .produksi-shell {
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+
+    .produksi-header {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        height: 60px !important;
+        box-sizing: border-box !important;
+        padding: 0 10px !important;
+        gap: 8px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        overflow: visible !important;
+        z-index: 1000 !important;
+    }
+
+    .produksi-header nav {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+        font-size: 10px !important;
+        gap: 4px !important;
+    }
+
+    .produksi-header > div:last-child {
+        flex: 0 0 auto !important;
+        gap: 5px !important;
+        min-width: 0 !important;
+    }
+
+    .produksi-header-profile {
+        gap: 5px !important;
+        padding: 3px 2px !important;
+        max-width: 132px !important;
+    }
+
+    .produksi-header-profile > span:nth-child(2) {
+        display: flex !important;
+        min-width: 0 !important;
+        max-width: 76px !important;
+        overflow: hidden !important;
+    }
+
+    .produksi-header-profile > span:nth-child(2) b,
+    .produksi-header-profile > span:nth-child(2) small {
+        display: block !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+
+    .produksi-header-profile > span:nth-child(3) {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+    }
+
+    /* Fixed positioning escapes the header/shell clipping context. */
+    .prod-header-dropdown {
+        position: fixed !important;
+        top: 68px !important;
+        right: 8px !important;
+        left: auto !important;
+        width: min(320px, calc(100vw - 16px)) !important;
+        max-width: calc(100vw - 16px) !important;
+        max-height: calc(100dvh - 84px) !important;
+        overflow-y: auto !important;
+        z-index: 2000 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 36px rgba(0,0,0,.22) !important;
+    }
+
+    .prod-header-dropdown.hidden {
+        display: none !important;
+    }
+
+    .produksi-header > span.h-7 {
+        display: block !important;
+        height: 24px !important;
+    }
+
+    .produksi-main {
+        margin-top: 60px !important;
+    }
+}
+
+@media (max-width: 360px) {
+    .produksi-header { padding-left: 8px !important; padding-right: 8px !important; gap: 5px !important; }
+    .produksi-header-profile { max-width: 112px !important; }
+    .produksi-header-profile > span:nth-child(2) { max-width: 58px !important; }
+    .produksi-header nav { font-size: 9px !important; }
+    .prod-header-dropdown { right: 6px !important; width: calc(100vw - 12px) !important; }
+}

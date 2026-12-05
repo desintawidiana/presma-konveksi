@@ -56,17 +56,5 @@
         </div>
     </section>
 </main>
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
- const form=document.getElementById('profile-form'),edit=document.getElementById('edit-profile-btn'),actions=document.getElementById('profile-actions'),feedback=document.getElementById('profile-save-feedback');
- const inputs=[...form.querySelectorAll('input[name]')],original=inputs.map(i=>i.value),key='presma_produksi_profile_demo_v1';
- const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){inputs.forEach(i=>{if(saved[i.name]!==undefined)i.value=saved[i.name]});}
- const sync=()=>{document.getElementById('profile-display-name').textContent=form.elements.name.value;document.getElementById('profile-avatar').textContent=form.elements.name.value.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase()||'KP';};
- const setEditing=v=>{inputs.forEach(i=>i.readOnly=!v);actions.classList.toggle('hidden',!v);edit.classList.toggle('hidden',v);};
- edit.addEventListener('click',()=>{inputs.forEach(i=>i.dataset.before=i.value);setEditing(true);inputs[0].focus();});
- document.getElementById('cancel-profile-btn').addEventListener('click',()=>{inputs.forEach(i=>i.value=i.dataset.before??i.value);setEditing(false);sync();feedback.textContent='Perubahan dibatalkan.';});
- form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form));if(!data.name.trim()){feedback.textContent='Nama lengkap tidak boleh kosong.';return;}localStorage.setItem(key,JSON.stringify(data));setEditing(false);sync();feedback.textContent='Perubahan tersimpan pada browser untuk demo. Simpan permanen memerlukan endpoint update profil di Laravel.';});
- document.getElementById('change-password-btn').addEventListener('click',()=>document.getElementById('password-form').classList.toggle('hidden'));sync();
-});
-</script>
+
 @endsection

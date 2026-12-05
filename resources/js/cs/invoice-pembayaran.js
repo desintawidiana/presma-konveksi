@@ -152,7 +152,6 @@ import { api } from './api.js';
         $('#invoice-table-body').innerHTML = rows.map(rowHtml).join('');
         $('#invoice-empty').hidden = rows.length !== 0;
         $('#invoice-count').textContent = `${rows.length} data`;
-        $('#invoice-visible-count').textContent = `Menampilkan ${rows.length} dari ${total} pesanan`;
         $('#tab-count-invoices').textContent = total;
     };
 
