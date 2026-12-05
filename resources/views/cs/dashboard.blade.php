@@ -19,7 +19,7 @@
                                 </span></div>
                             <div class="flex flex-wrap items-center gap-2"></div>
                         </div>
-                        <div class="cs-actions-stack shrink-0 self-start sm:self-center"><button aria-disabled="true"
+                        <div class="cs-actions-stack shrink-0 self-start sm:self-center"><button disabled="disabled" title="Fitur ini akan dihubungkan setelah modul backend siap" dengan id="cs-export-laporan" title="Unduh laporan ringkasan CS"
                                 class="inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-surface-container-lowest border border-[#D9DADB] text-on-surface hover:bg-surface-container-low transition-colors shadow-sm font-title-sm font-medium cs-disabled-action"
                                 disabled="disabled" title="Fitur ini akan dihubungkan setelah modul backend siap"
                                 type="button"><span
