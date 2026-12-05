@@ -8,6 +8,8 @@ export default defineConfig({
                 // Halaman umum dan CS (dimuat layout/cs.blade.php)
                 'resources/css/app.css',
                 'resources/js/app.js',
+                'resources/css/cs/cs.css',
+                'resources/js/cs/cs.js',
 
                 // Halaman login
                 'resources/css/auth/login.css',

@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded',()=>{
+     if (!document.getElementById('purchase-rows')) return;
  const csrf=document.querySelector('meta[name="csrf-token"]')?.content||'';
  const api=async(url,opt={})=>{
   const r=await fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf},...opt});
