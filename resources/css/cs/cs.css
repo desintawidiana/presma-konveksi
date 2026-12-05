@@ -166,3 +166,248 @@
       display: none;
   }
 }
+
+/* Lonceng notifikasi: badge angka di pojok kanan atas tombol, tidak menimpa ikon. */
+.cs-header [data-nf-bell] > button .nf-badge {
+  top: 0;
+  right: -2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Tombol aksi header halaman (Dashboard CS dan Order Management): ditumpuk atas-bawah, lebar sama. */
+.cs-actions-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: max-content;
+  max-width: 100%;
+}
+.cs-actions-stack > :is(button, a) {
+  width: 100%;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .cs-actions-stack { width: 100%; }
+}
+
+/* ==========================================================
+   CS VISUAL CONSISTENCY — scoped to six CS work pages
+   Reference: Work Order (cs-wo-kpi / cs-wo-panel)
+   Tracking page is intentionally excluded.
+========================================================== */
+:root {
+  --cs-ui-bg: #f8f9f9;
+  --cs-ui-surface: #ffffff;
+  --cs-ui-border: #d9dada;
+  --cs-ui-text: #191c1c;
+  --cs-ui-muted: #635d5e;
+  --cs-ui-radius: 12px;
+  --cs-ui-radius-sm: 8px;
+  --cs-ui-shadow: 0 1px 2px rgba(0,0,0,.04);
+  --cs-ui-gap: 12px;
+}
+
+/* Page canvas and base typography */
+.cs-dashboard-page,
+.cs-order-page,
+.cs-order-detail-page,
+.cs-wo-page,
+.cs-customer-page {
+  color: var(--cs-ui-text);
+  font-family: Inter, Arial, sans-serif;
+}
+.cs-dashboard-page,
+.cs-order-page,
+.cs-order-detail-page,
+.cs-customer-page {
+  background: var(--cs-ui-bg) !important;
+}
+.cs-dashboard-page,
+.cs-customer-page {
+  padding-top: 22px !important;
+  padding-bottom: 30px !important;
+}
+.cs-order-page { padding-top: 22px !important; padding-bottom: 30px !important; }
+.cs-order-detail-page { padding-top: 22px !important; padding-bottom: 30px !important; }
+.cs-invoice-page { background: var(--cs-ui-bg) !important; }
+
+/* Consistent page headings without forcing different content structures together */
+.cs-dashboard-page h1,
+.cs-order-page h1,
+.cs-order-detail-page h1,
+.cs-wo-page h1,
+.cs-invoice-page h1,
+.cs-customer-page h1 {
+  color: #111111;
+  font-size: 20px !important;
+  line-height: 1.35 !important;
+  font-weight: 700 !important;
+  letter-spacing: -.02em;
+}
+.cs-dashboard-page :is(h2),
+.cs-order-page :is(h2),
+.cs-order-detail-page :is(h2),
+.cs-wo-page :is(h2),
+.cs-invoice-page :is(h2),
+.cs-customer-page :is(h2) {
+  line-height: 1.4;
+}
+.cs-dashboard-page :is(p),
+.cs-order-page :is(p),
+.cs-order-detail-page :is(p),
+.cs-wo-page :is(p),
+.cs-invoice-page :is(p),
+.cs-customer-page :is(p) {
+  color: var(--cs-ui-muted);
+}
+
+/* Shared card and panel surface language; page-specific layouts remain intact */
+.cs-dashboard-page .cs-dashboard-kpi-grid > div,
+.cs-dashboard-page > div > section,
+.cs-order-page .cs-order-kpi-grid > div,
+.cs-order-page .cs-order-main-stack > section,
+.cs-order-detail-page .cs-detail-info-grid article,
+.cs-order-detail-page .cs-detail-generic-card,
+.cs-wo-page .cs-wo-kpi,
+.cs-wo-page .cs-wo-panel,
+.cs-invoice-page .invoice-kpi,
+.cs-invoice-page .invoice-panel,
+.cs-customer-page .cs-customer-kpi-grid > div,
+.cs-customer-page .cs-customer-detail-card,
+.cs-customer-page .cs-customer-order-item {
+  border-color: var(--cs-ui-border) !important;
+  border-radius: var(--cs-ui-radius) !important;
+  box-shadow: var(--cs-ui-shadow);
+}
+.cs-dashboard-page .cs-dashboard-kpi-grid > div,
+.cs-order-page .cs-order-kpi-grid > div,
+.cs-wo-page .cs-wo-kpi,
+.cs-invoice-page .invoice-kpi,
+.cs-customer-page .cs-customer-kpi-grid > div {
+  background: var(--cs-ui-surface);
+  min-width: 0;
+}
+
+/* Stat cards: preserve each page's data structure while matching WO sizing */
+/* Dashboard KPI: keep its existing content arrangement; normalize only scale and surface. */
+.cs-dashboard-page .cs-dashboard-kpi-grid > div {
+  min-height: 138px;
+  padding: 14px 15px 12px !important;
+  border-radius: 12px !important;
+  box-shadow: var(--cs-ui-shadow) !important;
+  gap: 12px !important;
+}
+.cs-dashboard-page .cs-dashboard-kpi-grid > div > div:first-child > span:first-child {
+  color: var(--cs-ui-muted) !important;
+  font-size: 9px !important;
+  line-height: 1.35 !important;
+  font-weight: 700 !important;
+  letter-spacing: .045em !important;
+  text-transform: uppercase;
+}
+.cs-dashboard-page .cs-dashboard-kpi-grid > div > div:first-child > span:last-child {
+  width: 25px !important; height: 25px !important;
+  border-radius: 6px !important;
+}
+.cs-dashboard-page .cs-dashboard-kpi-grid > div > div:first-child .material-symbols-outlined {
+  font-size: 15px !important;
+}
+.cs-dashboard-page .cs-dashboard-kpi-grid .text-4xl {
+  color: #101010 !important;
+  font-size: 34px !important;
+  line-height: 1.1 !important;
+  font-weight: 700 !important;
+  letter-spacing: -.03em !important;
+}
+.cs-dashboard-page .cs-dashboard-kpi-grid .rounded-full {
+  border-radius: 20px !important;
+  padding: 3px 7px !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+}
+.cs-order-page .cs-order-kpi-grid > div {
+  min-height: 138px;
+  padding: 14px 15px 12px !important;
+  border-radius: 12px !important;
+}
+.cs-order-page .cs-order-kpi-number { font-size: 34px !important; line-height: 1.1 !important; }
+.cs-invoice-page .invoice-kpi {
+  min-height: 138px;
+  padding: 14px 15px 12px !important;
+  border-radius: 12px !important;
+}
+.cs-invoice-page .invoice-kpi-top { font-size: 9px !important; font-weight: 700 !important; letter-spacing: .045em; text-transform: uppercase; }
+.cs-invoice-page .invoice-kpi-icon { width: 25px !important; height: 25px !important; border-radius: 6px !important; }
+.cs-invoice-page .invoice-kpi-icon .material-symbols-outlined { font-size: 15px !important; }
+.cs-invoice-page .invoice-kpi > strong { font-size: 34px !important; line-height: 1.1 !important; }
+.cs-wo-page .cs-wo-kpi { min-height: 138px; }
+
+/* Consistent panel headers, table text and form controls */
+.cs-dashboard-page :is(table),
+.cs-order-page :is(table),
+.cs-order-detail-page :is(table),
+.cs-wo-page :is(table),
+.cs-invoice-page :is(table),
+.cs-customer-page :is(table) { color: var(--cs-ui-text); }
+.cs-dashboard-page :is(th), .cs-order-page :is(th), .cs-order-detail-page :is(th),
+.cs-wo-page :is(th), .cs-invoice-page :is(th), .cs-customer-page :is(th) {
+  font-size: 10px; font-weight: 700; letter-spacing: .035em;
+}
+.cs-dashboard-page :is(td), .cs-order-page :is(td), .cs-order-detail-page :is(td),
+.cs-wo-page :is(td), .cs-invoice-page :is(td), .cs-customer-page :is(td) { font-size: 11px; }
+.cs-dashboard-page :is(input,select,textarea),
+.cs-order-page :is(input,select,textarea),
+.cs-order-detail-page :is(input,select,textarea),
+.cs-wo-page :is(input,select,textarea),
+.cs-invoice-page :is(input,select,textarea),
+.cs-customer-page :is(input,select,textarea) {
+  border-radius: 7px;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 12px;
+}
+.cs-dashboard-page :is(button,a), .cs-order-page :is(button,a),
+.cs-order-detail-page :is(button,a), .cs-wo-page :is(button,a),
+.cs-invoice-page :is(button,a), .cs-customer-page :is(button,a) { -webkit-tap-highlight-color: transparent; }
+.cs-dashboard-page :is(button,a) .material-symbols-outlined,
+.cs-order-page :is(button,a) .material-symbols-outlined,
+.cs-order-detail-page :is(button,a) .material-symbols-outlined,
+.cs-wo-page :is(button,a) .material-symbols-outlined,
+.cs-invoice-page :is(button,a) .material-symbols-outlined,
+.cs-customer-page :is(button,a) .material-symbols-outlined { flex-shrink: 0; }
+
+/* Modals and drawers: unify surface shape, not their internal workflow layout */
+.cs-order-page .cs-order-modal,
+.cs-order-detail-page .cs-workflow-dialog,
+.cs-order-detail-page .cs-detail-preview-box,
+.cs-invoice-page .invoice-modal,
+.cs-customer-page .cs-customer-drawer,
+.cs-customer-page .cs-customer-edit-panel {
+  border: 1px solid var(--cs-ui-border);
+  border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(0,0,0,.14);
+  background: #fff;
+}
+
+/* Responsive: keep six work pages aligned without forcing wide tables to shrink */
+@media (max-width: 900px) {
+  .cs-dashboard-page .cs-dashboard-kpi-grid,
+  .cs-order-page .cs-order-kpi-grid,
+  .cs-wo-page .cs-wo-kpis,
+  .cs-invoice-page .invoice-kpis,
+  .cs-customer-page .cs-customer-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 640px) {
+  .cs-dashboard-page .cs-dashboard-kpi-grid,
+  .cs-order-page .cs-order-kpi-grid,
+  .cs-wo-page .cs-wo-kpis,
+  .cs-invoice-page .invoice-kpis,
+  .cs-customer-page .cs-customer-kpi-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .cs-dashboard-page .cs-dashboard-kpi-grid > div,
+  .cs-order-page .cs-order-kpi-grid > div,
+  .cs-wo-page .cs-wo-kpi,
+  .cs-invoice-page .invoice-kpi,
+  .cs-customer-page .cs-customer-kpi-grid > div { min-height: 124px; }
+  .cs-dashboard-page, .cs-order-page, .cs-order-detail-page, .cs-wo-page,
+  .cs-invoice-page, .cs-customer-page { padding-left: 14px !important; padding-right: 14px !important; }
+}

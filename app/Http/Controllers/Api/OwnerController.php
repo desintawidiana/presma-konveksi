@@ -57,8 +57,13 @@ class OwnerController extends Controller
             ->orderByRaw('deadline IS NULL')->orderBy('deadline')->limit(5)
             ->get(['no', 'kode_order', 'customer', 'instansi', 'jenis_order', 'jumlah', 'deadline', 'tahap_saat_ini', 'status_order']);
         $pic = $this->picTerakhir($orders->pluck('no'));
-        $orders = $orders->map(function ($o) use ($pic) {
+        // CS pemegang order (pesanan.ditangani_oleh); kosong jika order belum diverifikasi
+        $pjCs = DB::table('pesanan as ps')->leftJoin('pengguna as h', 'h.id', '=', 'ps.ditangani_oleh')
+            ->whereIn('ps.id', $orders->pluck('no'))
+            ->select('ps.id as id', 'h.nama as nama')->get()->pluck('nama', 'id');
+        $orders = $orders->map(function ($o) use ($pic, $pjCs) {
             $o->pic = $pic->get($o->no);
+            $o->pj_cs = $pjCs->get($o->no);
 
             return $o;
         });

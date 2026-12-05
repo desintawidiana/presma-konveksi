@@ -428,7 +428,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <button type="button"
                     data-delete-customer="${customer.id}"
-                    class="cs-customer-edit-row">
+                    class="cs-customer-edit-row cs-customer-delete-row"
+                    title="Hapus pelanggan"
+                    aria-label="Hapus pelanggan">
+                    <span class="material-symbols-outlined text-[15px]">
+                        delete
+                    </span>
                     Hapus
                 </button>
             </div>`;

@@ -19,6 +19,7 @@
             <button type="button" class="produksi-btn-light" data-open-stock-modal="adjust-modal"><span class="material-symbols-outlined">fact_check</span>Penyesuaian Stok / Stok Opname</button>
         </div>
     </section>
+
     <div class="stock-modal" id="usage-modal" aria-hidden="true">
         <div class="stock-modal-backdrop" data-close-stock-modal></div>
         <section class="stock-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="usage-modal-title">
@@ -65,7 +66,7 @@
     </section>
     <section class="produksi-panel mt-5">
         <div class="produksi-panel-heading"><div><h2>Riwayat Pemakaian & Penyesuaian</h2><p>Aktivitas stok keluar dan stok opname</p></div></div>
-        <div class="produksi-table-wrap"><table class="produksi-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Bahan</th><th>Jumlah</th><th>Pesanan / WO</th><th>Catatan</th></tr></thead><tbody id="stock-history"><tr><td colspan="6" class="produksi-empty">Belum ada aktivitas pada sesi demo ini.</td></tr></tbody></table></div>
+        <div class="produksi-table-wrap"><table class="produksi-table"><thead><tr><th>Waktu</th><th>Aktivitas</th><th>Bahan</th><th>Kategori Penggunaan</th><th>Jumlah</th><th>Pesanan / WO</th><th>Catatan</th></tr></thead><tbody id="stock-history"><tr><td colspan="7" class="produksi-empty">Belum ada aktivitas pada sesi demo ini.</td></tr></tbody></table></div>
     </section>
 </main>
 

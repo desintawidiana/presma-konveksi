@@ -19,12 +19,17 @@
                                 </span></div>
                             <div class="flex flex-wrap items-center gap-2"></div>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0 self-start sm:self-center"><button aria-disabled="true"
+                        <div class="cs-actions-stack shrink-0 self-start sm:self-center"><button aria-disabled="true"
                                 class="inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg bg-surface-container-lowest border border-[#D9DADB] text-on-surface hover:bg-surface-container-low transition-colors shadow-sm font-title-sm font-medium cs-disabled-action"
                                 disabled="disabled" title="Fitur ini akan dihubungkan setelah modul backend siap"
                                 type="button"><span
                                     class="material-symbols-outlined text-[18px] text-secondary">download</span><span
-                                    class="">Export Laporan (XLSX)<br /></span></button><a href="{{ route('cs.order.baru') }}"
+                                    class="">Export Laporan (XLSX)<br /></span></button><button type="button" data-salin-tautan="{{ route('order.form') }}"
+                                title="Salin tautan form agar pelanggan bisa mengisi pesanannya sendiri"
+                                class="inline-flex items-center justify-center gap-2 px-4 h-[44px] rounded-lg border border-[#D9DADB] bg-surface-container-lowest hover:bg-surface-container text-on-surface font-title-sm font-medium transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">link</span>
+                                <span>Salin Tautan Form Pelanggan</span>
+                            </button><a href="{{ route('cs.order.baru') }}"
                                 class="inline-flex items-center justify-center gap-2 px-5 h-[44px] rounded-lg bg-[#830909] text-on-primary hover:bg-[#A10B0B] transition-colors shadow-sm font-title-sm font-semibold">
                                 <span class="material-symbols-outlined text-[18px]">add</span>
                                 <span>Buat Order Baru</span>
@@ -136,7 +141,7 @@
                                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
                             </div>
                             <div>
-                                <h2 class="font-title-sm text-on-surface font-bold leading-tight">Ringkasan Status Tagihan
+                                <h2 class="font-title-sm text-on-surface font-bold leading-tight">Ringkasan Tagihan
                                     &amp; Pembayaran Pelanggan</h2>
                             </div>
                         </div>

@@ -1027,6 +1027,10 @@ body.cs-modal-open {
 }
 .cs-customer-page .cs-customer-detail-action .material-symbols-outlined,
 .cs-customer-page .cs-customer-edit-row .material-symbols-outlined { font-size: 17px !important; }
+/* Tombol hapus: ikon tampil (teks disembunyikan oleh font-size:0 di atas), warna merah bahaya. */
+.cs-customer-page .cs-customer-delete-row { color: #b42318; border-color: #f0cdd2; }
+.cs-customer-page .cs-customer-delete-row:hover { background: #fef2f2; border-color: #e7a9a9; }
+.cs-customer-page .cs-customer-delete-row:disabled { opacity: .5; cursor: not-allowed; }
 
 #modal-entri-kontak .cs-customer-edit-actions {
     display: flex;
@@ -1070,4 +1074,36 @@ body.cs-modal-open {
     #modal-entri-kontak .cs-customer-edit-cols {
         grid-template-columns: 1fr;
     }
+}
+
+
+/* === HARMONISASI MANAJEMEN CUSTOMER: card statistik & drawer === */
+.cs-customer-page { font-family:Inter,Arial,sans-serif; color:#191c1c; }
+.cs-customer-page .cs-customer-kpi-grid { gap:12px !important; }
+.cs-customer-page .cs-customer-kpi-grid > div { min-height:132px; padding:14px 15px 12px !important; border:1px solid #d9dada !important; border-radius:12px !important; background:#fff !important; box-shadow:0 1px 2px #00000008 !important; }
+.cs-customer-page .cs-customer-kpi-grid :is(.text-4xl,.text-3xl) { font-size:34px !important; line-height:1.1 !important; font-weight:700 !important; letter-spacing:-.03em !important; }
+.cs-customer-page .cs-customer-kpi-grid .material-symbols-outlined { font-size:15px !important; }
+.cs-customer-page .cs-customer-kpi-grid .rounded-full { font-size:9px !important; padding:3px 7px !important; }
+.cs-customer-page :is(.cs-customer-detail-card,.cs-customer-edit-panel,.cs-customer-drawer) { border-color:#d9dada; border-radius:12px; box-shadow:0 1px 2px #00000008; }
+.cs-customer-page .cs-customer-detail-card { padding:14px 15px; }
+.cs-customer-page :is(.cs-customer-detail-card > span,.cs-customer-detail-line span) { font-size:10px; }
+.cs-customer-page :is(.cs-customer-detail-card > strong,.cs-customer-detail-line strong) { font-size:13px; }
+.cs-customer-page :is(button,a) { font-family:inherit; }
+@media(max-width:640px){.cs-customer-page .cs-customer-kpi-grid{gap:10px !important}.cs-customer-page .cs-customer-kpi-grid>div{min-height:122px;padding:12px !important}.cs-customer-page .cs-customer-kpi-grid :is(.text-4xl,.text-3xl){font-size:30px !important}}
+
+
+
+
+/* PATCH 07 — Koreksi posisi konten terhadap fixed header CS.
+   Gunakan margin pada elemen main agar tidak bentrok dengan utility Tailwind
+   py-space-lg / pt-16 / pt-20. Padding atas dikembalikan ke jarak konten normal. */
+.cs-customer-page {
+  margin-top: 64px !important;
+  padding-top: 24px !important;
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .cs-customer-page { margin-top: 60px !important; }
+}
+@media (max-width: 640px) {
+  .cs-customer-page { margin-top: 56px !important; padding-top: 24px !important; }
 }

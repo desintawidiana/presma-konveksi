@@ -224,8 +224,6 @@ const startCSOrder = () => {
     // Footer pagination disisipkan tepat setelah pembungkus tabel.
     const tableWrapper = page.querySelector('#csOrderTable')?.closest('.overflow-x-auto');
     if (tableWrapper) {
-        const legacyFooter = tableWrapper.nextElementSibling;
-        legacyFooter?.querySelectorAll('button').forEach(button => button.hidden = true);
         orderFooter = document.createElement('div');
         orderFooter.className = 'presma-pagination';
         orderFooter.setAttribute('aria-label', 'Navigasi halaman order');

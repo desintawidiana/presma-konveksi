@@ -316,7 +316,7 @@ Route::middleware([
 
             $user = $request->user();
             $user->nama = $data['name'];
-            $user->phone = $data['phone'] ?? null;
+            $user->no_telepon = $data['phone'] ?? null;
             $user->save();
 
             return back()->with('success', 'Profil berhasil diperbarui.');
@@ -336,11 +336,10 @@ Route::middleware([
             ]);
 
             $user = $request->user();
-            $user->password = \Illuminate\Support\Facades\Hash::make($data['password']);
+            $user->kata_sandi_hash = \Illuminate\Support\Facades\Hash::make($data['password']);
             $user->save();
 
             return back()->with('success', 'Password berhasil diperbarui.');
 
         })->name('profile.password');
-
     });

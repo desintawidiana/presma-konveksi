@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const tgl=d=>{const x=new Date(String(d).slice(0,10)+'T00:00:00');return isNaN(x)?esc(d):x.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});};
  const kodePb=p=>`PB-${String(p.tanggal).slice(0,4)}-${String(p.id).padStart(3,'0')}`;
  const STATUS={DIAJUKAN:['Diajukan',''],DISETUJUI:['Disetujui','blue'],DITOLAK:['Ditolak','red'],DITERIMA:['Diterima','blue']};
+ const KATEGORI={CUTTING:'Cutting',JAHIT:'Jahit',BORDIR:'Bordir',SABLON:'Sablon',FINISHING:'Finishing',PACKING:'Packing',UMUM:'Umum / Persediaan'};
  const UNIT=['meter','pcs','cone','roll'];
  let rows=[],bahan=[],wos=[];
 
@@ -21,8 +22,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 
  const isiPilihan=(supplier)=>{
   const sel=$('purchase-item'),old=sel.value;
-  sel.innerHTML='<option value="">Pilih bahan</option>'+bahan.map(b=>`<option value="${b.id}">${esc([b.nama,b.warna].filter(Boolean).join(' '))} (${esc(b.satuan)})</option>`).join('')+'<option value="__baru">Bahan lainnya (tambah bahan baru)</option>';
-  sel.value=old;
+  const kategori=$('purchase-category').value;
+  const kataKategori={CUTTING:['kain'],JAHIT:['benang','kain','resleting','kancing','label','aksesori'],BORDIR:['benang','bordir'],SABLON:['tinta','cat','screen','rubber','plastisol'],FINISHING:['label','kancing','aksesori'],PACKING:['plastik','kardus','lakban','packing','box'],UMUM:[]};
+  const kata=kataKategori[kategori]||[];
+  const cocok=b=>!kata.length||kata.some(k=>`${b.nama||''} ${b.jenis_bahan||''}`.toLowerCase().includes(k));
+  const tersedia=bahan.filter(cocok);
+  sel.innerHTML='<option value="">Pilih bahan sesuai kategori</option>'+tersedia.map(b=>`<option value="${b.id}">${esc([b.nama,b.warna].filter(Boolean).join(' '))} (${esc(b.satuan)})</option>`).join('')+'<option value="__baru">Bahan lainnya (tambah bahan baru)</option>';
+  sel.value=tersedia.some(b=>String(b.id)===old)?old:'';
   if(supplier)$('supplier-list').innerHTML=supplier.map(s=>`<option value="${esc(s.nama)}"></option>`).join('');
   const w=$('purchase-wo'),oldW=w.value;
   w.innerHTML='<option value="">Restock persediaan umum</option>'+wos.map(o=>`<option value="${o.pesanan_id}">WO-${esc(o.pesanan_id)} · ${esc(o.kode_order)} · ${esc(o.produk)} (${fmt(o.jumlah)} pcs)</option>`).join('');
@@ -49,13 +55,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('purchase-rows').innerHTML=rows.map(p=>{
    const [label,kelas]=STATUS[p.status]||[p.status,''];
    const bahanCell=p.item.map(i=>`<b>${esc([i.bahan,i.warna].filter(Boolean).join(' '))}</b>`).join('<br>')+`<span class="subtext">${esc(kodePb(p))}</span>`;
+   const kategoriCell=p.item.map(i=>esc(KATEGORI[i.kategori_penggunaan]||'-')).join('<br>');
    const jumlahCell=p.item.map(i=>`${fmt(i.jumlah)} ${esc(i.satuan)}${i.jumlah_diterima!==null&&Number(i.jumlah_diterima)!==Number(i.jumlah)?` <small>(diterima ${fmt(i.jumlah_diterima)})</small>`:''}`).join('<br>');
    const wo=p.pesanan_id?`WO-${esc(p.pesanan_id)}${p.kode_order?' · '+esc(p.kode_order):''}`:(esc(p.keterangan)||'Restock umum');
    const aksi=p.status==='DISETUJUI'
     ?`<div data-terima-box="${p.id}">${p.item.map(i=>`<input type="number" min="0" step="any" value="${esc(i.jumlah)}" data-item="${i.id}" style="width:84px" title="Jumlah diterima: ${esc(i.bahan)}">`).join(' ')} <button type="button" class="produksi-btn-primary" data-terima="${p.id}">Terima Barang</button></div>`
     :'-';
-   return `<tr><td>${tgl(p.tanggal)}</td><td>${bahanCell}</td><td>${jumlahCell}</td><td>${esc(p.supplier||'-')}</td><td>${rupiah(p.total_pembelian)}</td><td>${wo}</td><td><span class="produksi-status ${kelas}">${label}</span></td><td>${aksi}</td></tr>`;
-  }).join('')||'<tr><td colspan="8" class="produksi-empty">Belum ada pembelian tercatat.</td></tr>';
+   return `<tr><td>${tgl(p.tanggal)}</td><td>${bahanCell}</td><td>${kategoriCell}</td><td>${jumlahCell}</td><td>${esc(p.supplier||'-')}</td><td>${rupiah(p.total_pembelian)}</td><td>${wo}</td><td><span class="produksi-status ${kelas}">${label}</span></td><td>${aksi}</td></tr>`;
+  }).join('')||'<tr><td colspan="9" class="produksi-empty">Belum ada pembelian tercatat.</td></tr>';
  };
 
  const muat=async()=>{
@@ -66,6 +73,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const muatWo=async()=>{try{wos=(await api('/api/antrian-produksi')).data||[];}catch(e){wos=[];}isiPilihan();};
 
  $('purchase-item').addEventListener('change',aturSatuan);
+ $('purchase-category').addEventListener('change',()=>{isiPilihan();aturSatuan();});
 
  $('purchase-form').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -73,8 +81,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   const d=Object.fromEntries(new FormData(form));
   const baru=d.item==='__baru';
   const item=baru
-   ?{bahan_nama:(d.new_name||'').trim(),satuan:$('purchase-unit').value,jumlah:Number(d.qty),harga_total:Number(d.price)}
-   :{bahan_id:Number(d.item),jumlah:Number(d.qty),harga_total:Number(d.price)};
+   ?{bahan_nama:(d.new_name||'').trim(),satuan:$('purchase-unit').value,jumlah:Number(d.qty),harga_total:Number(d.price),kategori_penggunaan:d.category}
+   :{bahan_id:Number(d.item),jumlah:Number(d.qty),harga_total:Number(d.price),kategori_penggunaan:d.category};
   btn.disabled=true;
   try{
    await api('/api/pembelian',{method:'POST',body:JSON.stringify({tanggal:d.date,supplier_nama:(d.supplier||'').trim(),pesanan_id:d.wo?Number(d.wo):null,keterangan:d.note||null,item:[item]})});
@@ -98,6 +106,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
 
  $('purchase-form').elements.date.value=today();
- muat().catch(err=>{$('purchase-rows').innerHTML=`<tr><td colspan="8" class="produksi-empty">Gagal memuat data pembelian: ${esc(err.message)}</td></tr>`;});
+ muat().catch(err=>{$('purchase-rows').innerHTML=`<tr><td colspan="9" class="produksi-empty">Gagal memuat data pembelian: ${esc(err.message)}</td></tr>`;});
  muatWo();
 });

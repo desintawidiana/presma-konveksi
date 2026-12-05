@@ -1,266 +1,207 @@
-
+// Halaman Manajemen Karyawan Owner: data dari /api/owner/karyawan.
 document.addEventListener('DOMContentLoaded', () => {
-    const storageKey = 'presma_owner_karyawan_demo_v2';
+    const $ = id => document.getElementById(id);
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
-    const modal = document.getElementById('employee-modal');
-    const form = document.getElementById('employee-form');
-    const rows = document.getElementById('employee-rows');
-    const error = document.getElementById('employee-error');
-
-    const openButton = document.getElementById('employee-open-modal');
-    const closeButton = document.getElementById('employee-close-modal');
-    const cancelButton = document.getElementById('employee-cancel');
-
-    const initialEmployees = Array.isArray(window.initialEmployees)
-        ? window.initialEmployees
-        : [];
-
-    let employees = [];
-
-    try {
-        const saved = localStorage.getItem(storageKey);
-        employees = saved ? JSON.parse(saved) : initialEmployees;
-        if (!Array.isArray(employees)) employees = initialEmployees;
-    } catch {
-        employees = initialEmployees;
-    }
-
-    const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-    })[char]);
-
-    const saveData = () => {
-        localStorage.setItem(storageKey, JSON.stringify(employees));
-    };
-
-    const formatDate = (date) => {
-        if (!date) return '-';
-
-        const parsed = new Date(date);
-        if (Number.isNaN(parsed.getTime())) return '-';
-
-        return parsed.toLocaleDateString('id-ID', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
+    const api = async (url, opt = {}) => {
+        const r = await fetch(url, {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+            ...opt
         });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) {
+            const first = j.errors ? Object.values(j.errors)[0]?.[0] : null;
+            throw new Error(first || j.message || `Permintaan gagal (${r.status})`);
+        }
+        return j;
     };
 
-    const updateStats = () => {
-        const total = employees.length;
-        const cs = employees.filter(item => item.peran === 'CS').length;
-        const produksi = employees.filter(item => item.peran === 'PRODUKSI').length;
-        const nonaktif = employees.filter(item => Number(item.aktif) === 0).length;
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    }[c]));
 
-        document.getElementById('employee-total').textContent = total;
-        document.getElementById('employee-cs').textContent = cs;
-        document.getElementById('employee-produksi').textContent = produksi;
-        document.getElementById('employee-nonaktif').textContent = nonaktif;
-        document.getElementById('employee-count').textContent =
-            `Menampilkan ${total} akun`;
+    const formatDate = d => {
+        if (!d) return '-';
+        const x = new Date(String(d).slice(0, 10) + 'T00:00:00');
+        return isNaN(x) ? '-' : x.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
     };
 
-    const renderEmployees = () => {
-        rows.innerHTML = '';
+    const msg = (t, ok) => {
+        const el = $('employee-msg');
+        el.textContent = t;
+        el.style.color = ok ? '#27633b' : '#b42318';
+    };
 
-        if (employees.length === 0) {
-            rows.innerHTML = `
-                <tr>
-                    <td colspan="7" class="owner-empty">
-                        Belum ada data karyawan.
-                    </td>
-                </tr>
-            `;
-            updateStats();
+    const rows = $('employee-rows');
+    const modal = $('employee-modal');
+    const form = $('employee-form');
+    const error = $('employee-error');
+    const resetModal = $('reset-modal');
+    const resetForm = $('reset-form');
+    const resetMsg = $('reset-msg');
+
+    const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+    const IKON = {
+        toggle: aktif => svg(`<rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="${aktif ? '16' : '8'}" cy="12" r="3"/>`),
+        reset: svg('<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="M17 6l3 3"/>'),
+        hapus: svg('<path d="M3 6h18M9 6V4h6v2"/><path d="M5 6l1 14h12l1-14"/><path d="M10 10v6m4-6v6"/>')
+    };
+
+    let akun = [];
+
+    const render = j => {
+        akun = j.data;
+        $('employee-total').textContent = j.ringkasan.total;
+        $('employee-cs').textContent = j.ringkasan.cs;
+        $('employee-produksi').textContent = j.ringkasan.produksi;
+        $('employee-nonaktif').textContent = j.ringkasan.nonaktif;
+        $('employee-count').textContent = `Menampilkan ${akun.length} akun`;
+
+        if (akun.length === 0) {
+            rows.innerHTML = '<tr><td colspan="7" class="owner-empty">Belum ada data karyawan.</td></tr>';
             return;
         }
 
-        employees.forEach(employee => {
-            const isOwner = employee.peran === 'OWNER';
-            const isActive = Number(employee.aktif) === 1;
-
-            const tr = document.createElement('tr');
-
-            tr.innerHTML = `
-                <td>${escapeHTML(employee.nama)}</td>
-                <td>${escapeHTML(employee.username)}</td>
-                <td>${escapeHTML(employee.peran)}</td>
-                <td>${escapeHTML(employee.jabatan || '-')}</td>
-                <td>${formatDate(employee.dibuat_pada)}</td>
-                <td>
-                    <span class="employee-status ${isActive ? 'is-active' : 'is-inactive'}">
-                        ${isActive ? 'Aktif' : 'Nonaktif'}
-                    </span>
-                </td>
-                <td>
-                    <div class="employee-actions">
-                        ${isOwner ? `
-                            <span class="owner-muted">Akun utama</span>
-                        ` : `
-                            <button type="button"
-                                class="employee-action-icon"
-                                data-toggle-status="${escapeHTML(employee.id)}"
-                                title="${isActive ? 'Nonaktifkan akun' : 'Aktifkan akun'}"
-                                aria-label="${isActive ? 'Nonaktifkan akun' : 'Aktifkan akun'}">
-                                <svg viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="1.8"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="2" y="6" width="20" height="12" rx="6"/>
-                                    <circle cx="${isActive ? '16' : '8'}" cy="12" r="3"/>
-                                </svg>
-                            </button>
-
-                            <button type="button"
-                                class="employee-action-icon employee-delete"
-                                data-delete="${escapeHTML(employee.id)}"
-                                title="Hapus akun"
-                                aria-label="Hapus akun">
-                                <svg viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="1.8"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 6h18M9 6V4h6v2"/>
-                                    <path d="M5 6l1 14h12l1-14"/>
-                                    <path d="M10 10v6m4-6v6"/>
-                                </svg>
-                            </button>
-                        `}
-                    </div>
-                </td>
-            `;
-
-            rows.appendChild(tr);
-        });
-
-        updateStats();
+        rows.innerHTML = akun.map(a => {
+            const isOwner = String(a.peran).split(',').includes('OWNER');
+            const aktif = Number(a.aktif) === 1;
+            const aksi = isOwner
+                ? '<span class="owner-muted">Akun utama</span>'
+                : `
+                    <button type="button" class="employee-action-icon" data-aksi="status" data-id="${a.id}"
+                        title="${aktif ? 'Nonaktifkan' : 'Aktifkan'} akun"
+                        aria-label="${aktif ? 'Nonaktifkan' : 'Aktifkan'} akun ${esc(a.nama)}">${IKON.toggle(aktif)}</button>
+                    <button type="button" class="employee-action-icon" data-aksi="reset" data-id="${a.id}"
+                        title="Reset password" aria-label="Reset password ${esc(a.nama)}">${IKON.reset}</button>
+                    <button type="button" class="employee-action-icon employee-delete" data-aksi="hapus" data-id="${a.id}"
+                        title="Hapus akun" aria-label="Hapus akun ${esc(a.nama)}">${IKON.hapus}</button>`;
+            return `<tr>
+                <td>${esc(a.nama)}</td>
+                <td>${esc(a.username)}</td>
+                <td>${esc(a.peran)}</td>
+                <td>${esc(a.no_telepon || '-')}</td>
+                <td>${formatDate(a.dibuat_pada)}</td>
+                <td><span class="employee-status ${aktif ? 'is-active' : 'is-inactive'}">${aktif ? 'Aktif' : 'Nonaktif'}</span></td>
+                <td><div class="employee-actions">${aksi}</div></td>
+            </tr>`;
+        }).join('');
     };
 
-    const showError = (message) => {
-        error.textContent = message;
-        error.hidden = false;
-    };
+    const muat = async () => render(await api('/api/owner/karyawan'));
 
-    const clearError = () => {
-        error.textContent = '';
-        error.hidden = true;
-    };
+    // ----- dialog buat akun -----
+    const showError = m => { error.textContent = m; error.hidden = false; };
+    const clearError = () => { error.textContent = ''; error.hidden = true; };
+    const openModal = () => { clearError(); form.reset(); modal.showModal(); };
+    const closeModal = () => { modal.close(); clearError(); form.reset(); };
 
-    const openModal = () => {
-        clearError();
-        form.reset();
-        modal.showModal();
-    };
+    $('employee-open-modal')?.addEventListener('click', openModal);
+    $('employee-close-modal')?.addEventListener('click', closeModal);
+    $('employee-cancel')?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
-    const closeModal = () => {
-        modal.close();
-        clearError();
-        form.reset();
-    };
-
-    openButton?.addEventListener('click', openModal);
-    closeButton?.addEventListener('click', closeModal);
-    cancelButton?.addEventListener('click', closeModal);
-
-    modal?.addEventListener('click', (event) => {
-        if (event.target === modal) closeModal();
-    });
+    // ----- dialog reset password -----
+    let targetReset = null;
+    const closeReset = () => { resetModal.close(); resetMsg.hidden = true; resetMsg.textContent = ''; resetForm.reset(); targetReset = null; };
+    $('reset-close')?.addEventListener('click', closeReset);
+    $('reset-cancel')?.addEventListener('click', closeReset);
+    resetModal?.addEventListener('click', e => { if (e.target === resetModal) closeReset(); });
 
     document.querySelectorAll('[data-password-target]').forEach(button => {
         button.addEventListener('click', () => {
-            const target = document.getElementById(button.dataset.passwordTarget);
-            if (!target) return;
-
-            target.type = target.type === 'password' ? 'text' : 'password';
+            const target = $(button.dataset.passwordTarget);
+            if (target) target.type = target.type === 'password' ? 'text' : 'password';
         });
     });
 
-    form?.addEventListener('submit', (event) => {
-        event.preventDefault();
+    form?.addEventListener('submit', async e => {
+        e.preventDefault();
         clearError();
+        const d = Object.fromEntries(new FormData(form));
+        const btn = form.querySelector('button[type=submit]');
 
-        const data = new FormData(form);
-
-        const nama = String(data.get('nama') || '').trim();
-        const username = String(data.get('username') || '').trim();
-        const peran = String(data.get('peran') || '').trim();
-        const jabatan = String(data.get('jabatan') || '').trim();
-        const password = String(data.get('password') || '');
-        const confirmation = String(data.get('password_confirmation') || '');
-
-        if (!nama || !username || !peran || !jabatan) {
-            showError('Semua data karyawan wajib diisi.');
-            return;
-        }
-
-        if (password.length < 8) {
-            showError('Password minimal harus 8 karakter.');
-            return;
-        }
-
-        if (password !== confirmation) {
+        if (d.password !== d.password_confirmation) {
             showError('Konfirmasi password tidak sesuai.');
             return;
         }
 
-        const duplicate = employees.some(item =>
-            String(item.username).toLowerCase() === username.toLowerCase()
-        );
-
-        if (duplicate) {
-            showError('Username sudah digunakan.');
-            return;
-        }
-
-        employees.push({
-            id: Date.now(),
-            nama,
-            username,
-            peran,
-            jabatan,
-            aktif: 1,
-            dibuat_pada: new Date().toISOString().slice(0, 10)
-        });
-
-        saveData();
-        renderEmployees();
-        closeModal();
-
-        alert('Data karyawan berhasil ditambahkan sebagai data demo. Data belum tersimpan ke database.');
-    });
-
-    rows?.addEventListener('click', (event) => {
-        const toggleButton = event.target.closest('[data-toggle-status]');
-        const deleteButton = event.target.closest('[data-delete]');
-
-        if (toggleButton) {
-            const id = toggleButton.dataset.toggleStatus;
-            const employee = employees.find(item => String(item.id) === String(id));
-
-            if (!employee || employee.peran === 'OWNER') return;
-
-            employee.aktif = Number(employee.aktif) === 1 ? 0 : 1;
-
-            saveData();
-            renderEmployees();
-        }
-
-        if (deleteButton) {
-            const id = deleteButton.dataset.delete;
-            const employee = employees.find(item => String(item.id) === String(id));
-
-            if (!employee || employee.peran === 'OWNER') return;
-
-            if (!confirm(`Hapus akun ${employee.nama}?`)) return;
-
-            employees = employees.filter(item => String(item.id) !== String(id));
-
-            saveData();
-            renderEmployees();
+        btn.disabled = true;
+        try {
+            await api('/api/owner/karyawan', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nama: d.nama.trim(),
+                    username: d.username.trim(),
+                    no_telepon: d.no_telepon?.trim() || null,
+                    peran: d.peran,
+                    password: d.password,
+                    password_confirmation: d.password_confirmation
+                })
+            });
+            closeModal();
+            await muat();
+            msg('Akun berhasil dibuat dan bisa langsung dipakai login.', true);
+        } catch (err) {
+            showError(err.message);
+        } finally {
+            btn.disabled = false;
         }
     });
 
-    renderEmployees();
+    resetForm?.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!targetReset) return;
+        const d = Object.fromEntries(new FormData(resetForm));
+        const btn = resetForm.querySelector('button[type=submit]');
+        const nama = targetReset.nama;
+        btn.disabled = true;
+        try {
+            await api(`/api/owner/karyawan/${targetReset.id}/kata-sandi`, {
+                method: 'PUT',
+                body: JSON.stringify({ password: d.password, password_confirmation: d.password_confirmation })
+            });
+            closeReset();
+            msg(`Password ${nama} berhasil direset.`, true);
+        } catch (err) {
+            resetMsg.textContent = err.message;
+            resetMsg.hidden = false;
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    rows.addEventListener('click', async e => {
+        const b = e.target.closest('button[data-aksi]');
+        if (!b) return;
+        const a = akun.find(x => String(x.id) === b.dataset.id);
+        if (!a) return;
+
+        try {
+            if (b.dataset.aksi === 'status') {
+                const aktif = Number(a.aktif) === 1;
+                if (aktif && !confirm(`Nonaktifkan akun ${a.nama}? Pengguna tidak akan bisa login sampai diaktifkan lagi.`)) return;
+                await api(`/api/owner/karyawan/${a.id}/status`, { method: 'PATCH', body: JSON.stringify({ aktif: !aktif }) });
+                await muat();
+                msg(aktif ? 'Akun dinonaktifkan.' : 'Akun diaktifkan.', true);
+            } else if (b.dataset.aksi === 'reset') {
+                targetReset = a;
+                $('reset-title').textContent = `Reset Password · ${a.nama}`;
+                resetMsg.hidden = true;
+                resetForm.reset();
+                resetModal.showModal();
+            } else if (b.dataset.aksi === 'hapus') {
+                if (!confirm(`Hapus akun ${a.nama} secara permanen? Akun yang sudah punya riwayat aktivitas tidak bisa dihapus.`)) return;
+                await api(`/api/owner/karyawan/${a.id}`, { method: 'DELETE' });
+                await muat();
+                msg('Akun dihapus.', true);
+            }
+        } catch (err) {
+            msg(err.message, false);
+        }
+    });
+
+    muat().catch(err => {
+        rows.innerHTML = `<tr><td colspan="7" class="owner-empty">Gagal memuat data: ${esc(err.message)}</td></tr>`;
+    });
 });

@@ -1427,3 +1427,10 @@
   .wo-overlay { top: 56px !important; }
   .wo-drawer { top: 56px !important; width: min(100vw, 460px) !important; }
 }
+
+
+/* PATCH 04 KOREKSI — ruang konten di bawah fixed CS header */
+.cs-wo-page { padding-top: 86px !important; }
+@media (max-width: 767px) {
+  .cs-wo-page { padding-top: 72px !important; }
+}

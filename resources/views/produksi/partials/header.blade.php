@@ -1,3 +1,4 @@
+@vite(['resources/css/notifikasi.css', 'resources/js/notifikasi.js'])
 <header class="produksi-header fixed top-0 left-64 right-0 z-40 flex h-16 items-center justify-between bg-white/95 px-6 shadow-sm">
  <button type="button" id="produksi-mobile-menu" class="produksi-mobile-menu" aria-label="Buka menu navigasi" aria-expanded="false"><span class="material-symbols-outlined">menu</span></button>
  @php
@@ -16,16 +17,12 @@
  @endphp
  <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-2 text-[12px] sm:text-[13px]"><span class="whitespace-nowrap text-secondary">Produksi</span><span class="material-symbols-outlined text-[15px] text-[#A39A9A]">chevron_right</span><strong class="truncate font-semibold text-on-surface" aria-current="page">{{ $prodCurrentPage }}</strong></nav>
  <div class="flex shrink-0 items-center gap-4">
-  <div class="relative">
-   <button type="button" onclick="toggleProduksiMenu('prod-notification-menu')" aria-label="Notifikasi" class="relative flex h-9 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-surface-container-high"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#830909]"></span></button>
+  <div class="relative" data-nf-bell="PRODUKSI">
+   <button type="button" onclick="toggleProduksiMenu('prod-notification-menu')" aria-label="Notifikasi" class="relative flex h-9 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-surface-container-high"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="nf-badge" data-nf-badge></span></button>
    <div id="prod-notification-menu" class="prod-header-dropdown hidden absolute right-0 top-12 w-80 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl">
-    <div class="flex items-center justify-between border-b px-4 py-3"><strong class="text-sm text-gray-800">Notifikasi Produksi</strong><span class="text-xs font-semibold text-[#830909]">3 Baru</span></div>
-    <div class="max-h-80 overflow-y-auto">
-     <div class="flex gap-3 border-b bg-red-50/40 p-4"><span class="material-symbols-outlined text-[#830909]">assignment_turned_in</span><div><p class="text-sm font-semibold text-gray-800">Work Order baru</p><p class="mt-1 text-xs text-gray-500">WO-2026-0342 telah disetujui dan siap diproses.</p><span class="text-[11px] text-gray-400">Baru saja</span></div></div>
-     <div class="flex gap-3 border-b bg-red-50/40 p-4"><span class="material-symbols-outlined text-[#830909]">warning</span><div><p class="text-sm font-semibold text-gray-800">Stok bahan menipis</p><p class="mt-1 text-xs text-gray-500">Resleting YKK 60 cm tersisa 12 pcs.</p><span class="text-[11px] text-gray-400">15 menit lalu</span></div></div>
-     <div class="flex gap-3 bg-red-50/40 p-4"><span class="material-symbols-outlined text-[#830909]">verified</span><div><p class="text-sm font-semibold text-gray-800">Pemeriksaan QC</p><p class="mt-1 text-xs text-gray-500">ORD-2026-0331 menunggu pemeriksaan kualitas.</p><span class="text-[11px] text-gray-400">1 jam lalu</span></div></div>
-    </div>
-    <a href="{{ route('produksi.notifikasi') }}" class="block border-t px-4 py-3 text-center text-xs font-semibold text-[#830909] hover:bg-red-50">Lihat Semua Notifikasi</a>
+    <div class="nf-dd-head"><strong>Notifikasi</strong><span class="nf-dd-count" data-nf-count></span></div>
+    <div class="nf-dd-list" data-nf-list><p class="nf-dd-empty">Memuat...</p></div>
+    <a href="{{ route('produksi.notifikasi') }}" class="nf-dd-foot">Lihat semua notifikasi</a>
    </div>
   </div>
   <span class="h-7 w-px bg-gray-200"></span>

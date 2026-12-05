@@ -108,3 +108,62 @@
     line-height: 1.4 !important;
     padding: 4px 8px !important;
 }
+
+
+/* === HARMONISASI HALAMAN DASHBOARD CS: acuan visual Stat Card WO === */
+.cs-dashboard-page { font-family: Inter, Arial, sans-serif; color:#191c1c; }
+.cs-dashboard-page .cs-dashboard-kpi-grid { gap:12px !important; }
+.cs-dashboard-page .cs-dashboard-kpi-grid > div { min-height:132px !important; padding:14px 15px 12px !important; border:1px solid #d9dada !important; border-radius:12px !important; background:#fff !important; box-shadow:0 1px 2px #00000008 !important; display:flex; flex-direction:column; justify-content:space-between; }
+.cs-dashboard-page .cs-dashboard-kpi-grid > div > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.cs-dashboard-page .cs-dashboard-kpi-grid > div > div:first-child > span:first-child { color:#635d5e !important; font-size:9px !important; line-height:1.35 !important; font-weight:700 !important; letter-spacing:.045em !important; text-transform:uppercase; }
+.cs-dashboard-page .cs-dashboard-kpi-grid > div > div:first-child > span:last-child { width:25px !important; height:25px !important; border-radius:6px !important; display:inline-flex; align-items:center; justify-content:center; }
+.cs-dashboard-page .cs-dashboard-kpi-grid > div > div:first-child .material-symbols-outlined { font-size:15px !important; }
+.cs-dashboard-page .cs-dashboard-kpi-grid .text-4xl { font-size:34px !important; line-height:1.1 !important; font-weight:700 !important; letter-spacing:-.03em !important; margin:6px 0 8px; }
+.cs-dashboard-page .cs-dashboard-kpi-grid .rounded-full { font-size:9px !important; line-height:1.35 !important; padding:3px 7px !important; }
+.cs-dashboard-page :is(.bg-white.rounded-xl,.bg-white.rounded-2xl) { border-color:#d9dada; border-radius:12px; }
+.cs-dashboard-page :is(button,a) { font-family:inherit; }
+@media(max-width:640px){.cs-dashboard-page .cs-dashboard-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important}.cs-dashboard-page .cs-dashboard-kpi-grid>div{min-height:122px !important;padding:12px !important}.cs-dashboard-page .cs-dashboard-kpi-grid .text-4xl{font-size:30px !important}}
+
+/* === BUTTON HEADER DASHBOARD: ukuran lebih ringkas === */
+.cs-dashboard-page .cs-actions-stack {
+    gap: 8px !important;
+}
+.cs-dashboard-page .cs-actions-stack > :is(button, a) {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    gap: 6px !important;
+    white-space: nowrap;
+}
+.cs-dashboard-page .cs-actions-stack > :is(button, a) .material-symbols-outlined {
+    font-size: 16px !important;
+}
+@media (max-width: 640px) {
+    .cs-dashboard-page .cs-actions-stack {
+        align-self: stretch !important;
+        width: 100%;
+    }
+    .cs-dashboard-page .cs-actions-stack > :is(button, a) {
+        width: 100% !important;
+        min-height: 36px !important;
+        height: 36px !important;
+    }
+}
+
+
+/* PATCH 09 — Turunkan konten agar berada di bawah fixed header CS */
+.cs-dashboard-page {
+  margin-top: 40px !important;
+  padding-top: 8px !important;
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .cs-dashboard-page { margin-top: 60px !important; }
+}
+@media (max-width: 640px) {
+  .cs-dashboard-page { margin-top: 56px !important; padding-top: 24px !important; }
+}

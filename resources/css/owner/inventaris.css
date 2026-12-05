@@ -1,4 +1,4 @@
-
+﻿
 .owner-main .owner-metrics .owner-metric{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #e8e5e5;border-radius:14px;background:#fff}
 .owner-main .owner-metrics .om-top,.owner-main .owner-metrics .om-value{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .owner-main .owner-metrics .om-top{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#59413e}
@@ -8,7 +8,6 @@
 .owner-main .owner-metrics .om-foot{border-top:1px solid #eee;padding-top:9px;display:flex;align-items:center;gap:6px;font-size:12px;color:#706767}
 .owner-main .owner-metrics .om-foot span{font-size:16px}
 .owner-main .owner-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:900px){odes}
 @media(max-width:900px){.owner-main .owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.owner-main .owner-metrics{grid-template-columns:1fr}}
 /* Rapikan pagination seluruh tabel */
@@ -62,5 +61,52 @@
     #purchase-pagination,
     #history-pagination {
         gap: 10px;
+    }
+}
+
+/* Filter tahap produksi */
+.owner-stage-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.owner-stage-filter label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #625b5b;
+    white-space: nowrap;
+}
+
+.owner-stage-filter select {
+    height: 36px;
+    min-width: 190px;
+    padding: 0 10px;
+    border: 1px solid #dfe3e3;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.owner-stage-hint {
+    margin: 0;
+    padding: 8px 15px;
+    border-bottom: 1px solid #eceeee;
+    background: #fbf6f6;
+    color: #830909;
+    font-size: 11px;
+}
+
+@media (max-width: 760px) {
+    .owner-stage-filter {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .owner-stage-filter select {
+        flex: 1;
+        min-width: 0;
     }
 }

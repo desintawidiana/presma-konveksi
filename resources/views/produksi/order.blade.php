@@ -30,7 +30,6 @@
                 <tbody id="produksi-order-rows"><tr><td colspan="9" class="produksi-empty">Memuat data antrean...</td></tr></tbody>
             </table>
         </div>
-        <div class="produksi-panel-footer"><span id="order-pagination-info">—</span><div class="produksi-pagination"><button id="order-prev" disabled>‹</button><span id="order-page">1</span><button id="order-next" disabled>›</button></div></div>
     </section>
 </main>
 @endsection

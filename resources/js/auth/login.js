@@ -13,13 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
         toggle.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
     });
 
-    document.querySelectorAll('[data-demo-email]').forEach((button) => {
-        button.addEventListener('click', () => {
-            identifier.value = button.dataset.demoEmail || '';
-            identifier.focus();
-        });
-    });
-
     document.getElementById('forgotPassword')?.addEventListener('click', (e) => {
         e.preventDefault();
         alert('Silakan hubungi administrator Presma Konveksi.');

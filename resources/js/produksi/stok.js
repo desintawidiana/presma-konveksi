@@ -15,7 +15,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  const status=x=>x.qty<=0?'empty':x.qty<=x.min?'low':'safe';
  const needsBuy=x=>x.important&&status(x)!=='safe';
  const statusText=x=>({empty:'Habis',low:'Menipis',safe:'Aman'}[status(x)]);
- const jenisText={PEMAKAIAN_WO:'Pemakaian',KELUAR:'Pengeluaran',OPNAME:'Stok Opname',PENYESUAIAN:'Penyesuaian'};
+ const jenisText={MASUK:'Pemasukan',PEMAKAIAN_WO:'Pemakaian',KELUAR:'Pengeluaran',OPNAME:'Stok Opname',PENYESUAIAN:'Penyesuaian'};
+ const kategoriText={CUTTING:'Cutting',JAHIT:'Jahit',BORDIR:'Bordir',SABLON:'Sablon',FINISHING:'Finishing',PACKING:'Packing',UMUM:'Umum / Persediaan'};
  const waktu=t=>{const d=new Date(String(t).replace(' ','T'));return isNaN(d)?esc(t):d.toLocaleString('id-ID');};
 
  const refreshSelects=()=>{
@@ -42,20 +43,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('stock-low').textContent=stock.filter(x=>needsBuy(x)&&status(x)==='low').length;
   $('stock-empty').textContent=stock.filter(x=>needsBuy(x)&&status(x)==='empty').length;
   $('stock-count').textContent=`Menampilkan ${rows.length} dari ${stock.length} bahan`;
-  $('stock-history').innerHTML=logs.length?logs.map(t=>`<tr><td>${waktu(t.tanggal)}</td><td><span class="produksi-status ${t.jenis==='PEMAKAIAN_WO'||t.jenis==='KELUAR'?'red':'blue'}">${esc(jenisText[t.jenis]||t.jenis)}</span></td><td><b>${esc(t.bahan)}</b></td><td>${Number(t.jumlah)>0?'+':''}${fmt(t.jumlah)} ${esc(t.satuan)}</td><td>${esc(t.nomor_wo||'-')}</td><td>${esc(t.keterangan||'-')}</td></tr>`).join(''):'<tr><td colspan="6" class="produksi-empty">Belum ada aktivitas pemakaian atau penyesuaian.</td></tr>';
+  $('stock-history').innerHTML=logs.length?logs.map(t=>`<tr><td>${waktu(t.tanggal)}</td><td><span class="produksi-status ${t.jenis==='PEMAKAIAN_WO'||t.jenis==='KELUAR'?'red':'blue'}">${esc(jenisText[t.jenis]||t.jenis)}</span></td><td><b>${esc(t.bahan)}</b></td><td>${esc(kategoriText[t.kategori_penggunaan]||'-')}</td><td>${Number(t.jumlah)>0?'+':''}${fmt(t.jumlah)} ${esc(t.satuan)}</td><td>${esc(t.nomor_wo||'-')}</td><td>${esc(t.keterangan||'-')}</td></tr>`).join(''):'<tr><td colspan="7" class="produksi-empty">Belum ada aktivitas stok.</td></tr>';
   refreshSelects();
  };
 
  const muat=async()=>{
   const [s,h]=await Promise.all([api('/api/stok'),api('/api/stok/riwayat?limit=100')]);
   stock=(s.data||[]).map(toItem);
-  logs=(h.data||[]).filter(t=>t.jenis!=='MASUK');
+  logs=h.data||[];
   render();
  };
  const muatWo=async()=>{try{wos=(await api('/api/antrian-produksi')).data||[];}catch(e){wos=[];}refreshSelects();};
 
  const tampilGalat=e=>{$('stock-rows').innerHTML=`<tr><td colspan="8" class="produksi-empty">Gagal memuat data stok: ${esc(e.message)}</td></tr>`;};
  const pesan=(el,teks,ok)=>{el.textContent=teks;el.style.color=ok?'#27633b':'#b42318';};
+
 
  $('usage-material').addEventListener('change',e=>{const x=stock.find(x=>String(x.id)===e.target.value);$('usage-unit').value=x?x.unit:'Otomatis mengikuti bahan';});
 

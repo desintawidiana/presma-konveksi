@@ -15,6 +15,7 @@
     @vite([
         'resources/css/app.css',
         'resources/css/produksi/produksi.css',
+        'resources/css/tracking.css',
         'resources/js/app.js',
         'resources/js/produksi/produksi.js'
     ])

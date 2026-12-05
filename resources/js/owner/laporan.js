@@ -1,3 +1,4 @@
+// Laporan & Analitik Owner. Data dari /api/owner/laporan (per bulan) dan /api/stok (kondisi stok saat ini).
 (() => {
     const $ = id => document.getElementById(id);
 
@@ -9,119 +10,24 @@
         "'": '&#39;'
     })[char]);
 
-    const money = value => 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+    const money = value => 'Rp ' + Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+    const num = value => Number(value || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    const tgl = d => {
+        if (!d) return '-';
+        const x = new Date(String(d).slice(0, 10) + 'T00:00:00');
+        return isNaN(x) ? String(d) : x.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
 
     const now = new Date();
-    const currentMonth = now.getFullYear() + '-' +
-        String(now.getMonth() + 1).padStart(2, '0');
-
+    const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
     $('month').value = currentMonth;
 
-    const stages = [
-        'Persiapan Bahan',
-        'Cutting',
-        'Jahit/Bordir/Sablon',
-        'Finishing',
-        'QC',
-        'Packing',
-        'Selesai'
-    ];
-
-    // DATA DEMO. Nantinya dapat diganti dengan data dari database.
-    const orders = [
-        {
-            id: 'ORD-001',
-            wo: 'WO-001',
-            date: currentMonth + '-05',
-            customer: 'BEM FT UGM',
-            product: 'Korsa PDH',
-            qty: 350,
-            amount: 50175000,
-            paid: 25087500,
-            cs: 'Rina Handayani',
-            status: 'Dalam Produksi',
-            stage: 3,
-            owners: [
-                'Joko Susilo',
-                'Bambang Pratama',
-                'Joko Susilo',
-                'Endang Lestari',
-                'Agus Pranata',
-                'Endang Lestari',
-                'Joko Susilo'
-            ]
-        },
-        {
-            id: 'ORD-002',
-            wo: 'WO-002',
-            date: currentMonth + '-08',
-            customer: 'HMM UGM',
-            product: 'Rompi Bordir',
-            qty: 120,
-            amount: 14200000,
-            paid: 14200000,
-            cs: 'Dimas Aditya',
-            stage: 6,
-            owners: Array(7).fill('Endang Lestari')
-        }
-    ];
-
-    const stock = [
-        {
-            id: 'K-001',
-            name: 'Kain Drill',
-            qty: 125,
-            min: 40,
-            price: 35000,
-            supplier: 'PT Indo Textile',
-            account: 'Bambang Pratama'
-        },
-        {
-            id: 'K-002',
-            name: 'Kain Taslan',
-            qty: 18,
-            min: 25,
-            price: 42000,
-            supplier: 'Supplier A',
-            account: 'Bambang Pratama'
-        }
-    ];
-
-    const cash = [
-        {
-            id: 'TRX-001',
-            date: currentMonth + '-05',
-            category: 'DP Order',
-            ref: 'ORD-001',
-            in: 25087500,
-            out: 0,
-            account: 'Rina Handayani'
-        },
-        {
-            id: 'TRX-002',
-            date: currentMonth + '-08',
-            category: 'Pelunasan',
-            ref: 'ORD-002',
-            in: 14200000,
-            out: 0,
-            account: 'Dimas Aditya'
-        },
-        {
-            id: 'TRX-003',
-            date: currentMonth + '-09',
-            category: 'Pembelian Bahan',
-            ref: 'PO-001',
-            in: 0,
-            out: 7600000,
-            account: 'Bambang Pratama'
-        }
-    ];
-
-    const names = [
-        'Order / Penjualan',
-        'Produksi',
-        'Inventaris',
-        'Keuangan'
+    const names = ['Order / Penjualan', 'Produksi', 'Inventaris', 'Keuangan'];
+    const descriptions = [
+        'Order yang dikonfirmasi pada periode ini, nilai, dan piutangnya.',
+        'Setiap perubahan tahap produksi beserta penanggung jawabnya.',
+        'Kondisi stok bahan saat ini dan status minimumnya.',
+        'Uang masuk dari pembayaran order dan pengeluaran pada periode ini.'
     ];
 
     let tab = 0;
@@ -131,144 +37,203 @@
     let filtered = [];
     let cols = [];
     let metrics = [];
+    let loadError = '';
+    let loading = false;
 
-    function getTabCounts() {
-        const selectedMonth = $('month').value;
+    const cache = {};      // data laporan per bulan
+    let stok = null;       // data stok (tidak bergantung bulan)
 
-        return [
-            orders.filter(order => order.date.startsWith(selectedMonth)).length,
-            orders.filter(order => order.date.startsWith(selectedMonth)).length,
-            stock.length,
-            cash.filter(item => item.date.startsWith(selectedMonth)).length
-        ];
-    }
+    const getJson = async url => {
+        const r = await fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || `Permintaan gagal (${r.status})`);
+        return j;
+    };
+
+    const ambilBulan = async bulan => cache[bulan] || (cache[bulan] = await getJson('/api/owner/laporan?bulan=' + bulan));
+    const ambilStok = async () => stok || (stok = await getJson('/api/stok'));
+
+    const current = () => cache[$('month').value] || null;
 
     function renderTabs() {
-        const counts = getTabCounts();
-
         $('tabs').innerHTML = names.map((name, index) => `
-    <button
-        type="button"
-        class="${index === tab ? 'active' : ''}"
-        data-tab="${index}"
-        role="tab"
-        aria-selected="${index === tab}"
-    >
-        <span>${esc(name)}</span>
-    </button>
-`).join('');
+            <button type="button" class="${index === tab ? 'active' : ''}" data-tab="${index}"
+                role="tab" aria-selected="${index === tab}">
+                <span>${esc(name)}</span>
+            </button>
+        `).join('');
+    }
+
+    function renderCsPanel() {
+        const d = current();
+        const show = tab === 0 && !loadError && d && Array.isArray(d.per_cs);
+        $('cs-panel').hidden = !show;
+        if (!show) return;
+
+        const terbesar = Math.max(...d.per_cs.map(c => Number(c.nilai)), 1);
+        $('cs-bars').innerHTML = d.per_cs.map(c => `
+            <div class="owner-stat-row">
+                <div>
+                    <span>${esc(c.nama)} · ${num(c.order)} order · ${num(c.pcs)} pcs</span>
+                    <b>${money(c.nilai)}</b>
+                </div>
+                <div class="owner-progress"><span style="width:${Number(c.nilai) / terbesar * 100}%"></span></div>
+            </div>
+        `).join('') || '<p class="owner-subtext">Belum ada order yang dikonfirmasi pada periode ini.</p>';
     }
 
     function build() {
-        const selectedMonth = $('month').value;
+        const d = current();
+        const kegiatan = d ? d.kegiatan : [];
 
-        const monthlyOrders = orders.filter(order =>
-            order.date.startsWith(selectedMonth)
-        );
+        if (!loadError) {
+            if (tab === 0 && d) {
+                const list = kegiatan.filter(k => k.kegiatan === 'Penjualan');
 
-        const monthlyCash = cash.filter(item =>
-            item.date.startsWith(selectedMonth)
-        );
+                cols = ['Tanggal', 'Order', 'Pemesan', 'Produk', 'Pcs', 'CS', 'Omzet', 'Piutang', 'Detail'];
 
-        if (tab === 0) {
-            cols = [
-                'Tanggal', 'Order', 'Pemesan', 'Produk',
-                'Pcs', 'CS', 'Omzet', 'Piutang', 'Detail'
-            ];
+                rows = list.map(k => [
+                    tgl(k.tanggal),
+                    k.kode_order,
+                    k.customer + (k.instansi ? ' · ' + k.instansi : ''),
+                    k.produk,
+                    num(k.pcs),
+                    k.petugas,
+                    money(k.nilai),
+                    money(k.piutang),
+                    {
+                        'Tanggal konfirmasi': tgl(k.tanggal),
+                        'Order': k.kode_order,
+                        'Pemesan': k.customer,
+                        'Instansi': k.instansi || '-',
+                        'Produk': k.produk,
+                        'Jumlah': num(k.pcs) + ' pcs',
+                        'Customer Service': k.petugas,
+                        'Nilai order': money(k.nilai),
+                        'Sisa pembayaran': money(k.piutang)
+                    }
+                ]);
 
-            rows = monthlyOrders.map(order => [
-                order.date,
-                order.id,
-                order.customer,
-                order.product,
-                order.qty,
-                order.cs,
-                money(order.amount),
-                money(order.amount - order.paid),
-                order
-            ]);
+                metrics = [
+                    ['Order', num(d.metrik.pesanan)],
+                    ['Omzet', money(d.metrik.penjualan)],
+                    ['Volume pcs', num(list.reduce((s, k) => s + Number(k.pcs || 0), 0))],
+                    ['Piutang', money(list.reduce((s, k) => s + Number(k.piutang || 0), 0))]
+                ];
+            }
 
-            metrics = [
-                ['Order', monthlyOrders.length],
-                ['Omzet', money(monthlyOrders.reduce((sum, order) => sum + order.amount, 0))],
-                ['Volume pcs', monthlyOrders.reduce((sum, order) => sum + order.qty, 0)],
-                ['Piutang', money(monthlyOrders.reduce((sum, order) => sum + order.amount - order.paid, 0))]
-            ];
+            if (tab === 1 && d) {
+                const list = kegiatan.filter(k => k.kegiatan === 'Produksi');
+
+                cols = ['Tanggal', 'Order', 'Pemesan', 'Produk', 'Pcs', 'Perubahan Tahap', 'PJ Tahap', 'Detail'];
+
+                rows = list.map(k => [
+                    tgl(k.tanggal),
+                    k.kode_order,
+                    k.customer,
+                    k.produk,
+                    num(k.pcs),
+                    `${k.tahap_sebelumnya} → ${k.tahap_baru}`,
+                    k.petugas,
+                    {
+                        'Tanggal': tgl(k.tanggal),
+                        'Order': k.kode_order,
+                        'Pemesan': k.customer,
+                        'Produk': k.produk,
+                        'Jumlah': num(k.pcs) + ' pcs',
+                        'Dari tahap': k.tahap_sebelumnya,
+                        'Ke tahap': k.tahap_baru,
+                        'Penanggung jawab': k.petugas
+                    }
+                ]);
+
+                const pj = new Set(list.map(k => k.petugas).filter(p => p && p !== '-'));
+                metrics = [
+                    ['Perubahan tahap', num(list.length)],
+                    ['Order diproses', num(new Set(list.map(k => k.kode_order)).size)],
+                    ['Order selesai', num(d.metrik.produksi_selesai)],
+                    ['Penanggung jawab', num(pj.size)]
+                ];
+            }
+
+            if (tab === 2 && stok) {
+                const list = stok.data;
+                const status = b => Number(b.stok_tersedia) <= 0 ? 'Habis' : Number(b.menipis) === 1 ? 'Menipis' : 'Aman';
+
+                cols = ['Bahan', 'Jenis', 'Supplier', 'Stok', 'Minimum', 'Status', 'Lokasi', 'Detail'];
+
+                rows = list.map(b => [
+                    [b.nama, b.warna].filter(Boolean).join(' '),
+                    b.jenis_bahan || '-',
+                    b.supplier || '-',
+                    `${num(b.stok_tersedia)} ${b.satuan}`,
+                    `${num(b.stok_minimum)} ${b.satuan}`,
+                    status(b),
+                    b.lokasi || '-',
+                    {
+                        'Bahan': [b.nama, b.warna].filter(Boolean).join(' '),
+                        'Jenis': b.jenis_bahan || '-',
+                        'Supplier': b.supplier || '-',
+                        'Stok tersedia': `${num(b.stok_tersedia)} ${b.satuan}`,
+                        'Stok minimum': `${num(b.stok_minimum)} ${b.satuan}`,
+                        'Status': status(b),
+                        'Lokasi': b.lokasi || '-',
+                        'Bahan penting': Number(b.penting) === 1 ? 'Ya' : 'Tidak'
+                    }
+                ]);
+
+                metrics = [
+                    ['Jenis bahan', num(stok.ringkasan.total)],
+                    ['Aman', num(stok.ringkasan.aman)],
+                    ['Menipis', num(stok.ringkasan.menipis)],
+                    ['Habis', num(stok.ringkasan.habis)]
+                ];
+            }
+
+            if (tab === 3 && d) {
+                const list = kegiatan.filter(k => k.arus === 'Pemasukan' || k.arus === 'Pengeluaran');
+                const kategori = k => k.kegiatan === 'Pembelian' ? 'Pembelian bahan'
+                    : k.arus === 'Pemasukan' ? 'Pembayaran order' : k.mitra;
+                const mitra = k => (k.kegiatan === 'Keuangan' && k.arus === 'Pengeluaran') ? '-' : k.mitra;
+                const masuk = k => k.arus === 'Pemasukan' ? Number(k.nilai) : 0;
+                const keluar = k => k.arus === 'Pengeluaran' ? Number(k.nilai) : 0;
+
+                cols = ['Tanggal', 'Keterangan', 'Mitra', 'Kategori', 'Kas Masuk', 'Kas Keluar', 'PJ', 'Detail'];
+
+                rows = list.map(k => [
+                    tgl(k.tanggal),
+                    k.nama,
+                    mitra(k),
+                    kategori(k),
+                    money(masuk(k)),
+                    money(keluar(k)),
+                    k.petugas,
+                    {
+                        'Tanggal': tgl(k.tanggal),
+                        'Keterangan': k.nama,
+                        'Mitra': mitra(k),
+                        'Kategori': kategori(k),
+                        'Kas masuk': money(masuk(k)),
+                        'Kas keluar': money(keluar(k)),
+                        'Dicatat oleh': k.petugas
+                    }
+                ]);
+
+                const totalMasuk = list.reduce((s, k) => s + masuk(k), 0);
+                const totalKeluar = list.reduce((s, k) => s + keluar(k), 0);
+                metrics = [
+                    ['Masuk', money(totalMasuk)],
+                    ['Keluar', money(totalKeluar)],
+                    ['Arus bersih', money(totalMasuk - totalKeluar)],
+                    ['Transaksi', num(list.length)]
+                ];
+            }
+        } else {
+            rows = [];
+            metrics = [];
         }
 
-        if (tab === 1) {
-            cols = [
-                'Tanggal', 'WO', 'Pemesan', 'Produk',
-                'Pcs', 'Tahap', 'PJ Tahap', 'Detail'
-            ];
-
-            rows = monthlyOrders.map(order => [
-                order.date,
-                order.wo,
-                order.customer,
-                order.product,
-                order.qty,
-                stages[order.stage],
-                order.owners[order.stage],
-                order
-            ]);
-
-            metrics = [
-                ['SPK', monthlyOrders.length],
-                ['Volume pcs', monthlyOrders.reduce((sum, order) => sum + order.qty, 0)],
-                ['Selesai', monthlyOrders.filter(order => order.stage === 6).length],
-                ['Proses', monthlyOrders.filter(order => order.stage < 6).length]
-            ];
-        }
-
-        if (tab === 2) {
-            cols = [
-                'SKU', 'Bahan', 'Supplier', 'Stok',
-                'Minimum', 'Nilai', 'Status', 'PJ'
-            ];
-
-            rows = stock.map(item => [
-                item.id,
-                item.name,
-                item.supplier,
-                item.qty,
-                item.min,
-                money(item.qty * item.price),
-                item.qty === 0 ? 'Habis' : item.qty <= item.min ? 'Menipis' : 'Aman',
-                item.account
-            ]);
-
-            metrics = [
-                ['SKU', stock.length],
-                ['Nilai stok', money(stock.reduce((sum, item) => sum + item.qty * item.price, 0))],
-                ['Menipis', stock.filter(item => item.qty <= item.min && item.qty > 0).length],
-                ['Habis', stock.filter(item => item.qty === 0).length]
-            ];
-        }
-
-        if (tab === 3) {
-            cols = [
-                'Tanggal', 'Referensi', 'Kategori',
-                'Kas Masuk', 'Kas Keluar', 'PJ'
-            ];
-
-            rows = monthlyCash.map(item => [
-                item.date,
-                item.id,
-                item.category,
-                money(item.in),
-                money(item.out),
-                item.account
-            ]);
-
-            metrics = [
-                ['Masuk', money(monthlyCash.reduce((sum, item) => sum + item.in, 0))],
-                ['Keluar', money(monthlyCash.reduce((sum, item) => sum + item.out, 0))],
-                ['Arus bersih', money(monthlyCash.reduce((sum, item) => sum + item.in - item.out, 0))],
-                ['Transaksi', monthlyCash.length]
-            ];
-        }
-
+        const periode = tab === 2 ? 'Kondisi stok saat ini' : 'Periode laporan';
         $('metrics').innerHTML = metrics.map(([label, value]) => `
             <article class="owner-card owner-metric">
                 <div class="om-top">
@@ -280,18 +245,12 @@
                 <div class="om-value">
                     <strong>${esc(value)}</strong>
                 </div>
-                <div class="om-foot">Periode laporan · data demo</div>
+                <div class="om-foot">${periode}</div>
             </article>
         `).join('');
 
         $('heading').textContent = 'Laporan ' + names[tab];
-
-        $('heading-description').textContent = [
-            'Ringkasan transaksi, omzet, dan piutang pesanan.',
-            'Ringkasan work order, tahapan, dan penanggung jawab produksi.',
-            'Ringkasan stok bahan, nilai persediaan, dan status minimum.',
-            'Ringkasan kas masuk, kas keluar, dan arus bersih.'
-        ][tab];
+        $('heading-description').textContent = descriptions[tab];
 
         const searchTerm = $('search').value.toLowerCase();
 
@@ -305,39 +264,36 @@
         const totalPages = Math.max(1, Math.ceil(filtered.length / size));
         page = Math.max(1, Math.min(page, totalPages));
 
-        $('head').innerHTML = `
-            <tr>
-                ${cols.map(column => `<th>${esc(column)}</th>`).join('')}
-            </tr>
-        `;
+        $('head').innerHTML = `<tr>${cols.map(column => `<th>${esc(column)}</th>`).join('')}</tr>`;
 
         const pageRows = filtered.slice((page - 1) * size, page * size);
+        const colspan = cols.length || 1;
 
-        $('body').innerHTML = pageRows.map((row, index) => `
-            <tr>
-                ${row.map(value => {
-            if (typeof value === 'object') {
-                const detailIndex = (page - 1) * size + index;
-                return `
-                            <td>
-                                <button type="button" data-detail="${detailIndex}">
-                                    Detail
-                                </button>
-                            </td>
-                        `;
-            }
+        if (loading) {
+            $('body').innerHTML = `<tr><td colspan="${colspan}" class="owner-empty">Memuat data...</td></tr>`;
+        } else if (loadError) {
+            $('body').innerHTML = `<tr><td colspan="${colspan}" class="owner-empty">Gagal memuat laporan: ${esc(loadError)}</td></tr>`;
+        } else {
+            $('body').innerHTML = pageRows.map((row, index) => `
+                <tr>
+                    ${row.map(value => {
+                        if (typeof value === 'object') {
+                            const detailIndex = (page - 1) * size + index;
+                            return `<td><button type="button" data-detail="${detailIndex}">Detail</button></td>`;
+                        }
+                        return `<td>${esc(value)}</td>`;
+                    }).join('')}
+                </tr>
+            `).join('') || `
+                <tr>
+                    <td colspan="${colspan}" class="owner-empty">
+                        Tidak ada data untuk periode atau pencarian ini.
+                    </td>
+                </tr>
+            `;
+        }
 
-            return `<td>${esc(value)}</td>`;
-        }).join('')}
-            </tr>
-        `).join('') || `
-            <tr>
-                <td colspan="${cols.length}" class="owner-empty">
-                    Tidak ada data untuk periode atau pencarian ini.
-                </td>
-            </tr>
-        `;
-
+        renderCsPanel();
         renderPagination();
     }
 
@@ -348,40 +304,26 @@
 
         $('pagination').innerHTML = `
             <div class="report-pagination-info">
-                <span>
-                    Menampilkan ${startData}–${endData} dari ${filtered.length} data
-                </span>
+                <span>Menampilkan ${startData}–${endData} dari ${filtered.length} data</span>
 
                 <label>
                     Tampilkan
                     <select id="size">
                         ${[5, 10, 25, 50].map(number => `
-                            <option value="${number}" ${number === size ? 'selected' : ''}>
-                                ${number}
-                            </option>
+                            <option value="${number}" ${number === size ? 'selected' : ''}>${number}</option>
                         `).join('')}
                     </select>
                 </label>
             </div>
 
             <div class="page-actions">
-                <button
-                    type="button"
-                    id="prev"
-                    aria-label="Halaman sebelumnya"
-                    ${page === 1 ? 'disabled' : ''}
-                >
+                <button type="button" id="prev" aria-label="Halaman sebelumnya" ${page === 1 ? 'disabled' : ''}>
                     <span class="material-symbols-outlined">chevron_left</span>
                 </button>
 
                 <span class="report-page-number">${page} / ${totalPages}</span>
 
-                <button
-                    type="button"
-                    id="next"
-                    aria-label="Halaman berikutnya"
-                    ${page >= totalPages ? 'disabled' : ''}
-                >
+                <button type="button" id="next" aria-label="Halaman berikutnya" ${page >= totalPages ? 'disabled' : ''}>
                     <span class="material-symbols-outlined">chevron_right</span>
                 </button>
             </div>
@@ -408,13 +350,36 @@
         };
     }
 
+    // Ambil data yang dibutuhkan tab/bulan aktif, lalu gambar ulang.
+    let permintaan = 0;
+    async function refresh() {
+        const id = ++permintaan;
+        loadError = '';
+        loading = true;
+        page = 1;
+        build();
+
+        try {
+            if (tab === 2) {
+                await ambilStok();
+            } else if ($('month').value) {
+                await ambilBulan($('month').value);
+            }
+        } catch (err) {
+            if (id !== permintaan) return;
+            loadError = err.message;
+        }
+
+        if (id !== permintaan) return; // permintaan yang lebih baru sudah berjalan
+        loading = false;
+        build();
+    }
+
     function setTab(index) {
         tab = index;
-        page = 1;
         $('search').value = '';
-
         renderTabs();
-        build();
+        refresh();
     }
 
     $('tabs').addEventListener('click', event => {
@@ -425,9 +390,8 @@
     });
 
     $('month').addEventListener('input', () => {
-        page = 1;
-        renderTabs();
-        build();
+        if (!$('month').value) return;
+        refresh();
     });
 
     $('search').addEventListener('input', () => {
@@ -444,65 +408,20 @@
         if (!selectedRow) return;
 
         const item = selectedRow[selectedRow.length - 1];
-
         if (!item || typeof item !== 'object') return;
-
-        const labels = {
-            id: 'Nomor',
-            wo: 'Work Order',
-            date: 'Tanggal',
-            customer: 'Pemesan',
-            product: 'Produk',
-            qty: 'Jumlah',
-            amount: 'Omzet',
-            paid: 'Dibayar',
-            cs: 'Customer Service',
-            status: 'Status',
-            stage: 'Tahap',
-            name: 'Bahan',
-            min: 'Minimum',
-            price: 'Harga',
-            supplier: 'Supplier',
-            account: 'Penanggung jawab',
-            category: 'Kategori',
-            ref: 'Referensi',
-            in: 'Kas masuk',
-            out: 'Kas keluar'
-        };
 
         let html = '<h2>Detail Laporan</h2><div class="detail-grid">';
 
-        Object.entries(item).forEach(([key, value]) => {
-            if (key === 'owners') return;
-
-            if (['amount', 'paid', 'price', 'in', 'out'].includes(key)) {
-                value = money(value);
-            }
-
-            if (key === 'stage') {
-                value = stages[value] || value;
-            }
-
+        Object.entries(item).forEach(([label, value]) => {
             html += `
                 <div class="detail-item">
-                    <small>${esc(labels[key] || key)}</small>
+                    <small>${esc(label)}</small>
                     <strong>${esc(value)}</strong>
                 </div>
             `;
         });
 
         html += '</div>';
-
-        if (Array.isArray(item.owners)) {
-            html += '<h3>Penanggung jawab kegiatan</h3>';
-
-            html += stages.map((stage, index) => `
-                <div class="detail-stage">
-                    <span>${esc(stage)}</span>
-                    <strong>${esc(item.owners[index])}</strong>
-                </div>
-            `).join('');
-        }
 
         $('detailBody').innerHTML = html;
         $('detail').showModal();
@@ -522,16 +441,15 @@
     const exportName = () => `laporan-${tab}-${$('month').value}`;
 
     $('export').addEventListener('click', () => {
+        if (!rows.length && !metrics.length) return;
+
         const table = '<table>' +
             [...summaryRows(), [], ...exportRows()]
                 .map(row => '<tr>' + row.map(value => `<td>${esc(value)}</td>`).join('') + '</tr>')
                 .join('') +
             '</table>';
 
-        const blob = new Blob(['\ufeff' + table], {
-            type: 'application/vnd.ms-excel'
-        });
-
+        const blob = new Blob(['\ufeff' + table], { type: 'application/vnd.ms-excel' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
 
@@ -544,6 +462,8 @@
 
     // EXPORT PDF MELALUI PRINT BROWSER
     $('export-pdf').addEventListener('click', () => {
+        if (!rows.length && !metrics.length) return;
+
         const printWindow = window.open('', '_blank');
 
         if (!printWindow) {
@@ -556,9 +476,7 @@
         const table = `
             <table>
                 <thead>
-                    <tr>
-                        ${tableData[0].map(value => `<th>${esc(value)}</th>`).join('')}
-                    </tr>
+                    <tr>${tableData[0].map(value => `<th>${esc(value)}</th>`).join('')}</tr>
                 </thead>
                 <tbody>
                     ${tableData.slice(1).map(row => `
@@ -568,6 +486,8 @@
             </table>
         `;
 
+        const periodeLabel = tab === 2 ? 'Kondisi stok saat ini' : 'Periode: ' + esc($('month').value);
+
         printWindow.document.write(`
             <!doctype html>
             <html>
@@ -575,107 +495,30 @@
                 <meta charset="utf-8">
                 <title>Laporan ${esc(names[tab])}</title>
                 <style>
-                    @page {
-                        size: A4 landscape;
-                        margin: 15mm;
-                    }
-
-                    * {
-                        box-sizing: border-box;
-                    }
-
-                    body {
-                        font: 12px Arial, sans-serif;
-                        color: #231f20;
-                        margin: 0;
-                    }
-
-                    header {
-                        border-bottom: 3px solid #830909;
-                        padding-bottom: 14px;
-                        margin-bottom: 20px;
-                    }
-
-                    .brand {
-                        color: #830909;
-                        font-size: 11px;
-                        font-weight: bold;
-                        letter-spacing: 1px;
-                    }
-
-                    h1 {
-                        font-size: 23px;
-                        margin: 8px 0;
-                    }
-
-                    p {
-                        color: #706767;
-                        margin: 5px 0;
-                    }
-
-                    table {
-                        border-collapse: collapse;
-                        width: 100%;
-                        margin-top: 18px;
-                    }
-
-                    th {
-                        background: #830909;
-                        color: white;
-                        text-align: left;
-                        padding: 9px;
-                    }
-
-                    td {
-                        padding: 8px;
-                        border-bottom: 1px solid #e8e5e5;
-                    }
-
-                    .summary {
-                        width: 100%;
-                        table-layout: fixed;
-                        border: 1px solid #e8e5e5;
-                        margin: 8px 0 22px;
-                    }
-
-                    .summary td {
-                        padding: 12px 16px;
-                        background: #f8f5f5;
-                        border-bottom: 1px solid #e8e5e5;
-                    }
-
-                    .summary td:first-child {
-                        width: 40%;
-                        color: #706767;
-                        font-weight: 600;
-                    }
-
-                    .summary td:last-child {
-                        text-align: right;
-                        color: #830909;
-                    }
-
-                    .summary tr,
-                    tr {
-                        break-inside: avoid;
-                    }
-
-                    tbody tr:nth-child(even) {
-                        background: #f7f7f7;
-                    }
-
-                    footer {
-                        margin-top: 18px;
-                        color: #706767;
-                        font-size: 10px;
-                    }
+                    @page { size: A4 landscape; margin: 15mm; }
+                    * { box-sizing: border-box; }
+                    body { font: 12px Arial, sans-serif; color: #231f20; margin: 0; }
+                    header { border-bottom: 3px solid #830909; padding-bottom: 14px; margin-bottom: 20px; }
+                    .brand { color: #830909; font-size: 11px; font-weight: bold; letter-spacing: 1px; }
+                    h1 { font-size: 23px; margin: 8px 0; }
+                    p { color: #706767; margin: 5px 0; }
+                    table { border-collapse: collapse; width: 100%; margin-top: 18px; }
+                    th { background: #830909; color: white; text-align: left; padding: 9px; }
+                    td { padding: 8px; border-bottom: 1px solid #e8e5e5; }
+                    .summary { width: 100%; table-layout: fixed; border: 1px solid #e8e5e5; margin: 8px 0 22px; }
+                    .summary td { padding: 12px 16px; background: #f8f5f5; border-bottom: 1px solid #e8e5e5; }
+                    .summary td:first-child { width: 40%; color: #706767; font-weight: 600; }
+                    .summary td:last-child { text-align: right; color: #830909; }
+                    .summary tr, tr { break-inside: avoid; }
+                    tbody tr:nth-child(even) { background: #f7f7f7; }
+                    footer { margin-top: 18px; color: #706767; font-size: 10px; }
                 </style>
             </head>
             <body>
                 <header>
                     <div class="brand">PRESMA KONVEKSI · OWNER</div>
                     <h1>Laporan ${esc(names[tab])}</h1>
-                    <p>Periode: ${esc($('month').value)} · ${filtered.length} data</p>
+                    <p>${periodeLabel} · ${filtered.length} data</p>
                 </header>
 
                 <h2>Ringkasan</h2>
@@ -693,9 +536,7 @@
 
                 ${table}
 
-                <footer>
-                    Rekap operasional Presma Konveksi · Data demo
-                </footer>
+                <footer>Rekap operasional Presma Konveksi · dicetak ${esc(new Date().toLocaleString('id-ID'))}</footer>
             </body>
             </html>
         `);
@@ -707,5 +548,5 @@
 
     // INISIALISASI HALAMAN
     renderTabs();
-    build();
+    refresh();
 })();

@@ -91,4 +91,55 @@
     search?.addEventListener('input', applyFilters);
     filter?.addEventListener('change', applyFilters);
     applyFilters();
+
+    // ----- alur pesanan bergeser: tombol panah, seret dengan mouse, dan tahap aktif terlihat -----
+    const prevBtn = document.getElementById('trackingPrev');
+    const nextBtn = document.getElementById('trackingNext');
+
+    const langkah = () => {
+        const kolom = board.querySelector('.tracking-column:not([hidden])');
+        return (kolom ? kolom.getBoundingClientRect().width + 12 : 260) * 2;
+    };
+    const perbaruiPanah = () => {
+        const maks = board.scrollWidth - board.clientWidth - 1;
+        if (prevBtn) prevBtn.disabled = board.scrollLeft <= 1;
+        if (nextBtn) nextBtn.disabled = board.scrollLeft >= maks;
+    };
+    prevBtn?.addEventListener('click', () => board.scrollBy({ left: -langkah(), behavior: 'smooth' }));
+    nextBtn?.addEventListener('click', () => board.scrollBy({ left: langkah(), behavior: 'smooth' }));
+    board.addEventListener('scroll', perbaruiPanah, { passive: true });
+    window.addEventListener('resize', perbaruiPanah);
+
+    // Seret dengan mouse (sentuhan sudah ditangani browser). Klik kartu tetap berfungsi bila tidak digeser.
+    let seret = null;
+    board.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        seret = { x: event.clientX, kiri: board.scrollLeft, bergerak: false };
+    });
+    window.addEventListener('pointermove', (event) => {
+        if (!seret) return;
+        const jarak = event.clientX - seret.x;
+        if (Math.abs(jarak) > 5) {
+            seret.bergerak = true;
+            board.classList.add('is-dragging');
+        }
+        if (seret.bergerak) board.scrollLeft = seret.kiri - jarak;
+    });
+    window.addEventListener('pointerup', () => {
+        if (!seret) return;
+        const bergerak = seret.bergerak;
+        seret = null;
+        board.classList.remove('is-dragging');
+        if (bergerak) board.dataset.baruDiseret = '1';
+        window.setTimeout(() => { delete board.dataset.baruDiseret; }, 0);
+    });
+    // Setelah menyeret, jangan buka detail kartu secara tidak sengaja.
+    board.addEventListener('click', (event) => {
+        if (board.dataset.baruDiseret === '1') { event.stopPropagation(); event.preventDefault(); }
+    }, true);
+
+    // Tampilkan tahap pertama yang berisi order agar alur langsung terlihat.
+    const aktif = [...board.querySelectorAll('.tracking-column')].find((k) => k.querySelector('.tracking-order-card'));
+    if (aktif) board.scrollLeft = Math.max(0, aktif.offsetLeft - board.offsetLeft - 2);
+    perbaruiPanah();
 })();

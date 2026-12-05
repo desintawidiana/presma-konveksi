@@ -1,6 +1,15 @@
 import './bootstrap';
 import './auth/login.js';
-
+import './cs/dashboard.js';
+import './cs/customer.js';
+import './cs/order.js';
+import './cs/order-detail.js';
+import './cs/work-order.js';
+import './cs/invoice-pembayaran.js';
+import './tracking.js';
+import './cs/profile.js';
+import './cs/salin-tautan.js';
+import './produksi/produksi.js';
 
 
 // ==========================================================

@@ -125,3 +125,162 @@
     font: inherit;
     font-size: 12px
 }
+/* Kolom bukti (foto) pada tabel transaksi */
+.finance-proof-cell {
+    width: 64px;
+    text-align: center;
+}
+
+.finance-proof {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border: 1px solid #e0dcdc;
+    border-radius: 8px;
+    background: #faf7f7;
+    color: #830909;
+    transition: box-shadow .18s ease, border-color .18s ease;
+}
+
+.finance-proof:hover {
+    border-color: #830909;
+    box-shadow: 0 2px 8px rgba(131, 9, 9, .18);
+}
+
+.finance-proof img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.finance-proof-empty {
+    color: #a39a9a;
+}
+
+/* Form catat pengeluaran */
+.finance-modal-content {
+    width: min(680px, 100%);
+}
+
+.finance-form-note {
+    margin: 4px 0 0;
+    font-size: 11px;
+    color: #827777;
+}
+
+.finance-purchase {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #eadada;
+    border-radius: 10px;
+    background: #fcf8f8;
+    min-width: 0;
+}
+
+.finance-purchase[hidden] {
+    display: none;
+}
+
+.finance-purchase legend {
+    padding: 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #830909;
+}
+
+.finance-purchase-grid {
+    margin-top: 4px;
+}
+
+.finance-file-hint {
+    font-size: 10px;
+    color: #827777;
+}
+
+.finance-preview {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.finance-preview[hidden] {
+    display: none;
+}
+
+.finance-preview img {
+    max-width: 160px;
+    max-height: 120px;
+    border: 1px solid #e0dcdc;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.finance-preview button {
+    padding: 6px 10px;
+    border: 1px solid #f0cdd2;
+    border-radius: 7px;
+    background: #fff;
+    color: #b42318;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.finance-preview button:hover {
+    background: #fef2f2;
+}
+
+@media (max-width: 560px) {
+    .finance-purchase-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Perbaikan tata letak form: fieldset selebar form, atribut hidden tidak ditimpa display:flex */
+.finance-purchase {
+    grid-column: 1 / -1;
+}
+
+.finance-modal-content [hidden] {
+    display: none !important;
+}
+
+
+/* PATCH 10 — Ringkas kartu ringkasan keuangan.
+   Teks keterangan hanya informasi pendukung, bukan konten utama kartu. */
+.owner-main .owner-metrics .owner-metric {
+    min-height: 108px;
+    padding: 12px 14px;
+    gap: 7px;
+}
+
+.owner-main .owner-metrics .om-foot {
+    padding-top: 7px;
+    gap: 5px;
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+/* Pisahkan ukuran ikon info dari teks keterangannya.
+   Sebelumnya selector .om-foot span membuat keduanya berukuran 16px. */
+.owner-main .owner-metrics .om-foot > .material-symbols-outlined {
+    flex: 0 0 auto;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.owner-main .owner-metrics .om-foot > span:not(.material-symbols-outlined) {
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+@media (max-width: 640px) {
+    .owner-main .owner-metrics .owner-metric {
+        min-height: 100px;
+        padding: 11px 12px;
+    }
+}

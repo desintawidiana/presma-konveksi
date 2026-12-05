@@ -133,54 +133,6 @@
                 </button>
             </form>
 
-            <!-- Contoh Akun -->
-            <div class="bg-surface-container-low rounded-lg p-3 flex flex-col space-y-2">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-1.5">
-                        <span class="material-symbols-outlined text-primary-container text-[16px]">
-                            touch_app
-                        </span>
-
-                        <span class="font-label-sm text-label-sm text-on-surface font-semibold">
-                            Contoh akun:
-                        </span>
-                    </div>
-
-                    <span class="font-label-sm text-label-sm text-secondary">
-                        Klik peran
-                    </span>
-                </div>
-
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <button
-                        class="px-2.5 py-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm shadow-sm transition-colors flex items-center space-x-1"
-                        data-demo-email="owner@presmakonveksi.com"
-                        type="button"
-                    >
-                        <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
-                        <span>Owner</span>
-                    </button>
-
-                    <button
-                        class="px-2.5 py-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm shadow-sm transition-colors flex items-center space-x-1"
-                        data-demo-email="cs.order@presmakonveksi.com"
-                        type="button"
-                    >
-                        <span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
-                        <span>CS</span>
-                    </button>
-
-                    <button
-                        class="px-2.5 py-1 rounded bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm shadow-sm transition-colors flex items-center space-x-1"
-                        data-demo-email="produksi.spv@presmakonveksi.com"
-                        type="button"
-                    >
-                        <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                        <span>Tim Produksi</span>
-                    </button>
-                </div>
-            </div>
-
             <!-- Keterangan -->
             <div class="flex items-start space-x-2 pt-1 text-center justify-center">
                 <span class="material-symbols-outlined text-secondary text-[16px] shrink-0 mt-0.5">

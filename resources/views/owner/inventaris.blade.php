@@ -22,6 +22,8 @@
         </div>
     </div>
 
+    <p id="inv-msg" style="font-size:12px;margin:0 0 10px" aria-live="polite"></p>
+
     <section class="owner-grid owner-metrics">
         <article class="owner-card owner-metric">
             <div class="om-top">
@@ -38,7 +40,7 @@
                 <span class="om-icon"><span class="material-symbols-outlined">inventory_2</span></span>
             </div>
             <div class="om-value"><strong id="metric-value">Rp 0</strong></div>
-            <div class="om-foot"><span class="material-symbols-outlined">info</span>Estimasi nilai stok</div>
+            <div class="om-foot"><span class="material-symbols-outlined">info</span>Stok × harga pembelian terakhir</div>
         </article>
 
         <article class="owner-card owner-metric">
@@ -65,7 +67,7 @@
         <div class="owner-toolbar">
             <label class="owner-search">
                 <span class="material-symbols-outlined">search</span>
-                <input id="owner-search" placeholder="Cari nama atau kode inventaris...">
+                <input id="owner-search" placeholder="Cari nama, kode, atau kategori...">
             </label>
 
             <div class="owner-filters" data-filters>
@@ -74,7 +76,15 @@
                 <button type="button" class="owner-filter" data-filter="aset">Aset Tetap</button>
                 <button type="button" class="owner-filter" data-filter="low">Perlu Perhatian</button>
             </div>
+
+            <div class="owner-stage-filter">
+                <label for="stage-filter">Kategori penggunaan</label>
+                <select id="stage-filter" aria-describedby="stage-hint">
+                    <option value="all">Semua tahap</option>
+                </select>
+            </div>
         </div>
+        <p class="owner-stage-hint" id="stage-hint" hidden></p>
 
         <div class="owner-table-wrap">
             <table class="owner-table">
@@ -82,7 +92,8 @@
                     <tr>
                         <th>Kode</th>
                         <th>Nama Inventaris</th>
-                        <th>Kategori</th>
+                        <th>Jenis Bahan</th>
+                        <th>Penggunaan</th>
                         <th>Jumlah</th>
                         <th>Minimum</th>
                         <th>Lokasi</th>
@@ -117,6 +128,7 @@
                         <th>No. Pengajuan</th>
                         <th>Bahan</th>
                         <th>Jumlah</th>
+                        <th>Penggunaan</th>
                         <th>Supplier</th>
                         <th>Pengaju</th>
                         <th>Alasan</th>
@@ -137,7 +149,7 @@
             <div class="owner-panel-heading">
                 <div>
                     <h2>Riwayat Perubahan Inventaris</h2>
-                    <p>Catatan penambahan, penyesuaian, dan penghapusan.</p>
+                    <p>Perubahan stok, penambahan, perubahan data, dan penonaktifan.</p>
                 </div>
 
                 <button
@@ -174,7 +186,7 @@
     </section>
 
     <p class="owner-muted" style="margin-top:12px">
-        Mode demo: perubahan tersimpan di browser, bukan database.
+        Data dari database. Jumlah stok tidak diubah langsung: perubahan dicatat sebagai stok opname lengkap dengan alasannya.
     </p>
 
     {{-- POPUP TAMBAH / PENYESUAIAN --}}
@@ -192,29 +204,49 @@
 
             <form class="owner-form-grid" id="inventory-form">
                 <div class="owner-field">
-                    <label>Kode Inventaris</label>
-                    <input name="code" required placeholder="BHN-009">
-                </div>
-
-                <div class="owner-field">
-                    <label>Nama Inventaris</label>
-                    <input name="name" required placeholder="Nama bahan / aset">
-                </div>
-
-                <div class="owner-field">
-                    <label>Kategori</label>
-                    <select name="category" required>
-                        <option value="Bahan Baku">Bahan Baku</option>
-                        <option value="Aksesori">Aksesori</option>
-                        <option value="Packing">Packing</option>
-                        <option value="Aset Tetap">Aset Tetap</option>
-                        <option value="Lainnya">Lainnya</option>
+                    <label for="f-tipe">Jenis</label>
+                    <select name="tipe" id="f-tipe" required>
+                        <option value="bahan">Bahan / Persediaan</option>
+                        <option value="aset">Aset Tetap (mesin, alat)</option>
                     </select>
                 </div>
 
                 <div class="owner-field">
-                    <label>Satuan</label>
-                    <select name="unit" required>
+                    <label for="f-nama">Nama</label>
+                    <input name="nama" id="f-nama" required maxlength="150" placeholder="Nama bahan / aset">
+                </div>
+
+                <div class="owner-field" data-for="bahan">
+                    <label for="f-warna">Warna</label>
+                    <input name="warna" id="f-warna" maxlength="50" placeholder="Contoh: Navy (boleh kosong)">
+                </div>
+
+                <div class="owner-field" data-for="bahan">
+                    <label for="f-kategori-penggunaan">Kategori penggunaan</label>
+                    <select name="kategori_penggunaan" id="f-kategori-penggunaan" required>
+                        <option value="UMUM">Umum / Persediaan</option>
+                        <option value="CUTTING">Cutting</option><option value="JAHIT">Jahit</option>
+                        <option value="BORDIR">Bordir</option><option value="SABLON">Sablon</option>
+                        <option value="FINISHING">Finishing</option><option value="PACKING">Packing</option>
+                    </select>
+                </div>
+
+                <div class="owner-field" data-for="bahan">
+                    <label for="f-jenis">Kategori</label>
+                    <input name="jenis_bahan" id="f-jenis" list="f-jenis-list" maxlength="50" placeholder="Kain, Aksesori, Packing...">
+                    <datalist id="f-jenis-list">
+                        <option value="Kain"></option>
+                        <option value="Aksesori"></option>
+                        <option value="Packing"></option>
+                        <option value="Benang"></option>
+                        <option value="Plastik"></option>
+                        <option value="Lainnya"></option>
+                    </datalist>
+                </div>
+
+                <div class="owner-field">
+                    <label for="f-satuan">Satuan</label>
+                    <select name="satuan" id="f-satuan" required>
                         <option value="meter">Meter</option>
                         <option value="pcs">Pcs</option>
                         <option value="unit">Unit</option>
@@ -225,37 +257,48 @@
                 </div>
 
                 <div class="owner-field">
-                    <label>Jumlah</label>
-                    <input name="qty" type="number" min="0" step="any" required>
+                    <label for="f-jumlah" id="lbl-jumlah">Jumlah</label>
+                    <input name="jumlah" id="f-jumlah" type="number" min="0" step="any" required>
+                </div>
+
+                <div class="owner-field" data-for="bahan">
+                    <label for="f-minimum">Stok Minimum</label>
+                    <input name="stok_minimum" id="f-minimum" type="number" min="0" step="any" value="0" required>
+                </div>
+
+                <div class="owner-field" data-for="bahan">
+                    <label for="f-penting">Prioritas pembelian</label>
+                    <select name="penting" id="f-penting">
+                        <option value="0">Tidak prioritas</option>
+                        <option value="1">Penting</option>
+                    </select>
+                </div>
+
+                <div class="owner-field" data-for="aset">
+                    <label for="f-kondisi">Kondisi</label>
+                    <select name="kondisi" id="f-kondisi">
+                        <option value="BAIK">Baik</option>
+                        <option value="PERLU_SERVIS">Perlu servis</option>
+                        <option value="RUSAK">Rusak</option>
+                    </select>
                 </div>
 
                 <div class="owner-field">
-                    <label>Minimum</label>
-                    <input name="minimum" type="number" min="0" step="any" value="0" required>
-                </div>
-
-                <div class="owner-field">
-                    <label>Harga Satuan</label>
-                    <input name="price" type="number" min="0" value="0" required>
-                </div>
-
-                <div class="owner-field">
-                    <label>Lokasi</label>
-                    <input name="location" required placeholder="Rak / Workshop">
+                    <label for="f-lokasi">Lokasi</label>
+                    <input name="lokasi" id="f-lokasi" maxlength="50" placeholder="Rak A1 / Workshop">
                 </div>
 
                 <div class="owner-field full">
-                    <label>Alasan Penyesuaian</label>
-                    <textarea
-                        name="reason"
-                        rows="2"
-                        required
-                        placeholder="Contoh: stok masuk, pemakaian, atau perbaikan"></textarea>
+                    <label for="f-alasan" id="lbl-alasan">Alasan</label>
+                    <textarea name="alasan" id="f-alasan" rows="2" required maxlength="255"
+                        placeholder="Contoh: stok awal, hasil hitung fisik, atau perbaikan data"></textarea>
                 </div>
+
+                <p class="full" id="inv-error" role="alert" hidden style="font-size:12px;margin:0;color:#b42318"></p>
 
                 <div class="owner-modal-actions full">
                     <button type="button" class="owner-btn-light" data-close-modal>Batal</button>
-                    <button type="submit" class="owner-btn">Simpan Demo</button>
+                    <button type="submit" class="owner-btn" id="inv-submit">Simpan</button>
                 </div>
             </form>
         </section>
