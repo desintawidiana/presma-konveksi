@@ -1,4 +1,5 @@
 // Script halaman Produksi dipisah dari Blade agar view hanya berisi markup.
+import './popup.js';
 import './layout.js';
 import './header.js';
 import './stok.js';
@@ -84,7 +85,26 @@ import './profil.js';
     const id=new URLSearchParams(location.search).get('id');
     const feedback=document.getElementById('detail-feedback');
     const setmsg=t=>{if(feedback)feedback.textContent=t;};
-    if(!id){setmsg('ID pesanan tidak ditemukan pada URL.');return;}
+    // Pemilih Work Order: daftar WO yang sedang berjalan (dari antrean produksi).
+  const pilihWo=document.getElementById('proses-wo-select');
+  if(pilihWo){
+    try{
+      const antrean=(await getQueue()).filter(o=>o.tahap_saat_ini!=='Selesai');
+      pilihWo.innerHTML=antrean.length
+        ?'<option value="">— Pilih Work Order —</option>'+antrean.map(o=>`<option value="${esc(o.pesanan_id)}" data-wo="${esc(o.work_order_id)}" ${String(o.pesanan_id)===String(id)?'selected':''}>WO-${esc(o.pesanan_id)} · ${esc(o.kode_order)} · ${esc(o.produk)} · ${esc(o.customer)} (${esc(o.tahap_saat_ini)})</option>`).join('')
+        :'<option value="">Belum ada Work Order yang berjalan</option>';
+    }catch(e){pilihWo.innerHTML=`<option value="">Gagal memuat: ${esc(e.message)}</option>`;}
+    pilihWo.addEventListener('change',()=>{
+      if(!pilihWo.value)return;
+      const wo=pilihWo.selectedOptions[0].dataset.wo;
+      location.href=`/produksi/proses?id=${encodeURIComponent(pilihWo.value)}&wo_id=${encodeURIComponent(wo)}`;
+    });
+  }
+  if(!id){
+    document.getElementById('detail-hero').innerHTML='<div class="produksi-loading">Pilih Work Order di atas untuk mulai mengelola tahap produksi.</div>';
+    document.querySelectorAll('.produksi-detail-grid, [data-produksi-detail] > section.produksi-panel.mt-5').forEach(el=>{el.style.display='none';});
+    return;
+  }
     let wo=null, currentStage='Order Diterima', stageOptions=[];
     try {
       const [detailRes, stageRes, historyRes] = await Promise.all([

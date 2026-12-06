@@ -8,6 +8,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 /**
  * Alur status (dijaga trigger di database): DIAJUKAN > DISETUJUI > DITERIMA (atau DITOLAK).
@@ -19,6 +20,12 @@ use Illuminate\Support\Facades\DB;
 class PembelianController extends Controller
 {
     use TanganiGalatDb;
+
+    /** Kategori penggunaan bahan (sama dengan ENUM di database, lihat perubahan/006). */
+    private const KATEGORI = ['PERSIAPAN', 'CUTTING', 'JAHIT', 'BORDIR', 'SABLON', 'FINISHING', 'QC', 'PACKING', 'UMUM'];
+
+    /** Kategori yang menampilkan semua bahan, jadi tidak perlu dipetakan per bahan. */
+    private const KATEGORI_SEMUA = ['UMUM', 'PERSIAPAN'];
 
     public function index()
     {
@@ -55,8 +62,18 @@ class PembelianController extends Controller
     /** Daftar bahan + supplier untuk form. */
     public function opsi()
     {
+        $peta = DB::table('bahan_kategori')->get()->groupBy('bahan_id')
+            ->map(fn ($r) => $r->pluck('kategori')->values());
+        $bahan = DB::table('v_stok_bahan')->orderBy('nama')
+            ->get(['id', 'nama', 'warna', 'satuan', 'stok_tersedia', 'stok_minimum'])
+            ->map(function ($b) use ($peta) {
+                $b->kategori = $peta->get($b->id, collect())->values();
+
+                return $b;
+            });
+
         return response()->json([
-            'bahan' => DB::table('v_stok_bahan')->orderBy('nama')->get(['id', 'nama', 'warna', 'satuan', 'stok_tersedia', 'stok_minimum']),
+            'bahan' => $bahan,
             'supplier' => DB::table('supplier')->orderBy('nama')->get(['id', 'nama']),
         ]);
     }
@@ -79,6 +96,7 @@ class PembelianController extends Controller
             'item.*.satuan' => ['nullable', 'string', 'max:20'],
             'item.*.jumlah' => ['required', 'numeric', 'gt:0'],
             'item.*.harga_total' => ['required', 'numeric', 'min:0'],
+            'item.*.kategori_penggunaan' => ['nullable', Rule::in(self::KATEGORI)],
         ]);
 
         try {
@@ -106,12 +124,20 @@ class PembelianController extends Controller
                             ]);
                     }
 
+                    $kategori = $it['kategori_penggunaan'] ?? null;
+
                     DB::table('pembelian_item')->insert([
                         'pembelian_id' => $id,
                         'bahan_id' => $bahanId,
                         'jumlah' => $it['jumlah'],
                         'harga_satuan' => round((float) $it['harga_total'] / (float) $it['jumlah'], 4),
+                        'kategori_penggunaan' => $kategori,
                     ]);
+
+                    // Bahan otomatis boleh dipilih di kategori ini pada daftar bahan berikutnya.
+                    if ($kategori && !in_array($kategori, self::KATEGORI_SEMUA, true)) {
+                        DB::table('bahan_kategori')->insertOrIgnore(['bahan_id' => $bahanId, 'kategori' => $kategori]);
+                    }
                 }
 
                 return $id;
