@@ -259,7 +259,7 @@ const tutupDetail = () => {
         if (!pesananId) return toast('Pilih pesanan terlebih dahulu.', false);
         if (sumber === 'file' && !berkas) return toast('Pilih berkas Work Order terlebih dahulu.', false);
         if (sumber === 'link' && !/^https?:\/\//i.test(tautan)) return toast('Masukkan tautan yang valid (diawali http:// atau https://).', false);
-        if (berkas && berkas.size > 5 * 1024 * 1024) return toast('Ukuran berkas maksimal 5 MB.', false);
+        if (berkas && berkas.size > 20 * 1024 * 1024) return toast('Ukuran berkas maksimal 5 MB.', false);
 
         const data = new FormData();
         data.append('desainer', $('wo-designer').value.trim());

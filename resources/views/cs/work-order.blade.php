@@ -136,8 +136,8 @@
                 <label class="wo-dropzone" id="wo-file-zone" for="wo-file">
                     <span class="material-symbols-outlined">upload_file</span>
                     <strong>Pilih berkas WO</strong>
-                    <span>Format PDF, JPG, PNG, atau Word (maks. 5 MB)</span>
-                    <input id="wo-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <span>Format PDF, JPG, PNG, atau Word (maks. 20 MB)</span>
+                    <input id="wo-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.webp,.zip">
                 </label>
                 <div id="wo-link-zone" hidden>
                     <input id="wo-file-url" type="url" placeholder="https://drive.google.com/...">
