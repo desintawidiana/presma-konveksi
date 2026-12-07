@@ -84,10 +84,13 @@ class WorkOrderController extends Controller
         $validated = $request->validate([
             'desainer' => ['nullable', 'string', 'max:100'],
             'catatan_produksi' => ['nullable', 'string', 'max:2000'],
-            'berkas' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:5120'],
+            'berkas' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,zip', 'max:20480'],
             'tautan_berkas' => ['nullable', 'url', 'max:255', 'required_without_all:berkas'],
         ], [
             'tautan_berkas.required_without_all' => 'Unggah berkas atau isi tautan berkas Work Order.',
+            'berkas.max' => 'Ukuran berkas maksimal 20 MB. Untuk file lebih besar, gunakan tautan (mis. Google Drive).',
+            'berkas.uploaded' => 'Berkas gagal diunggah. Ukurannya kemungkinan melebihi batas server (20 MB). Gunakan tautan untuk file lebih besar.',
+            'berkas.mimes' => 'Format berkas harus PDF, JPG, PNG, WEBP, DOC, DOCX, atau ZIP.',
             'tautan_berkas.url' => 'Tautan berkas tidak valid (harus diawali http:// atau https://).',
         ]);
 
