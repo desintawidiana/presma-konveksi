@@ -8,10 +8,14 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class StokController extends Controller
 {
     use TanganiGalatDb;
+
+    /** Kategori penggunaan bahan (sama dengan ENUM di database, lihat perubahan/006). */
+    private const KATEGORI = ['PERSIAPAN', 'CUTTING', 'JAHIT', 'BORDIR', 'SABLON', 'FINISHING', 'QC', 'PACKING', 'UMUM'];
 
     /** Daftar stok bahan + ringkasan untuk kartu metrik. */
     public function index()
@@ -21,6 +25,15 @@ class StokController extends Controller
             ->join('bahan_baku as b', 'b.id', '=', 'v.id')
             ->orderBy('v.nama')
             ->get(['v.*', 'b.lokasi', 'b.penting']);
+
+        // Kategori/tahap tempat tiap bahan boleh dipakai (tabel bahan_kategori).
+        $peta = DB::table('bahan_kategori')->get()->groupBy('bahan_id')
+            ->map(fn ($r) => $r->pluck('kategori')->values());
+        $bahan = $bahan->map(function ($b) use ($peta) {
+            $b->kategori = $peta->get($b->id, collect())->values();
+
+            return $b;
+        });
 
         return response()->json([
             'message' => 'Data stok berhasil diambil',
@@ -63,7 +76,7 @@ class StokController extends Controller
             ->orderByDesc('t.id')
             ->limit((int) $request->query('limit', 50))
             ->get([
-                't.id', 't.tanggal', 't.jenis', 't.jumlah', 't.keterangan',
+                't.id', 't.tanggal', 't.jenis', 't.jumlah', 't.keterangan', 't.kategori_penggunaan',
                 'b.nama as bahan', 'b.satuan', 'w.nomor_wo', 'p.nama as dicatat_oleh_nama',
             ]);
 
@@ -81,6 +94,7 @@ class StokController extends Controller
             'work_order_id' => ['required', 'integer', 'exists:work_order,id'],
             'bahan_id' => ['required', 'integer', 'exists:bahan_baku,id'],
             'jumlah' => ['required', 'numeric', 'gt:0'],
+            'kategori_penggunaan' => ['required', Rule::in(self::KATEGORI)],
             'keterangan' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -96,6 +110,7 @@ class StokController extends Controller
                 'jumlah' => -1 * (float) $v['jumlah'],
                 'work_order_id' => $v['work_order_id'],
                 'keterangan' => $v['keterangan'] ?? null,
+                'kategori_penggunaan' => $v['kategori_penggunaan'],
                 'dicatat_oleh' => Auth::id(),
             ]);
         } catch (QueryException $e) {

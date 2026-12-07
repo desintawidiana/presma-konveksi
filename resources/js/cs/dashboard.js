@@ -124,3 +124,86 @@ if (!rowsEl) return;
         toast(e.message, false);
     });
 });
+
+// ===== Laporan ringkasan CS: Excel (.xls) dan cetak/PDF =====
+document.addEventListener('DOMContentLoaded', () => {
+    const tombolExcel = document.getElementById('cs-export-laporan');
+    if (!tombolExcel) return;
+
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const hariIni = () => new Date().toLocaleDateString('en-CA');
+
+    const ambilData = async () => {
+        const res = await fetch('/api/dashboard/cs', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('Gagal mengambil data laporan (' + res.status + ')');
+        return (await res.json()).data;
+    };
+
+    const tabel = (judul, baris) => `<h3>${esc(judul)}</h3><table border="1" cellspacing="0" cellpadding="5">${baris.join('')}</table>`;
+    const tr = (...sel) => `<tr>${sel.map((s) => `<td>${esc(s)}</td>`).join('')}</tr>`;
+    const th = (...sel) => `<tr>${sel.map((s) => `<th>${esc(s)}</th>`).join('')}</tr>`;
+
+    const susun = (d) => [
+        tabel('Ringkasan Order', [
+            th('Keterangan', 'Jumlah'),
+            tr('Perlu verifikasi', d.kartu.perlu_verifikasi),
+            tr('Dalam produksi', d.kartu.dalam_produksi),
+            tr('Menunggu pembayaran', d.kartu.menunggu_pembayaran),
+            tr('Selesai / siap kirim', d.kartu.selesai_siap_kirim),
+        ]),
+        tabel('Ringkasan Keuangan', [
+            th('Keterangan', 'Jumlah Order', 'Nilai'),
+            tr('Total nilai order aktif', d.keuangan.jumlah_order_aktif, rp(d.keuangan.total_nilai)),
+            tr('DP terverifikasi', d.keuangan.jumlah_dp, rp(d.keuangan.dp_terverifikasi)),
+            tr('Menunggu pelunasan', d.keuangan.jumlah_pelunasan, rp(d.keuangan.menunggu_pelunasan)),
+            tr('Belum bayar DP', d.keuangan.jumlah_belum_dp, rp(d.keuangan.belum_bayar_dp)),
+        ]),
+        tabel(`Order Perlu Tindakan (maks. 10 teratas dari ${d.jumlah_perlu_tindakan})`, [
+            th('Kode Order', 'Pemesan', 'Instansi', 'Produk', 'Jumlah', 'Deadline', 'Tahap'),
+            ...d.perlu_tindakan.map((o) => tr(o.kode_order, o.customer, o.instansi || '-', o.jenis_order, o.jumlah, o.deadline || '-', o.alur_label)),
+        ]),
+    ].join('');
+
+    const unduhExcel = async () => {
+        try {
+            const html = `<html><head><meta charset="utf-8"></head><body><h2>Laporan Ringkasan CS - Presma Konveksi</h2><p>Dicetak ${esc(new Date().toLocaleString('id-ID'))}</p>${susun(await ambilData())}</body></html>`;
+            const url = URL.createObjectURL(new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' }));
+            const a = Object.assign(document.createElement('a'), { href: url, download: `laporan-cs-${hariIni()}.xls` });
+            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        } catch (e) { alert(e.message); }
+    };
+
+    const cetak = async () => {
+        const jendela = window.open('', '_blank');
+        if (!jendela) { alert('Izinkan pop-up untuk mencetak laporan.'); return; }
+        try {
+            const isi = susun(await ambilData());
+            jendela.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Laporan CS</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#222}table{border-collapse:collapse;width:100%;margin-bottom:18px;font-size:12px}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#f2eded}h3{margin:18px 0 6px}</style></head><body><h2>Laporan Ringkasan CS - Presma Konveksi</h2><p>Dicetak ${esc(new Date().toLocaleString('id-ID'))}</p>${isi}</body></html>`);
+            jendela.document.close(); jendela.focus(); jendela.print();
+        } catch (e) { jendela.close(); alert(e.message); }
+    };
+
+    // Tombol di Blade masih bertanda "belum aktif" (atribut disabled + kelas cs-disabled-action).
+    // Bersihkan dulu, baru diduplikasi, supaya kedua tombol bisa diklik.
+    tombolExcel.disabled = false;
+    tombolExcel.removeAttribute('disabled');
+    tombolExcel.removeAttribute('aria-disabled');
+    tombolExcel.classList.remove('cs-disabled-action');
+    tombolExcel.style.pointerEvents = 'auto';
+    tombolExcel.title = 'Unduh laporan ringkasan CS (Excel)';
+
+    const labelExcel = tombolExcel.querySelector('span:last-child');
+    if (labelExcel) labelExcel.textContent = 'Export Excel';
+    tombolExcel.addEventListener('click', unduhExcel);
+
+    const tombolCetak = tombolExcel.cloneNode(true);
+    tombolCetak.id = 'cs-cetak-laporan';
+    tombolCetak.title = 'Cetak laporan ringkasan CS';
+    const ikon = tombolCetak.querySelector('.material-symbols-outlined');
+    const label = tombolCetak.querySelector('span:last-child');
+    if (ikon) ikon.textContent = 'print';
+    if (label) label.textContent = 'Cetak / PDF';
+    tombolCetak.addEventListener('click', cetak);
+    tombolExcel.after(tombolCetak);
+});

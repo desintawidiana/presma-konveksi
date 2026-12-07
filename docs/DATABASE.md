@@ -2,7 +2,7 @@
 
 Dibuat dari audit kode dan skema. "Dipakai oleh" memuat kelas backend yang menyebut tabel atau view tersebut secara langsung, dan view yang mengambil datanya dari tabel itu. Tabel yang diisi trigger dapat tidak muncul di kolom kelas.
 
-## Tabel (23)
+## Tabel (25)
 
 | Tabel | Fungsi | Dipakai oleh |
 |---|---|---|
@@ -60,6 +60,17 @@ Aturan bisnis yang dijaga langsung di database (validasi, penomoran, penghitunga
 | `kebutuhan_bahan` (tabel) | Fitur kebutuhan bahan per Work Order tidak pernah dibuat di aplikasi; tabel tidak pernah terisi. |
 | `v_kebutuhan_bahan`, `v_kekurangan_bahan` | Hanya turunan dari `kebutuhan_bahan`. |
 | `v_ringkasan_keuangan`, `v_laporan_bulanan`, `v_transaksi_keuangan`, `v_transaksi_pembayaran` | Hanya dipakai endpoint generik `/api/laporan/{nama}` yang tidak dipanggil halaman mana pun; halaman Keuangan dan Laporan menghitung lewat `OwnerLaporanController`. |
+
+| `target_bulanan` | Target pemasukan per bulan yang diatur Owner. | OwnerController |
+| `bahan_kategori` | Peta bahan ke kategori/tahap penggunaan (Cutting, Jahit, Packing, dst.) untuk filter bahan di Stok dan Pembelian. | PembelianController, StokController |
+
+## Perubahan 006: kategori penggunaan bahan
+
+- `transaksi_bahan.kategori_penggunaan`: kategori saat bahan dipakai (riwayat Stok).
+- `pembelian_item.kategori_penggunaan`: kategori saat bahan dibeli (riwayat Pembelian).
+- `bahan_kategori`: bahan boleh dipakai di kategori mana saja. Bahan yang belum dipetakan tampil di semua kategori.
+- Nilai kategori: PERSIAPAN, CUTTING, JAHIT, BORDIR, SABLON, FINISHING, QC, PACKING, UMUM.
+- Berkas: `database/perubahan/006_kategori_penggunaan_bahan.sql`, dijalankan setelah dump dasar.
 
 ## Catatan: `file_desain`
 

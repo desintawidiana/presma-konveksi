@@ -5,7 +5,6 @@ import './order.js';
 import './order-detail.js';
 import './work-order.js';
 import './invoice-pembayaran.js';
-import './notification.js';
 import './profile.js';
 
 // Navigasi CS: desktop collapse dan mobile off-canvas, mengikuti pola Owner.
@@ -88,7 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Dropdown header CS.
   const dropdownPairs = [
     ['cs-notification-toggle', 'cs-notification-menu'],
-    ['cs-profile-toggle', 'cs-profile-menu'],
   ];
   const closeDropdowns = () => {
     dropdownPairs.forEach(([buttonId, menuId]) => {

@@ -972,3 +972,9 @@
         justify-content: space-between;
     }
 }
+
+.tracking-page,
+.tracking-board-wrap {
+    min-width: 0;
+    max-width: 100%;
+}

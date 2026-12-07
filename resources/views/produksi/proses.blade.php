@@ -3,6 +3,10 @@
 @section('content')
 <main class="produksi-main" data-produksi-detail>
     <a href="{{ route('produksi.order') }}" class="produksi-btn-light mb-4 inline-flex"><span class="material-symbols-outlined">arrow_back</span> Kembali ke List Order</a>
+    <section class="produksi-panel mb-4">
+        <label class="produksi-field-label" for="proses-wo-select">Pilih Work Order yang sedang berjalan</label>
+        <select id="proses-wo-select" class="w-full rounded-lg border border-[#dfe4e4] bg-white p-3 text-sm"><option value="">Memuat daftar Work Order...</option></select>
+    </section>
     <section class="produksi-order-hero" id="detail-hero"><div><div class="produksi-loading">Memuat detail Work Order...</div></div></section>
     <div class="produksi-detail-grid">
         <section class="produksi-panel produksi-work-card">

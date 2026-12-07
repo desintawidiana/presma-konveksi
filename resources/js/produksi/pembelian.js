@@ -1,4 +1,7 @@
 document.addEventListener('DOMContentLoaded',()=>{
+ // Skrip ini dimuat di semua halaman Produksi; hanya jalan di halaman Pembelian.
+ if(!document.getElementById('purchase-rows'))return;
+
  const csrf=document.querySelector('meta[name="csrf-token"]')?.content||'';
  const api=async(url,opt={})=>{
   const r=await fetch(url,{credentials:'same-origin',headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf},...opt});
@@ -13,37 +16,48 @@ document.addEventListener('DOMContentLoaded',()=>{
  const today=()=>new Date().toLocaleDateString('en-CA');
  const tgl=d=>{const x=new Date(String(d).slice(0,10)+'T00:00:00');return isNaN(x)?esc(d):x.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});};
  const kodePb=p=>`PB-${String(p.tanggal).slice(0,4)}-${String(p.id).padStart(3,'0')}`;
+ const popup=(ok,judul,teks)=>window.produksiPopup?window.produksiPopup(ok,judul,teks):alert(`${judul}\n${teks}`);
  const STATUS={DIAJUKAN:['Diajukan',''],DISETUJUI:['Disetujui','blue'],DITOLAK:['Ditolak','red'],DITERIMA:['Diterima','blue']};
- const KATEGORI={CUTTING:'Cutting',JAHIT:'Jahit',BORDIR:'Bordir',SABLON:'Sablon',FINISHING:'Finishing',PACKING:'Packing',UMUM:'Umum / Persediaan'};
+ const KATEGORI={PERSIAPAN:'Persiapan Bahan',CUTTING:'Cutting',JAHIT:'Jahit',BORDIR:'Bordir',SABLON:'Sablon',FINISHING:'Finishing',QC:'QC',PACKING:'Packing',UMUM:'Umum / Persediaan'};
+ const SEMUA=['UMUM','PERSIAPAN']; // kategori yang menampilkan semua bahan
  const UNIT=['meter','pcs','cone','roll'];
  let rows=[],bahan=[],wos=[];
 
  const pesan=(teks,ok)=>{const el=$('purchase-feedback');el.textContent=teks;el.style.color=ok?'#27633b':'#b42318';};
 
+ const namaBahan=b=>[b.nama,b.warna].filter(Boolean).join(' ');
+ const labelBahan=b=>`${namaBahan(b)} (${b.satuan})`;
+ // Saran bahan menyesuaikan kategori; bahan yang belum dipetakan tampil di semua kategori.
+ const tersedia=()=>{const kat=$('purchase-category').value;return bahan.filter(b=>SEMUA.includes(kat)||!(b.kategori||[]).length||b.kategori.includes(kat));};
+ // Pencocokan memakai SEMUA bahan agar bahan yang sudah ada tidak terdaftar ganda.
+ const cari=()=>{
+  const t=$('purchase-item-input').value.trim().toLowerCase();
+  if(!t)return null;
+  const persis=bahan.find(b=>labelBahan(b).toLowerCase()===t);
+  if(persis)return persis;
+  const sama=bahan.filter(b=>namaBahan(b).toLowerCase()===t);
+  return sama.length===1?sama[0]:null;
+ };
+
  const isiPilihan=(supplier)=>{
-  const sel=$('purchase-item'),old=sel.value;
-  const kategori=$('purchase-category').value;
-  const kataKategori={CUTTING:['kain'],JAHIT:['benang','kain','resleting','kancing','label','aksesori'],BORDIR:['benang','bordir'],SABLON:['tinta','cat','screen','rubber','plastisol'],FINISHING:['label','kancing','aksesori'],PACKING:['plastik','kardus','lakban','packing','box'],UMUM:[]};
-  const kata=kataKategori[kategori]||[];
-  const cocok=b=>!kata.length||kata.some(k=>`${b.nama||''} ${b.jenis_bahan||''}`.toLowerCase().includes(k));
-  const tersedia=bahan.filter(cocok);
-  sel.innerHTML='<option value="">Pilih bahan sesuai kategori</option>'+tersedia.map(b=>`<option value="${b.id}">${esc([b.nama,b.warna].filter(Boolean).join(' '))} (${esc(b.satuan)})</option>`).join('')+'<option value="__baru">Bahan lainnya (tambah bahan baru)</option>';
-  sel.value=tersedia.some(b=>String(b.id)===old)?old:'';
+  $('purchase-item-list').innerHTML=tersedia().map(b=>`<option value="${esc(labelBahan(b))}"></option>`).join('');
   if(supplier)$('supplier-list').innerHTML=supplier.map(s=>`<option value="${esc(s.nama)}"></option>`).join('');
   const w=$('purchase-wo'),oldW=w.value;
   w.innerHTML='<option value="">Restock persediaan umum</option>'+wos.map(o=>`<option value="${o.pesanan_id}">WO-${esc(o.pesanan_id)} · ${esc(o.kode_order)} · ${esc(o.produk)} (${fmt(o.jumlah)} pcs)</option>`).join('');
   w.value=oldW;
  };
 
- const aturSatuan=()=>{
-  const v=$('purchase-item').value,unit=$('purchase-unit'),box=$('new-material-box'),nm=$('purchase-new-name');
-  const baru=v==='__baru';
-  box.hidden=!baru;nm.required=baru;
-  const b=bahan.find(x=>String(x.id)===v);
-  const opsi=[...UNIT];if(b&&!opsi.includes(b.satuan))opsi.push(b.satuan);
+ // Nama bahan diketik: cocok dengan bahan terdaftar -> pakai bahan itu; tidak cocok -> bahan baru.
+ const aturItem=()=>{
+  const teks=$('purchase-item-input').value.trim(),b=cari(),unit=$('purchase-unit'),hint=$('purchase-item-hint');
+  const baru=!!teks&&!b;
+  $('purchase-item').value=b?String(b.id):(baru?'__baru':'');
+  const sekarang=unit.value,opsi=[...UNIT];
+  if(b&&!opsi.includes(b.satuan))opsi.push(b.satuan);
   unit.innerHTML=opsi.map(u=>`<option>${esc(u)}</option>`).join('');
   unit.disabled=!baru;
-  if(b)unit.value=b.satuan;
+  if(b)unit.value=b.satuan;else if(opsi.includes(sekarang))unit.value=sekarang;
+  hint.textContent=b?`Bahan terdaftar · stok ${fmt(b.stok_tersedia)} ${b.satuan}.`:baru?`"${teks}" belum terdaftar dan akan dibuat sebagai bahan baru. Pilih satuannya.`:'Ketik untuk mencari bahan, atau tulis nama bahan baru.';
  };
 
  const render=()=>{
@@ -68,28 +82,30 @@ document.addEventListener('DOMContentLoaded',()=>{
  const muat=async()=>{
   const [p,o]=await Promise.all([api('/api/pembelian'),api('/api/pembelian/opsi')]);
   rows=p.data||[];bahan=o.bahan||[];
-  isiPilihan(o.supplier||[]);aturSatuan();render();
+  isiPilihan(o.supplier||[]);aturItem();render();
  };
  const muatWo=async()=>{try{wos=(await api('/api/antrian-produksi')).data||[];}catch(e){wos=[];}isiPilihan();};
 
- $('purchase-item').addEventListener('change',aturSatuan);
- $('purchase-category').addEventListener('change',()=>{isiPilihan();aturSatuan();});
+ $('purchase-item-input').addEventListener('input',aturItem);
+ $('purchase-item-input').addEventListener('change',aturItem);
+ $('purchase-category').addEventListener('change',()=>{isiPilihan();aturItem();});
 
  $('purchase-form').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.currentTarget,btn=form.querySelector('button[type=submit]');
   const d=Object.fromEntries(new FormData(form));
-  const baru=d.item==='__baru';
-  const item=baru
-   ?{bahan_nama:(d.new_name||'').trim(),satuan:$('purchase-unit').value,jumlah:Number(d.qty),harga_total:Number(d.price),kategori_penggunaan:d.category}
-   :{bahan_id:Number(d.item),jumlah:Number(d.qty),harga_total:Number(d.price),kategori_penggunaan:d.category};
+  const teks=$('purchase-item-input').value.trim(),b=cari();
+  pesan('',true);
+  if(!teks){pesan('Ketik atau pilih nama bahan.',false);return;}
+  const dasar={jumlah:Number(d.qty),harga_total:Number(d.price),kategori_penggunaan:d.category};
+  const item=b?{bahan_id:b.id,...dasar}:{bahan_nama:teks,satuan:$('purchase-unit').value,...dasar};
   btn.disabled=true;
   try{
    await api('/api/pembelian',{method:'POST',body:JSON.stringify({tanggal:d.date,supplier_nama:(d.supplier||'').trim(),pesanan_id:d.wo?Number(d.wo):null,keterangan:d.note||null,item:[item]})});
    await muat();
-   pesan('Pengajuan pembelian tersimpan dan menunggu persetujuan Owner.',true);
-   form.reset();form.elements.date.value=today();aturSatuan();
-  }catch(err){pesan(err.message,false);}
+   form.reset();form.elements.date.value=today();aturItem();
+   popup(true,'Pengajuan pembelian tersimpan',`${b?namaBahan(b):teks} (${fmt(d.qty)} ${b?b.satuan:item.satuan}) menunggu persetujuan Owner.${b?'':'\nBahan baru sudah didaftarkan dan bisa langsung dipilih lagi.'}`);
+  }catch(err){popup(false,'Pengajuan belum tersimpan',err.message);}
   finally{btn.disabled=false;}
  });
 
@@ -101,8 +117,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{
    await api(`/api/pembelian/${id}/terima`,{method:'POST',body:JSON.stringify({item})});
    await muat();
-   pesan('Penerimaan tercatat. Stok bahan sudah bertambah.',true);
-  }catch(err){pesan(err.message,false);b.disabled=false;}
+   popup(true,'Penerimaan tercatat','Stok bahan sudah bertambah.');
+  }catch(err){popup(false,'Penerimaan belum tersimpan',err.message);b.disabled=false;}
  });
 
  $('purchase-form').elements.date.value=today();
