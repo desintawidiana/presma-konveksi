@@ -184,7 +184,15 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) { jendela.close(); alert(e.message); }
     };
 
-    // Tombol Excel (yang sudah ada) + tombol Cetak di sebelahnya.
+    // Tombol di Blade masih bertanda "belum aktif" (atribut disabled + kelas cs-disabled-action).
+    // Bersihkan dulu, baru diduplikasi, supaya kedua tombol bisa diklik.
+    tombolExcel.disabled = false;
+    tombolExcel.removeAttribute('disabled');
+    tombolExcel.removeAttribute('aria-disabled');
+    tombolExcel.classList.remove('cs-disabled-action');
+    tombolExcel.style.pointerEvents = 'auto';
+    tombolExcel.title = 'Unduh laporan ringkasan CS (Excel)';
+
     const labelExcel = tombolExcel.querySelector('span:last-child');
     if (labelExcel) labelExcel.textContent = 'Export Excel';
     tombolExcel.addEventListener('click', unduhExcel);
